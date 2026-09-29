@@ -1,9 +1,9 @@
 ---
-title: 05 Generate CLIP Text Representations
+title: 21 Generate CLIP Text Representations
 nav_order: 1
 has_toc: false
 ---
-# 05 Generate CLIP Text Representations
+# 21 Generate CLIP Text Representations
 
 <p>
   <strong>Open Notebook in Google Colab ➡️</strong>
