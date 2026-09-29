@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Datasets and downloaded archives
+datasets/**/videos/*
+!datasets/**/videos/README.md
+datasets/**/archives/
+*.zip
+
+# Generated experiment artifacts
+outputs/
+artifacts/
+checkpoints/
+representations/
+*.pt
+*.pth
+*.ckpt
+
+# Notebook scratch files (not part of the Part 2 framework)
+.ipynb_checkpoints/

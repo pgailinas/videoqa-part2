@@ -5,7 +5,7 @@
 # This file centralizes shared configuration for the VideoQA
 # project, including repository paths, dataset locations,
 # representation settings, model parameters, training settings,
-# and experiment helper functions used across all notebooks.
+# and experiment helper functions.
 #
 # Table of Contents
 #
@@ -25,7 +25,7 @@
 #
 # Directory Philosophy
 #
-#   1. GitHub repository files live under BASE_DIR.
+#   1. Repository files live under BASE_DIR.
 #   2. Runtime dataset files live under BASE_DIR / "datasets".
 #   3. Restored project artifacts live under VIDEOQA_PROJECT_DIR.
 #   4. GOOGLE_DRIVE_ROOT is a backward-compatible alias for the
@@ -49,10 +49,9 @@ from pathlib import Path
 # 1. Project Roots
 # ============================================================
 
-# GitHub repository cloned into the Colab runtime.
-BASE_DIR = Path(
-    "/content/videoqa-representation-comparison"
-)
+# Repository root, resolved from this source file so the framework works from
+# any clone location (local, Colab, or another managed runtime).
+BASE_DIR = Path(__file__).resolve().parents[1]
 
 # Local runtime mirror of the project artifact tree restored from
 # the Google Drive artifacts archive.
@@ -71,7 +70,7 @@ GOOGLE_DRIVE_SOURCE_ROOT = Path(
 # Restored artifact mirror used in place of direct Google Drive access.
 GOOGLE_DRIVE_ROOT = VIDEOQA_PROJECT_DIR
 
-# Temporary notebook outputs generated inside the cloned repository.
+# Temporary outputs generated inside the cloned repository.
 OUTPUTS_DIR = BASE_DIR / "outputs"
 
 # Restored local experiment root.
@@ -1281,5 +1280,4 @@ AUTOENCODER_REPRESENTATIONS_DIR = REPRESENTATIONS_DIR / "autoencoder"
 AUTOENCODER_REPRESENTATIONS_CSV = (
     AUTOENCODER_REPRESENTATIONS_DIR / "autoencoder_representations.csv"
 )
-
 

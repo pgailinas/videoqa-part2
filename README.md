@@ -1,107 +1,84 @@
-# Investigating Self-Supervised Autoencoder Learning for VideoQA
+# ECE 551 Part 2: VideoQA Research Framework
 
-This project investigates self-supervised autoencoder learning for Video
-Question Answering (VideoQA) using the NExT-QA benchmark dataset
-together with pretrained CLIP representations and the Qwen2-VL-7B
-multimodal foundation model.
+This repository is the starting point for ECE 551 Part 2. It carries forward
+the reusable Video Question Answering (VideoQA) framework from Part 1 while
+leaving the Part 2 research question, experiment design, and results open for
+the next phase of work.
 
-The project evaluates three complementary VideoQA pipelines:
+## Status
 
-- **Baseline VideoQA Pipeline** using Qwen2-VL and the original videos.
-- **CLIP Representation Pipeline** using pretrained `clip_video` representations.
-- **Autoencoder Representation Pipeline** using learned `autoencoder_video` representations.
+Part 2 is in the project-definition stage. The immediate next steps are to:
 
-The representation-based framework also supports hybrid CLIP–autoencoder video representations for investigating whether pretrained semantic and reconstruction-based representations provide complementary information.
+1. define the Part 2 research question and success criteria;
+2. select the baseline and new experimental approaches;
+3. identify any additional datasets or generated artifacts;
+4. add focused experiment entry points and tests; and
+5. document results as they are produced.
 
-Both representation-based approaches use shared CLIP question-answer representations, the same configurable downstream prediction framework, and identical evaluation methodology. This design enables controlled comparison of different video representation sources while evaluating multiple prediction methods under a common experimental framework.
+## Reusable framework
 
-**IMPORTANT: This repository contains a complete VideoQA tutorial and research framework that is publicly available through GitHub. The notebooks and documentation may be viewed directly on GitHub without an account. Running the notebooks in Google Colab requires a Google account. Alternatively, the repository may be cloned or downloaded, and the notebooks can be run locally using Jupyter or any compatible notebook environment.**
+The repository retains the components that are useful for new VideoQA
+experiments:
 
-**NOTE:** The public tutorial archives are hosted in the project's Hugging Face dataset repository and are downloaded automatically when not already available locally or through a mounted Google Drive. Google Drive is mounted with read-only access by default when running the notebooks in Google Colab. Steps that would normally save artifacts instead report the intended output location. Write support may be enabled by modifying the notebook configuration.
+- NExT-QA question splits and video-ID metadata;
+- dataset metadata and video-cache utilities;
+- video segmentation and training-data validation helpers;
+- the convolutional autoencoder model from Part 1;
+- representation-fusion training utilities; and
+- centralized experiment and path configuration.
 
-## Research Paper
+Part 1 notebooks, published GitHub Pages content, final results, paper, and
+generated diagrams are intentionally excluded. The Part 1 repository remains
+the ground truth for the completed first phase.
 
-The complete IEEE-format research paper describing the motivation, methodology, experiments, results, and conclusions is available here:
+## Repository layout
 
-**📄 Investigating Self-Supervised Representation Learning for Video Question Answering (PDF)**
+```text
+.
+├── datasets/
+│   └── NExT-QA/
+│       ├── metadata/       # Video-ID mapping and dataset notes
+│       ├── questions/      # Official train/validation/test question splits
+│       └── videos/         # Local video cache placeholder; videos are not tracked
+├── src/                    # Reusable models, configuration, and data utilities
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
 
-[/paper/ECE-551_VideoQA_Representation_Comparison.pdf](paper/ECE-551_VideoQA_Representation_Comparison.pdf)
+## Getting started
 
-## Research Objective
+Create a Python environment and install the core dependencies:
 
-The objective of this project is to compare pretrained, hybrid, and self-supervised video representations for downstream multiple-choice VideoQA. By evaluating all representation sources using shared CLIP question-answer representations, common prediction methods, and a standardized evaluation framework, the project isolates the influence of video representation quality on downstream VideoQA performance.
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
 
-## Dataset
+The NExT-QA videos and generated training artifacts are intentionally not
+stored in Git. Configure or restore those assets before running a full
+experiment. Shared paths and experiment defaults live in
+`src/videoqa_representation_config.py`.
 
-The primary benchmark dataset is **NExT-QA**, containing:
+## Working conventions
 
--   5,440 videos
--   47,692 question-answer pairs
--   Official training, validation, and test splits
--   Temporal, causal, and descriptive reasoning tasks
+- Keep source code and lightweight metadata in Git.
+- Keep downloaded videos, model weights, representations, checkpoints, and
+  other generated artifacts outside version control.
+- Add new experiments as reproducible scripts or small, focused workflows.
+- Record configuration, random seeds, metrics, and artifact locations for each
+  experiment.
+- Update this README once the Part 2 objective and execution workflow are set.
 
-The videos are used for baseline VideoQA inference, pretrained CLIP representation generation, self-supervised autoencoder training, and learned video representation generation. NExT-QA questions and answer choices are encoded as a reusable shared CLIP question-answer representation dataset for downstream representation-based VideoQA evaluation.
+## Attribution
 
-## Public Tutorial Archives
+This starter framework was derived from the completed ECE 551 Part 1 VideoQA
+project. NExT-QA and any pretrained models remain subject to their respective
+licenses and terms of use.
 
-The large project archives required by the tutorial are hosted in the project's public Hugging Face dataset repository rather than this GitHub repository.
+## License
 
-The notebooks automatically restore the required resources by:
-
-1. Using locally available archives when present.
-2. Using matching archives from a mounted Google Drive when available.
-3. Downloading the public archives from Hugging Face when needed.
-
-The public tutorial currently uses two archives:
-
-- `VideoQA_Project_Artifacts.zip`
-- `NExTVideo_combined.zip`
-
-This approach keeps the GitHub repository compact while allowing the complete VideoQA tutorial to be executed directly in Google Colab or a local Jupyter environment.
-
-Public Hugging Face dataset repository files:
-
-<a href="https://huggingface.co/datasets/PhilGaUNM/VideoQA/tree/main"
-   target="_blank"
-   rel="noopener noreferrer">
-  Open the VideoQA archives on Hugging Face
-</a>
-
-## Experimental Results
-
-The completed experiments produced the following best accuracies under the common evaluation framework:
-
-| Approach | Best Accuracy |
-|----------|--------------:|
-| **Qwen2-VL Baseline** | **79.84%** |
-| **Pretrained CLIP Representations** | **46.42%** |
-| **Hybrid CLIP + Autoencoder Representations** | **31.29%** |
-| **Self-Supervised Autoencoder Representations** | **21.78%** |
-
-The experiments demonstrate that pretrained semantic representations substantially outperform reconstruction-based representations for downstream VideoQA. Although the hybrid representation improved upon the autoencoder-only approach, it did not surpass pretrained CLIP representations, indicating that semantic representation quality is the primary determinant of representation-based VideoQA performance.
-
-## Execution Notes
-
-* Each notebook begins with **Step 0**, which centralizes the notebook's user-configurable settings. Review these options before execution to select the desired experiment configuration, dataset scope, runtime behavior, and optional Google Drive write support.
-* Google Colab and Jupyter supported
-* Development and full-dataset execution modes
-* GPU acceleration where appropriate
-* Shared CLIP representations generated once and reused
-* Experiment-specific autoencoder artifacts stored by experiment
-
-## Documentation
-
-Complete project documentation, notebook tutorials, architecture diagrams, experimental results, and implementation details are available at:
-
-https://pgailinas.github.io/videoqa-representation-comparison/
-
-## Author
-
-**Phil Gailinas**
-
--   M.S. Computer Engineering Candidate
--   University of New Mexico
-
-## 📄 License
-
-This project is intended for academic and research use.
+This project is intended for academic and research use. Add an explicit
+license before redistributing the framework or derived artifacts.
