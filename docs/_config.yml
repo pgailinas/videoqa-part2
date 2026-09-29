@@ -1,0 +1,13 @@
+title: Teacher-Guided Spatio-Temporal Autoencoder Learning for Unlabeled Video
+description: ECE 551 Part 2 research on teacher-guided semantic and spatio-temporal video representation learning.
+
+remote_theme: just-the-docs/just-the-docs@v0.12.0
+
+plugins:
+  - jekyll-remote-theme
+
+url: https://pgailinas.github.io
+baseurl: /videoqa-part2
+
+toc: false
+
