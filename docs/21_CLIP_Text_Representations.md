@@ -1,13 +1,13 @@
 ---
 title: 05 Generate CLIP Text Representations
-nav_order: 6
+nav_order: 1
 has_toc: false
 ---
 # 05 Generate CLIP Text Representations
 
 <p>
   <strong>Open Notebook in Google Colab ➡️</strong>
-  <a href="https://colab.research.google.com/github/pgailinas/videoqa-representation-comparison/blob/main/notebooks/05_Generate_CLIP_Text_Representations.ipynb" target="_blank" rel="noopener noreferrer">
+  <a href="https://colab.research.google.com/github/pgailinas/videoqa-part2/blob/main/notebooks/21_Generate_CLIP_Text_Representations.ipynb" target="_blank" rel="noopener noreferrer">
     <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab" style="vertical-align: middle; margin-left: 8px;"/>
   </a>
 </p>
@@ -28,8 +28,8 @@ Each notebook begins with **Step 0**, which centralizes the notebook's user-conf
 
 The following diagram summarizes the notebook workflow, including the required inputs, primary processing stages, and generated output artifacts.
 
-<a href="images/workflows/05_Generate_CLIP_Text_Representations_workflow.png" target="_blank">
-  <img src="images/workflows/05_Generate_CLIP_Text_Representations_workflow.png" width="800">
+<a href="images/workflows/21_Generate_CLIP_Text_Representations_workflow.png" target="_blank">
+  <img src="images/workflows/21_Generate_CLIP_Text_Representations_workflow.png" width="800">
 </a>
 
 ## Inputs
