@@ -1,9 +1,9 @@
 # ============================================================
-# VideoQA Project Configuration
+# VideoQA Part 2 Configuration
 # ============================================================
 #
 # This file centralizes shared configuration for the VideoQA
-# project, including repository paths, dataset locations,
+# Part 2 project, including repository paths, dataset locations,
 # representation settings, model parameters, training settings,
 # and experiment helper functions.
 #
@@ -27,14 +27,14 @@
 #
 #   1. Repository files live under BASE_DIR.
 #   2. Runtime dataset files live under BASE_DIR / "datasets".
-#   3. Restored project artifacts live under VIDEOQA_PROJECT_DIR.
-#   4. GOOGLE_DRIVE_ROOT is a backward-compatible alias for the
-#      restored local project artifact mirror.
-#   5. Actual Google Drive archive sources live under
-#      GOOGLE_DRIVE_SOURCE_ROOT.
-#   6. Shared artifacts live under GOOGLE_DRIVE_ROOT / "representations".
-#   7. Experiment-specific artifacts live under
-#      GOOGLE_DRIVE_ROOT / "experiments" / EXPERIMENT_NAME.
+#   3. Temporary outputs live under BASE_DIR / "outputs".
+#   4. Persistent Part 2 artifacts live exclusively under
+#      VIDEOQA_PART2_DRIVE_ROOT.
+#   5. Shared representations live under
+#      VIDEOQA_PART2_DRIVE_ROOT / "representations".
+#   6. Experiment-specific artifacts live under
+#      VIDEOQA_PART2_DRIVE_ROOT / "experiments" / EXPERIMENT_NAME.
+#   7. Part 2 configuration does not reference Part 1 Google Drive data.
 #
 # Shared CLIP text and video representations are intentionally
 # stored outside individual experiment folders. Prediction and
@@ -53,49 +53,55 @@ from pathlib import Path
 # any clone location (local, Colab, or another managed runtime).
 BASE_DIR = Path(__file__).resolve().parents[1]
 
-# Local runtime mirror of the project artifact tree restored from
-# the Google Drive artifacts archive.
-VIDEOQA_PROJECT_DIR = Path(
-    "/content/VideoQA_Project"
-)
-
-# Actual mounted Google Drive project root used only as the source
-# of project and dataset archives.
-GOOGLE_DRIVE_SOURCE_ROOT = Path(
-    "/content/drive/MyDrive/VideoQA_Project"
-)
-
-# Backward-compatible artifact root.
-#
-# Restored artifact mirror used in place of direct Google Drive access.
-GOOGLE_DRIVE_ROOT = VIDEOQA_PROJECT_DIR
-
 # Temporary outputs generated inside the cloned repository.
 OUTPUTS_DIR = BASE_DIR / "outputs"
 
-# Restored local experiment root.
+# Persistent Google Drive root used exclusively for Part 2 artifacts.
+VIDEOQA_PART2_DRIVE_ROOT = Path(
+    "/content/drive/MyDrive/VideoQA_Part2"
+)
+
+
+def validate_part2_drive_path(path: str | Path) -> Path:
+    """Return a validated path inside the persistent Part 2 Drive root."""
+    output_root = VIDEOQA_PART2_DRIVE_ROOT.resolve()
+    output_path = Path(path).expanduser().resolve()
+
+    try:
+        output_path.relative_to(output_root)
+    except ValueError as exc:
+        raise ValueError(
+            "Persistent write blocked outside the Part 2 Google Drive root: "
+            f"{output_path}"
+        ) from exc
+
+    return output_path
+
+
+# Persistent Part 2 experiment root.
 EXPERIMENTS_DRIVE_DIR = (
-    GOOGLE_DRIVE_ROOT / "experiments"
+    validate_part2_drive_path(
+        VIDEOQA_PART2_DRIVE_ROOT / "experiments"
+    )
 )
 
-# Restored local shared representation root.
+# Persistent Part 2 shared representation root.
 SHARED_REPRESENTATIONS_DRIVE_DIR = (
-    GOOGLE_DRIVE_ROOT / "representations"
+    validate_part2_drive_path(
+        VIDEOQA_PART2_DRIVE_ROOT / "representations"
+    )
 )
 
-# Restored local evaluation root.
+# Persistent Part 2 evaluation root.
 EVALUATION_DRIVE_DIR = (
-    GOOGLE_DRIVE_ROOT / "evaluation"
+    validate_part2_drive_path(
+        VIDEOQA_PART2_DRIVE_ROOT / "evaluation"
+    )
 )
 
-# Source project artifacts archive stored on actual Google Drive.
+# Public project artifact archive filename.
 PROJECT_ARTIFACTS_ARCHIVE_NAME = (
     "VideoQA_Project_Artifacts.zip"
-)
-
-PROJECT_ARTIFACTS_DRIVE_ARCHIVE = (
-    GOOGLE_DRIVE_SOURCE_ROOT
-    / PROJECT_ARTIFACTS_ARCHIVE_NAME
 )
 
 # Temporary local copy of the project artifacts archive.
@@ -105,10 +111,6 @@ PROJECT_ARTIFACTS_LOCAL_ARCHIVE = (
 )
 
 # Source archive filenames.
-PROJECT_ARTIFACTS_ARCHIVE_NAME = (
-    "VideoQA_Project_Artifacts.zip"
-)
-
 NEXTQA_COMBINED_ARCHIVE_NAME = (
     "NExTVideo_combined.zip"
 )
@@ -140,8 +142,8 @@ NEXTQA_VIDEO_ARCHIVE_DOWNLOAD_URL = (
 # 2. Dataset Configuration
 # ============================================================
 
-# Dataset support files and the restored video cache live inside
-# the cloned GitHub repository.
+# Dataset support files and the runtime video cache live inside the cloned
+# GitHub repository.
 DATASETS_DIR = BASE_DIR / "datasets"
 
 DATASET_NAME = "NExT-QA"
@@ -162,23 +164,6 @@ VIDEOS_DIR = DATASET_CONFIG[DATASET_NAME]["videos_dir"]
 QUESTIONS_DIR = DATASET_CONFIG[DATASET_NAME]["questions_dir"]
 METADATA_DIR = DATASET_CONFIG[DATASET_NAME]["metadata_dir"]
 DATASET_ARCHIVES_DIR = DATASET_CONFIG[DATASET_NAME]["archives_dir"]
-
-# Actual Google Drive location of the NExT-QA release archives.
-# These archives are copied into the Colab runtime when needed.
-NEXTQA_DRIVE_DATASET_DIR = (
-    GOOGLE_DRIVE_SOURCE_ROOT
-    / "NExT-QA"
-)
-
-NEXTQA_DRIVE_RELEASES_DIR = (
-    NEXTQA_DRIVE_DATASET_DIR
-    / "releases"
-)
-
-NEXTQA_COMBINED_DRIVE_ARCHIVE = (
-    NEXTQA_DRIVE_RELEASES_DIR
-    / NEXTQA_COMBINED_ARCHIVE_NAME
-)
 
 NEXTQA_COMBINED_LOCAL_ARCHIVE = (
     DATASET_ARCHIVES_DIR
@@ -673,8 +658,10 @@ RETRIEVAL_REFERENCE_COLUMNS = [
 # ============================================================
 
 def get_drive_experiment_dir(experiment_name: str) -> Path:
-    """Return the restored local artifact directory for an experiment."""
-    return EXPERIMENTS_DRIVE_DIR / experiment_name
+    """Return the validated persistent Part 2 directory for an experiment."""
+    return validate_part2_drive_path(
+        EXPERIMENTS_DRIVE_DIR / experiment_name
+    )
 
 
 def get_local_experiment_dir(experiment_name: str) -> Path:
@@ -1033,7 +1020,7 @@ def configure_experiment(
 
     Typical notebook usage:
 
-        from src.videoqa_representation_config import *
+        from src.videoqa_part2_config import *
 
         EXPERIMENT_NAME = "qwen2vl_baseline_dev25"
         configure_experiment(EXPERIMENT_NAME)
@@ -1041,7 +1028,7 @@ def configure_experiment(
     The returned dictionary contains the configured aliases. The same values
     are also written into this module's global namespace and, by default, into
     the calling notebook's global namespace. This allows existing notebook
-    code imported with ``from src.videoqa_representation_config import *`` to
+    code imported with ``from src.videoqa_part2_config import *`` to
     continue using names such as BASELINE_DIR, BASELINE_PREDICTIONS_CSV,
     AUTOENCODER_MODEL_PATH, and EVALUATION_DIR.
     """
@@ -1257,7 +1244,7 @@ def configure_experiment(
 
     if update_caller_globals:
         # Support notebook usage with:
-        #     from src.videoqa_representation_config import *
+        #     from src.videoqa_part2_config import *
         #     EXPERIMENT_NAME = "..."
         #     configure_experiment(EXPERIMENT_NAME)
         #
@@ -1280,4 +1267,3 @@ AUTOENCODER_REPRESENTATIONS_DIR = REPRESENTATIONS_DIR / "autoencoder"
 AUTOENCODER_REPRESENTATIONS_CSV = (
     AUTOENCODER_REPRESENTATIONS_DIR / "autoencoder_representations.csv"
 )
-
