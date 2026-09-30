@@ -15,254 +15,199 @@ has_toc: false
 
 ## Purpose
 
-This notebook generates reusable, normalized CLIP text representations for two Part 2 evaluation needs:
+This notebook generates reusable, normalized CLIP text representations for NExT-QA multiple-choice question-answer candidates.
 
-1. **NExT-QA question-answer candidates** used for representation-based multiple-choice VideoQA.
-2. **Controlled concept and description prompts** used to evaluate whether the teacher-guided student representations support semantic recognition and language-space interpretation.
-
-For each NExT-QA annotation record, the notebook constructs five combined question-answer inputs—one for each candidate answer—and encodes them using a frozen CLIP text encoder.
-
-The notebook also encodes controlled prompts representing objects, actions, activities, and short video descriptions. These prompts provide a consistent text-space reference for evaluating student and teacher video representations without training the student directly on NExT-QA answer labels.
-
-All generated embeddings are normalized for cosine-based comparison. The exact CLIP model, processor, prompt templates, output dimension, and normalization settings are recorded in the generated artifact manifest.
-
-## Role in the Part 2 Workflow
-
-Notebook 21 is the first stage in the Part 2 workflow:
+For every NExT-QA annotation, the notebook constructs five combined text inputs—one for each candidate answer—using the following format:
 
 ```text
-21 → 22 → 23 → 24 → 25 → 26 → 27 → 28
+Question: <question>
+Answer: <candidate answer>
 ```
 
-Notebook 21 is independent of video segmentation and can run before Notebook 22.
+The matching tokenizer and frozen pretrained CLIP text encoder convert each combined input into a normalized 512-dimensional representation. The resulting records form a reusable Part 2 text-representation dataset.
 
-Its outputs are consumed primarily by:
+NExT-QA annotations provide the only ground-truth labels used by this workflow. CLIP embeddings are learned model representations and do not provide an additional source of ground truth.
 
-- **Notebook 26 – Semantic Recognition Evaluation**, which uses controlled concept and description prompts to assess held-out semantic recognition and retrieval.
-- **Notebook 27 – Representation VideoQA**, which uses NExT-QA question-answer candidate representations for multiple-choice VideoQA evaluation.
+## Scope
 
-Notebook 21 generates text representations only. Video segments, teacher representations, and student representations are produced by later workflow stages.
+Notebook 21 generates CLIP text representations only. It does not process video files, generate video segments, train a model, or produce VideoQA predictions.
 
-## Step 0 — Notebook Configuration
+The notebook is responsible for constructing the NExT-QA question-answer candidate records, encoding them with the frozen CLIP text encoder, validating the resulting representation dataset, and saving the completed artifacts.
 
-Step 0 centralizes the notebook’s user-configurable settings.
+## Notebook Configuration
 
-Configuration should include:
+Step 0 defines the notebook-level execution controls:
 
-- execution mode;
-- dataset split or subset;
-- deterministic sampling seed;
-- frozen CLIP text model and processor;
-- NExT-QA question-answer prompt template;
-- controlled concept and description prompt definitions;
-- batch size;
-- output and artifact locations;
-- overwrite or reuse behavior;
-- artifact version or experiment identifier; and
-- optional persistent-storage settings.
+- `REQUIRE_L4_GPU` requires an NVIDIA L4 GPU when enabled.
+- `DEVELOPMENT_SUBSET_SIZE` sets the number of annotations used in development mode.
+- `GENERATE_FULL_DATASET` selects development-subset or full-dataset generation.
+- `VERBOSE` controls detailed progress reporting.
+- `ENABLE_GOOGLE_DRIVE_WRITES` controls whether generated artifacts are copied to Google Drive.
 
-Development mode should use a deterministic subset suitable for validating the complete workflow. Full-dataset mode should generate the finalized shared text artifacts for all configured records.
+Model identifiers, NExT-QA schema fields, batch size, random seed, and output paths are loaded from the shared Part 2 configuration module rather than redefined in the notebook.
 
-The CLIP text encoder remains frozen in all Part 2 experiments unless a future experiment explicitly defines and reports a different condition.
+The CLIP text encoder remains frozen throughout representation generation.
 
 ## Workflow Overview
 
-The following diagram summarizes the intended Notebook 21 workflow, including its required inputs, processing stages, and generated artifacts.
+The following diagram summarizes the Notebook 21 inputs, processing stages, and generated artifacts.
 
 <a href="images/workflows/21_CLIP_Text_Representations_workflow.png" target="_blank">
   <img src="images/workflows/21_CLIP_Text_Representations_workflow.png" width="800" alt="Notebook 21 CLIP text representation workflow">
 </a>
 
-The Part 2 version of the workflow includes both NExT-QA question-answer candidates and controlled semantic prompts. Both record families are encoded by the same frozen CLIP text model but are stored separately because they have different schemas and downstream consumers.
-
 ## Required Inputs
 
-- NExT-QA question-answer annotations
-- Controlled concept and description prompt definitions
-- Question-answer and semantic prompt templates
 - Part 2 project configuration
-- Frozen pretrained CLIP text encoder and processor
+- NExT-QA train, validation, and test annotation files
+- Pretrained `openai/clip-vit-base-patch32` text encoder
+- Matching CLIP processor and tokenizer
+- A private-repository access token stored in Colab Secrets as `GITHUB_TOKEN`
+- An NVIDIA L4 GPU when the L4 requirement is enabled
 
-## Text Record Families
+## Question-Answer Candidate Records
 
-### NExT-QA question-answer candidates
+Each NExT-QA annotation contains one question, five candidate answers, and one ground-truth answer index. Notebook 21 expands each annotation into five records so that every candidate answer receives its own combined question-answer text representation.
 
-For every NExT-QA annotation, the notebook constructs one combined text input for each candidate answer.
+Each generated record retains:
 
-Each record should preserve sufficient metadata to identify:
-
+- a unique representation record identifier;
 - dataset split;
 - video identifier;
 - question identifier;
-- question text;
+- annotation identifier;
+- complete question text;
+- candidate-answer text;
 - candidate index;
-- candidate answer text;
-- combined prompt text;
-- ground-truth answer index, when retained for later evaluation; and
-- prompt-template version.
+- combined question-answer text;
+- ground-truth answer index;
+- ground-truth answer text; and
+- representation source.
 
-Each NExT-QA annotation produces five question-answer candidate representation records.
-
-### Controlled semantic prompts
-
-Controlled prompts support held-out semantic recognition and language-space evaluation.
-
-Prompt categories may include:
-
-- objects;
-- actions;
-- activities;
-- attributes;
-- temporal concepts;
-- interactions; and
-- short video descriptions.
-
-Each controlled prompt should have a stable identifier and retain:
-
-- concept or description identifier;
-- prompt category;
-- canonical label;
-- prompt text;
-- template identifier;
-- positive or negative grouping, when applicable; and
-- evaluation-set provenance.
-
-Controlled prompt definitions should be versioned so that later experiments can reproduce the exact text candidates used during evaluation.
+The representation columns use the standardized naming pattern `clip_text_000` through `clip_text_511`.
 
 ## Processing Summary
 
-1. Initialize the notebook environment and load Part 2 configuration.
-2. Load and validate the NExT-QA annotations.
-3. Load and validate the controlled prompt definitions.
-4. Construct five question-answer candidate records for each configured NExT-QA annotation.
-5. Construct controlled concept and description prompt records.
-6. Validate record identifiers, categories, templates, splits, and expected counts.
-7. Load the frozen pretrained CLIP text encoder and processor.
-8. Encode all configured text records.
-9. Normalize the generated text representations.
-10. Validate representation dimensions, norms, missingness, duplicates, and numeric values.
-11. Generate a representation summary.
-12. Generate an artifact manifest containing model, prompt, configuration, schema, and provenance information.
-13. Save the generated artifacts to the configured persistent artifact location.
+1. Configure notebook execution controls.
+2. Authenticate to GitHub, clone or update the private Part 2 repository, and load the shared configuration.
+3. Mount Google Drive when persistent writes are enabled.
+4. Load and combine the NExT-QA train, validation, and test annotations.
+5. Define and display the active CLIP text representation configuration.
+6. Verify the Python, PyTorch, CUDA, GPU, Transformers, and CLIP runtime dependencies.
+7. Select the development subset or complete NExT-QA dataset.
+8. Construct five combined question-answer candidate records per annotation.
+9. Load the frozen pretrained CLIP text encoder and matching processor.
+10. Generate and normalize the CLIP text representations in batches.
+11. Validate the generated representation dataset.
+12. Save the representation dataset and summary locally and, when enabled, to Google Drive.
+13. Display representative records and summarize the completed run.
 
-## Validation Requirements
+## Validation
 
-Notebook 21 should fail clearly if any required validation does not pass.
+Notebook 21 validates the generated dataset before the completed files are saved. The checks include:
 
-Validation should include:
+- required NExT-QA fields;
+- valid development or full-dataset selection;
+- one record for each of the five answer choices per annotation;
+- unique representation record identifiers;
+- `question_answer` text type for every record;
+- expected representation row count;
+- numeric embedding columns;
+- missing embedding values;
+- duplicate record identifiers; and
+- generated embedding dimensionality.
 
-- required annotation and prompt columns;
-- unique record identifiers;
-- expected five-candidate structure for every NExT-QA question;
-- valid dataset splits;
-- nonempty prompt text;
-- recognized prompt categories and template identifiers;
-- consistent representation dimensions;
-- finite numeric values;
-- nonzero vectors;
-- normalized-vector norms within tolerance;
-- expected record counts;
-- duplicate-record detection; and
-- agreement between the generated files, summary, and manifest.
-
-The representation dimension must be read from the generated embeddings and recorded in the manifest. It should not be assumed to remain fixed if the configured CLIP model changes.
+The complete run produced five question-answer candidate records for every available NExT-QA annotation without missing embeddings or duplicate record identifiers.
 
 ## Generated Artifacts
 
-Notebook 21 generates the following shared Part 2 artifacts:
+Notebook 21 generates two CSV artifacts:
 
-- `representations/clip/text/clip_text_qa_representations.csv`
-- `representations/clip/text/clip_text_prompt_representations.csv`
-- `representations/clip/text/clip_text_representation_summary.csv`
-- `representations/clip/text/clip_text_manifest.json`
+- `clip_text_representations.csv`
+- `clip_text_representation_summary.csv`
 
-### Question-answer representations
+### CLIP text representations
 
-`clip_text_qa_representations.csv` contains normalized CLIP text embeddings for NExT-QA question-answer candidates.
+`clip_text_representations.csv` contains the retained NExT-QA metadata and the normalized 512-dimensional representation for every question-answer candidate.
 
-This artifact is consumed by Notebook 27.
-
-### Controlled prompt representations
-
-`clip_text_prompt_representations.csv` contains normalized CLIP text embeddings for controlled concepts, actions, activities, and descriptions.
-
-This artifact is consumed by Notebook 26.
+The complete artifact provides a reusable, consistently structured set of NExT-QA question-answer candidate representations.
 
 ### Representation summary
 
-`clip_text_representation_summary.csv` records high-level counts and validation information, including:
+`clip_text_representation_summary.csv` records the configuration and high-level validation results for the generated representation artifact, including:
 
-- record counts by source and split;
-- prompt counts by category and template;
-- representation dimensions;
-- missing or invalid record counts; and
-- normalization statistics.
+- dataset mode and included splits;
+- NExT-QA ground-truth source;
+- CLIP model and batch size;
+- representation scope and answer mode;
+- representation and annotation counts;
+- unique video count;
+- answer choices per question;
+- embedding dimensions; and
+- missing embedding values.
 
-### Artifact manifest
+## Output Locations
 
-`clip_text_manifest.json` records the provenance needed to reproduce and validate the artifacts, including:
+Repository-local outputs are written to:
 
-- CLIP model and processor identifiers;
-- model revision, when available;
-- embedding dimension;
-- normalization method;
-- prompt templates and versions;
-- source annotation files;
-- controlled prompt source and version;
-- dataset splits;
-- deterministic seed;
-- artifact schemas;
-- generation timestamp;
-- code or repository revision, when available; and
-- configuration values affecting the generated outputs.
+```text
+/content/videoqa-part2/outputs/representations/clip/text
+```
 
-## Downstream Use
+When Google Drive writes are enabled, persistent Part 2 outputs are written exclusively to:
 
-| Artifact | Primary consumer | Purpose |
-|---|---|---|
-| NExT-QA question-answer representations | Notebook 27 | Parameter-free cosine VideoQA and optional fixed downstream evaluation |
-| Controlled prompt representations | Notebook 26 | Object, action, activity, description, and retrieval evaluation |
-| Representation summary | Notebooks 26–28 | Validation, reporting, and artifact checks |
-| Artifact manifest | Notebooks 26–28 | Provenance, compatibility, and reproducibility checks |
+```text
+/content/drive/MyDrive/VideoQA_Part2/representations/clip/text
+```
 
-Downstream notebooks should verify that the CLIP text model, representation dimension, prompt version, and normalization method are compatible with the video representations being evaluated.
+Notebook 21 does not read from or write to the Part 1 `VideoQA_Project` Google Drive directory.
+
+Large generated representation artifacts are stored in Google Drive and should not be committed to Git.
 
 ## Execution Modes
 
 ### Development mode
 
-Development mode generates representations for deterministic subsets of the configured data and prompts. It is intended to validate:
+Development mode selects a deterministic subset from the configured evaluation split. It is used to validate:
 
-- prompt construction;
-- schemas;
-- model loading;
-- representation generation;
-- normalization;
-- artifact writing; and
-- downstream compatibility.
+- repository and dataset access;
+- question-answer record construction;
+- model loading and inference;
+- representation generation and normalization;
+- validation logic; and
+- local and optional Google Drive artifact writing.
+
+The verified development run used 100 validation annotations and generated 500 question-answer candidate representations.
 
 ### Full-dataset mode
 
-Full-dataset mode generates representations for all configured NExT-QA records and the complete controlled prompt set.
+Full-dataset mode processes all NExT-QA train, validation, and test annotations. When Google Drive writes are enabled, the resulting files replace the earlier development-test files at the configured Part 2 artifact location.
 
-Final shared artifacts should be written to the configured persistent artifact location and accompanied by a matching summary and manifest.
+The completed full-dataset run used:
+
+| Measure | Verified value |
+|---|---:|
+| NExT-QA annotations | 47,692 |
+| Question-answer representations | 238,460 |
+| Unique videos | 5,440 |
+| Candidate answers per annotation | 5 |
+| Embedding dimensions | 512 |
+| Representation CSV size | approximately 2.48 GB |
+
+The full run included the `train`, `val`, and `test` splits and successfully wrote both generated CSV files to the isolated `VideoQA_Part2` Google Drive directory.
 
 ## Experimental Boundaries
 
-- CLIP text remains frozen during the initial Part 2 experiments.
-- NExT-QA answer labels are not used to train the primary teacher-guided student.
-- Controlled prompt embeddings provide language-space evaluation targets; they are not independent semantic ground truth.
-- Independent recognition claims require an independently annotated benchmark or verified held-out concept subset.
-- Teacher-student similarity measures agreement with the frozen teacher, not independent correctness.
-- Any future fine-tuning of the text encoder must be treated as a separate experimental condition.
-- Any supervised QA prediction head must be reported separately from parameter-free cosine evaluation.
+- NExT-QA annotations are the only ground-truth source used by Notebook 21.
+- The pretrained CLIP text encoder is frozen and is used only for representation extraction.
+- CLIP representations are learned features, not independent semantic labels or ground truth.
+- Each question-answer candidate is encoded independently using the same fixed text template.
+- Changing the CLIP model, tokenizer, normalization method, or question-answer template creates a different representation condition and requires regeneration.
+- Any future fine-tuning or supervised QA prediction head must be treated and reported as a separate experimental condition.
 
 ## Notes
 
-- Text representations should be generated once per exact model and prompt configuration and reused across compatible experiments.
-- Question-answer and controlled-prompt artifacts should remain separate because their identifiers, schemas, and downstream purposes differ.
-- Prompt wording can materially affect cosine-based evaluation; prompt templates must therefore be versioned and preserved.
-- Changing the CLIP model, processor, normalization method, or prompt templates requires a new artifact version.
-- Generated representations, summaries, and manifests should be treated as a single versioned artifact set.
-- Large generated artifacts should not be committed to Git unless explicitly required; repository files should retain the code, lightweight prompt definitions, schemas, and documentation needed to reproduce them.
-
+- Generate the full representation artifact once for an exact model and text-template configuration, then reuse it across compatible analyses.
+- Preserve the representation CSV and its matching summary as a pair.
+- Keep generated artifacts in the isolated Part 2 Google Drive directory.
+- Retain the notebook, configuration, documentation, and lightweight schemas in Git so the artifacts can be reproduced.

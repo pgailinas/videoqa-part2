@@ -18,15 +18,14 @@ subgraph PROCESSING["​ "]
     F["Validate Record IDs,<br/>Splits, Candidate Counts,<br/>Text, and Metadata"]
     G["Load Pretrained CLIP Text<br/>Encoder and Tokenizer"]
     H["Generate Normalized<br/>Text Representations"]
-    I["Validate Dimensions,<br/>Unit Norms, Finite Values,<br/>Missingness, Duplicates,<br/>and Provenance"]
-    J["Generate Representation<br/>Summary and<br/>Artifact Manifest"]
-    K["Save Versioned Artifact Set"]
+    I["Validate Dimensions,<br/>Numeric Values,<br/>Missingness, Duplicates,<br/>and Record Counts"]
+    J["Generate Representation<br/>Summary Report"]
+    K["Save Representation<br/>and Summary Files"]
 end
 
 subgraph OUTPUTS[" "]
-    L["clip_text_qa_<br/>representations.csv"]
+    L["clip_text_<br/>representations.csv"]
     M["clip_text_representation_<br/>summary.csv"]
-    N["clip_text_<br/>manifest.json"]
 end
 
 A --> E
@@ -43,7 +42,6 @@ J --> K
 
 K --> L
 K --> M
-K --> N
 
 %% ==========================================================
 %% Styling
@@ -59,7 +57,7 @@ classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
 
 class A,B,C inputNode
 class D,E,F,G,H,I,J,K processNode
-class L,M,N outputNode
+class L,M outputNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 
