@@ -218,3 +218,9 @@ The configuration supports `hybrid_clip_autoencoder` representations by independ
 ## Documentation Status
 
 This page describes expected behavior, not completed results. Dataset counts, representation counts, validation outcomes, artifact sizes, throughput, and export success should be added only after the Part 2 implementation has been executed and its evidence retained.
+
+## Future Enhancement — Pin the CLIP Model Revision
+
+The notebook currently loads the configured Hugging Face CLIP model by model name, records the resolved repository revision, preserves that revision in representation provenance, and rejects checkpoint data generated with a different resolved revision.
+
+A future enhancement should configure and pin an explicit Hugging Face repository revision for both the CLIP model and its image processor. The pinned revision should also be included in the representation-configuration fingerprint. This would guarantee that future full-dataset regeneration uses exactly the same model weights and preprocessing files, even if the upstream Hugging Face repository changes.
