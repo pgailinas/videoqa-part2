@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.request import urlretrieve
 
 from src.nextqa_video_cache import extract_nextqa_video_archive
-from src.videoqa_representation_config import (
+from src.videoqa_part2_config import (
     NEXTQA_VIDEO_ARCHIVE_DOWNLOAD_URL,
     PROJECT_ARTIFACTS_ARCHIVE_DOWNLOAD_URL,
 )
@@ -242,7 +242,7 @@ def restore_nextqa_videos(
         extract_nextqa_video_archive(
             combined_archive_path=local_archive_path,
             local_videos_dir=videos_dir,
-            force_extract=False,
+            force_extract=True,
             verbose=verbose,
         )
 

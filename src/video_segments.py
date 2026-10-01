@@ -33,7 +33,7 @@ from typing import Dict, List, Optional
 
 import pandas as pd
 
-from src.videoqa_representation_config import *
+from src.videoqa_part2_config import *
 
 
 DEFAULT_VIDEO_PROPERTY_COLUMNS = (
