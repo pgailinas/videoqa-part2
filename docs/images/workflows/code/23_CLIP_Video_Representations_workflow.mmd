@@ -6,46 +6,54 @@ flowchart TD
 %% Notebook 06 — Generate CLIP Video Representations
 %% ==========================================================
 
-subgraph INPUTS["<b>Required Inputs</b>"]
+subgraph INPUTS[" "]
     A["NExT-QA Video Dataset"]
-    B["NExT-QA Question-Answer<br/>Annotations"]
-    C["Project Configuration Settings"]
-    D["Pretrained CLIP<br/>Vision Encoder"]
+    B["Validated Notebook 22<br/>Segment Metadata"]
+    C["Project Configuration and<br/>Notebook Controls"]
+    D["Pretrained CLIP Vision<br/>Model and Processor"]
 end
 
 subgraph PROCESSING["​ "]
-    E["Initialize Environment and<br/>Restore Video Dataset"]
-    F["Identify Unique<br/>NExT-QA Videos"]
-    G["Load Pretrained CLIP<br/>Vision Encoder"]
-    H["Uniformly Sample<br/>Video Frames"]
-    I["Generate Normalized<br/>Frame Representations"]
-    J["Mean-Pool and Normalize<br/>Video Representations"]
-    K["Validate Counts, Dimensions,<br/>and Representation Values"]
-    L["Generate Representation<br/>Summary"]
-    M["Save and Promote Artifacts"]
+    E["Initialize Environment and<br/>Load Inputs"]
+    F["Prepare Aligned Segment<br/>and Frame Inventory"]
+    G["Load Frozen CLIP<br/>Model and Resume<br/>Compatible Checkpoints"]
+    H["Generate Checkpointed<br/>Segment Representations"]
+    I["Checkpoint Manifest and<br/>Segment Representation<br/>Shards"]
+    J["Derive Video Representations<br/>and Validate Artifacts"]
+    K["Save Local Artifacts,<br/>Summarize, and Inspect"]
 end
 
-subgraph OUTPUTS["<b>Generated Artifacts</b>"]
-    N["clip_video_<br/>representations.csv"]
-    O["clip_video_representation_<br/>summary.csv"]
+subgraph OUTPUTS[" "]
+    L["clip_video_representation_<br/>validation.csv"]
+    M["clip_video_segment_<br/>representations.csv"]
+    N["clip_video_representation_<br/>summary.csv"]
+    O["clip_video_<br/>representations.csv"]
+end
+
+subgraph PERSISTENCE[" "]
+    P["Optional Verified<br/>Google Drive Copies"]
 end
 
 A --> E
-B --> F
+B --> E
 C --> E
 D --> G
 
 E --> F
 F --> G
 G --> H
-H --> I
-I --> J
-J --> K
-K --> L
-L --> M
+H --> J
 
-M --> N
-M --> O
+H -. "Commit Checkpoint Shards" .-> I
+I -. "Resume Completed Videos" .-> G
+
+J --> K
+
+K --> L
+K --> M
+K --> N
+K --> O
+K -. "Full Dataset and Promotion Enabled" .-> P
 
 %% ==========================================================
 %% Styling
@@ -60,8 +68,8 @@ classDef processNode fill:#EAFAF1,stroke:#239B56,stroke-width:1.5px,color:#1B263
 classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
 
 class A,B,C,D inputNode
-class E,F,G,H,I,J,K,L,M processNode
-class N,O outputNode
+class E,F,G,H,I,J,K processNode
+class L,M,N,O,P outputNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 
