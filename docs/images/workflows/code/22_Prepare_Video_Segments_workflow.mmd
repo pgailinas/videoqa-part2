@@ -3,29 +3,30 @@ flowchart TD
 
 %% ==========================================================
 %% VideoQA Workflow Diagram
-%% Notebook 02 — Prepare Autoencoder Segment Metadata
+%% Notebook 02 — Prepare Video Segments
 %% ==========================================================
 
-subgraph INPUTS["<b>Required Inputs</b>"]
-    A["NExT-QA Video Dataset"]
-    B["NExT-QA Question-Answer<br/>Annotations"]
-    C["Project Configuration Settings"]
-    D["Video Segmentation<br/>Configuration"]
+subgraph INPUTS[" "]
+    A["NExT-QA Videos"]
+    B["NExT-QA Q-A<br/>Annotations"]
+    C["Part 2 Configuration"]
+    D["Segmentation Settings"]
 end
 
 subgraph PROCESSING["​ "]
-    E["Initialize Environment and<br/>Restore Video Dataset"]
-    F["Load Segment Metadata Schema"]
-    G["Configure Fixed-Duration<br/>Segmentation"]
-    H["Inspect Representative<br/>Source Videos"]
-    I["Generate Standardized<br/>Segment Metadata"]
-    J["Validate Metadata Completeness<br/>and Consistency"]
-    K["Save and Promote Artifacts"]
+    E["Initialize and Restore Videos"]
+    F["Load Metadata Schema"]
+    G["Configure Segmentation"]
+    H["Inspect Sample Videos"]
+    I["Generate Segment Metadata"]
+    J["Validate Metadata"]
+    K["Save Local Artifacts"]
 end
 
-subgraph OUTPUTS["<b>Generated Artifacts</b>"]
+subgraph OUTPUTS[" "]
     L["training_metadata.csv"]
     M["training_data_summary.csv"]
+    N["training_metadata_validation.csv<br/>(Optional)"]
 end
 
 A --> E
@@ -42,6 +43,7 @@ J --> K
 
 K --> L
 K --> M
+K --> N
 
 %% ==========================================================
 %% Styling
@@ -57,7 +59,7 @@ classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
 
 class A,B,C,D inputNode
 class E,F,G,H,I,J,K processNode
-class L,M outputNode
+class L,M,N outputNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 
