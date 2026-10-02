@@ -18,23 +18,22 @@ subgraph PROCESSING["​ "]
     F["Initialize and Load Inputs"]
     G["Validate Training Pairs<br/>(Test Held Out)"]
     H["Define Autoencoder &<br/>512-D CLIP Head"]
-    I["Smoke Test & Train Student<br/>Reconstruction + CLIP Alignment"]
-    J["Training Checkpoints,<br/>Model, Optimizer, Epoch, RNG, History"]
-    K["Validate Reconstruction<br/>& CLIP Alignment"]
-    L["Select Best Checkpoint"]
-    M["Save, Verify, &<br/>Promote Artifacts"]
+    I["Smoke Test, Train & Validate Student<br/>Reconstruction #177; CLIP Alignment"]
+    J["Training Checkpoints<br/>Model, Optimizer,<br/>Scheduler, Scalar, Epoch,<br/>RNG, History & Fingerprints"]
+    K["Restore Best Checkpoint<br/>& Validate Reconstruction<br/>& CLIP Alignment"]
+    L["Save & Verify<br/>Local Artifacts"]
 end
 
 subgraph OUTPUTS[" "]
-    N["teacher_student_<br/>pairing_validation.csv"]
+    M["teacher_student_<br/>pairing_validation.csv"]
+    N["training_history.csv"]
     O["selected_student_model.pt"]
-    P["training_history.csv"]
-    Q["reconstruction_and_<br/>teacher_agreement_metrics.csv"]
-    R["teacher_student_<br/>training_summary.csv"]
+    P["reconstruction_and_<br/>teacher_agreement_metrics.csv"]
+    Q["teacher_student_<br/>training_summary.csv"]
 end
 
 subgraph PERSISTENCE[" "]
-    S["Optional Verified<br/>Google Drive Copies"]
+    R["Optional Verified<br/>Google Drive Copies"]
 end
 
 
@@ -53,15 +52,14 @@ J -. "Restore Compatible Checkpoint" .-> I
 
 I --> K
 K --> L
+
 L --> M
+L --> N
+L --> O
+L --> P
+L --> Q
 
-M --> N
-M --> O
-M --> P
-M --> Q
-M --> R
-
-M -. "Full Dataset and Promotion Enabled" .-> S
+L -. "Full Dataset and Promotion Enabled" .-> R
 
 %% ==========================================================
 %% Styling
@@ -76,8 +74,8 @@ classDef processNode fill:#EAFAF1,stroke:#239B56,stroke-width:1.5px,color:#1B263
 classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
 
 class A,B,C,D,F inputNode
-class G,H,I,J,K,L,M processNode
-class N,O,P,Q,R,S outputNode
+class G,H,I,J,K,L processNode
+class M,N,O,P,Q,R outputNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 
