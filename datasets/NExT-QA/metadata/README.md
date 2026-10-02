@@ -1,8 +1,5 @@
-relation_annotation_nextqa.zip
+# NExT-QA metadata
 
-Original benchmark file.
-Size: approximately 32 MB.
+`map_vid_vidorID.json` is included in this snapshot.
 
-Not stored in the GitHub repository due to repository upload limitations.
-
-Available from the original NExT-QA dataset distribution and/or project Google Drive storage.
+The original `relation_annotation_nextqa.zip` benchmark file is approximately 32 MB and is not included. Obtain it from the original NExT-QA distribution or the project's external storage, subject to the dataset's terms.
