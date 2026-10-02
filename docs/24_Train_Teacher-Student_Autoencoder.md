@@ -77,6 +77,12 @@ Notebook 22 metadata remains an independent source of segment identity and split
 
 Notebook 21 CLIP text representations are not required for student training. Notebook 24 aligns the student visual representation with the frozen CLIP visual teacher target. Text alignment and downstream semantic evaluation occur in later notebooks.
 
+## Workflow Overview
+
+<a href="images/workflows/24_Train_Teacher-Student_Autoencoder_workflow.png" target="_blank">
+  <img src="images/workflows/24_Train_Teacher-Student_Autoencoder_workflow.png" width="800" alt="Notebook 24 Train Teacher-Student Autoencoder workflow">
+</a>
+
 ## Required Inputs
 
 - shared Part 2 configuration and notebook-level training controls;
