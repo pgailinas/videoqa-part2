@@ -1484,10 +1484,16 @@ def get_teacher_student_training_paths(
         "drive_best_checkpoint_path": (
             best_checkpoint_drive_path
         ),
+        "best_checkpoint_path": (
+            best_checkpoint_drive_path
+        ),
         "latest_checkpoint_drive_path": (
             latest_checkpoint_drive_path
         ),
         "drive_latest_checkpoint_path": (
+            latest_checkpoint_drive_path
+        ),
+        "latest_checkpoint_path": (
             latest_checkpoint_drive_path
         ),
 
