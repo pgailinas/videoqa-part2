@@ -22,6 +22,8 @@
 # 11. Training Metadata Schema
 # 12. Experiment Directory Helpers
 # 13. Experiment-Specific Path Helpers
+# 14. Teacher-Student Representation Configuration
+# 15. Semantic Recognition Evaluation Configuration
 #
 # Directory Philosophy
 #
@@ -1830,6 +1832,172 @@ def get_student_representation_paths(
             drive_reports_dir
             / STUDENT_REPRESENTATION_SHARD_MANIFEST_FILENAME
         ),
+    }
+
+
+# ============================================================
+# 15. Semantic Recognition Evaluation Configuration
+# ============================================================
+
+# Notebook 26 evaluates representation quality on validation data only.
+# Formal test-set VideoQA evaluation remains the responsibility of
+# Notebook 27.
+SEMANTIC_EVALUATION_SPLIT = "val"
+SEMANTIC_EVALUATION_SCHEMA_VERSION = 1
+
+# The reference and student semantic representations occupy the same
+# normalized CLIP-compatible space. The student's internal 256-D latent
+# representation is intentionally not compared directly with CLIP cosine
+# similarity in Notebook 26.
+SEMANTIC_REFERENCE_CONDITION = "R0_clip_video"
+SEMANTIC_STUDENT_CONDITION = "S1_student_semantic"
+SEMANTIC_EVALUATION_DIMENSION = CLIP_VIDEO_EMBEDDING_DIM
+
+# Stable evaluation-method settings. Run-specific controls such as the
+# development/full scope and bootstrap replicate count remain in Step 0.
+SEMANTIC_EVALUATION_GEOMETRY_NEIGHBOR_COUNTS = (
+    5,
+    10,
+)
+
+SEMANTIC_EVALUATION_RETRIEVAL_NEIGHBOR_COUNTS = (
+    1,
+    5,
+    10,
+)
+
+SEMANTIC_EVALUATION_TEXT_CHUNK_SIZE = 2000
+SEMANTIC_EVALUATION_QUERY_BATCH_SIZE = 256
+SEMANTIC_EVALUATION_EXPECTED_CHOICES = 5
+SEMANTIC_EVALUATION_NORM_TOLERANCE = 1e-5
+SEMANTIC_EVALUATION_ZERO_VARIANCE_TOLERANCE = 1e-8
+SEMANTIC_EVALUATION_BOOTSTRAP_CONFIDENCE_LEVEL = 0.95
+
+# ------------------------------------------------------------
+# Notebook 26 Artifact Filenames
+# ------------------------------------------------------------
+
+SEMANTIC_INPUT_VALIDATION_FILENAME = (
+    "semantic_input_validation.csv"
+)
+
+SEMANTIC_EMBEDDING_HEALTH_FILENAME = (
+    "semantic_embedding_health.csv"
+)
+
+SEMANTIC_ALIGNMENT_SUMMARY_FILENAME = (
+    "teacher_student_alignment_summary.csv"
+)
+
+SEMANTIC_GEOMETRY_DIAGNOSTICS_FILENAME = (
+    "semantic_geometry_diagnostics.csv"
+)
+
+SEMANTIC_CANDIDATE_DISCRIMINATION_FILENAME = (
+    "semantic_candidate_discrimination.csv"
+)
+
+SEMANTIC_CANDIDATE_SUMMARY_FILENAME = (
+    "semantic_candidate_summary.csv"
+)
+
+SEMANTIC_RETRIEVAL_RESULTS_FILENAME = (
+    "semantic_retrieval_results.csv"
+)
+
+SEMANTIC_RETRIEVAL_SUMMARY_FILENAME = (
+    "semantic_retrieval_summary.csv"
+)
+
+SEMANTIC_COMPARISON_SUMMARY_FILENAME = (
+    "semantic_comparison_summary.csv"
+)
+
+SEMANTIC_EVALUATION_VALIDATION_FILENAME = (
+    "semantic_evaluation_validation.csv"
+)
+
+SEMANTIC_EVALUATION_SUMMARY_FILENAME = (
+    "semantic_evaluation_summary.csv"
+)
+
+SEMANTIC_EVALUATION_CONFIGURATION_FILENAME = (
+    "semantic_evaluation_configuration.json"
+)
+
+SEMANTIC_EVALUATION_MANIFEST_FILENAME = (
+    "semantic_evaluation_manifest.csv"
+)
+
+SEMANTIC_EVALUATION_ARTIFACT_FILENAMES = (
+    SEMANTIC_INPUT_VALIDATION_FILENAME,
+    SEMANTIC_EMBEDDING_HEALTH_FILENAME,
+    SEMANTIC_ALIGNMENT_SUMMARY_FILENAME,
+    SEMANTIC_GEOMETRY_DIAGNOSTICS_FILENAME,
+    SEMANTIC_CANDIDATE_DISCRIMINATION_FILENAME,
+    SEMANTIC_CANDIDATE_SUMMARY_FILENAME,
+    SEMANTIC_RETRIEVAL_RESULTS_FILENAME,
+    SEMANTIC_RETRIEVAL_SUMMARY_FILENAME,
+    SEMANTIC_COMPARISON_SUMMARY_FILENAME,
+    SEMANTIC_EVALUATION_VALIDATION_FILENAME,
+    SEMANTIC_EVALUATION_SUMMARY_FILENAME,
+    SEMANTIC_EVALUATION_CONFIGURATION_FILENAME,
+    SEMANTIC_EVALUATION_MANIFEST_FILENAME,
+)
+
+
+def get_semantic_evaluation_paths(
+    evaluation_run_name: str,
+) -> dict:
+    """Return Notebook 26 local and persistent artifact paths."""
+
+    local_run_dir = (
+        OUTPUTS_DIR
+        / "semantic_recognition"
+        / evaluation_run_name
+    )
+
+    local_reports_dir = (
+        local_run_dir
+        / "reports"
+    )
+
+    drive_run_dir = validate_part2_drive_path(
+        EVALUATION_DRIVE_DIR
+        / "notebook_26_semantic_recognition"
+        / evaluation_run_name
+    )
+
+    drive_reports_dir = (
+        drive_run_dir
+        / "reports"
+    )
+
+    local_artifact_paths = {
+        artifact_name: (
+            local_reports_dir
+            / artifact_name
+        )
+        for artifact_name
+        in SEMANTIC_EVALUATION_ARTIFACT_FILENAMES
+    }
+
+    drive_artifact_paths = {
+        artifact_name: (
+            drive_reports_dir
+            / artifact_name
+        )
+        for artifact_name
+        in SEMANTIC_EVALUATION_ARTIFACT_FILENAMES
+    }
+
+    return {
+        "local_run_dir": local_run_dir,
+        "local_reports_dir": local_reports_dir,
+        "drive_run_dir": drive_run_dir,
+        "drive_reports_dir": drive_reports_dir,
+        "local_artifact_paths": local_artifact_paths,
+        "drive_artifact_paths": drive_artifact_paths,
     }
     
     
