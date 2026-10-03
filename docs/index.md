@@ -19,7 +19,7 @@ The project uses a teacher-student learning framework:
 
 The student-training videos do not require additional manual annotation. However, CLIP acquired semantic knowledge through prior image-text training, so its generated embeddings are treated as supervisory targets rather than independent ground truth.
 
-> **Project status:** Part 2 is under active development. The research direction, workflow, and evaluation gates are defined, but experimental results and conclusions are not yet available.
+> **Project status:** Active experimentation. Notebooks 21–24 have completed their required full-dataset workflows. Notebook 25 has completed a validated development-scale run, and its full-dataset representation run is the next execution milestone. Semantic-recognition evaluation, downstream VideoQA evaluation, and final comparative analysis remain assigned to Notebooks 26–28. Current results demonstrate successful student optimization and teacher imitation but do not yet establish independent semantic understanding or VideoQA improvement.
 
 ## Research Question
 
@@ -27,7 +27,7 @@ Can a spatio-temporal autoencoder acquire CLIP-compatible semantic information f
 
 ## Research Objectives
 
-The project will evaluate whether teacher-guided training can:
+The project evaluates whether teacher-guided training can:
 
 1. improve held-out semantic recognition over a reconstruction-only student;
 2. preserve useful spatial and temporal video information;
@@ -35,40 +35,70 @@ The project will evaluate whether teacher-guided training can:
 4. improve or maintain downstream VideoQA performance; and
 5. remain computationally feasible in a Colab-first workflow.
 
-The project does not initially claim unrestricted natural-language description of arbitrary videos. Instead, it focuses on measurable foundational capabilities such as semantic discrimination, retrieval, teacher agreement, temporal sensitivity, and multiple-choice VideoQA.
+The project does not claim unrestricted natural-language description of arbitrary videos. Instead, it focuses on measurable foundational capabilities such as semantic discrimination, retrieval, teacher agreement, temporal sensitivity, reconstruction quality, and multiple-choice VideoQA.
 
-## Proposed Training Objective
+## Current Results Snapshot
 
-The initial student objective combines reconstruction and semantic distillation:
+The completed full-dataset pipeline currently provides the following verified evidence:
+
+| Result | Verified value |
+|---|---:|
+| NExT-QA videos | 5,440 |
+| NExT-QA question records | 47,692 |
+| CLIP question-answer representations | 238,460 |
+| Deterministic video segments | 41,231 |
+| CLIP video segment representations | 41,231 |
+| CLIP video representations | 5,440 |
+| Student training videos | 3,870 |
+| Student training segments | 30,157 |
+| Student validation videos | 570 |
+| Student validation segments | 4,196 |
+| Selected student epoch | 2 |
+| Validation reconstruction MSE | 0.017593 |
+| Validation reconstruction PSNR | 18.084205 dB |
+| Validation student-to-teacher cosine similarity | 0.802294 |
+| Validation combined loss | 0.215299 |
+
+The full teacher-guided training run completed seven epochs before early stopping and retained epoch 2 using validation total loss. All required completion gates passed, and 16 verified training artifacts were promoted to Google Drive.
+
+These results establish that the selected student can reconstruct held-out frames and approximate frozen CLIP teacher targets. Teacher agreement remains an imitation metric rather than independent proof of semantic correctness. Notebook 26 must test semantic recognition, and Notebook 27 must test downstream VideoQA utility.
+
+[View the current Results and Insights page](Results_and_Insights.md)
+
+## Training Objective
+
+The implemented student objective combines reconstruction and semantic distillation:
 
 $$
-L = \lambda_r L_{\text{reconstruction}} + \lambda_s L_{\text{semantic}}
+L = \lambda_r L_{\text{reconstruction}} + \lambda_s L_{\text{semantic}}.
 $$
 
-A temporal term may be added later as a controlled experiment:
+The semantic head and teacher representations are normalized for cosine-based comparison. The student’s internal video representation remains separate from the CLIP-compatible semantic head so semantic supervision does not unnecessarily constrain the complete latent representation.
+
+A temporal term remains available as a future controlled experiment:
 
 $$
 L = \lambda_r L_{\text{reconstruction}}
   + \lambda_s L_{\text{semantic}}
-  + \lambda_t L_{\text{temporal}}
+  + \lambda_t L_{\text{temporal}}.
 $$
 
-The semantic head and teacher representations will be normalized for cosine-based comparison. The student’s internal video representation will remain separate from the CLIP-compatible semantic head so that semantic supervision does not unnecessarily constrain the full spatio-temporal latent representation.
+The temporal term has not been added to the retained teacher-guided model. The current implementation uses mean temporal pooling and therefore does not explicitly model frame order.
 
 ## Notebook Workflow
 
 Part 2 uses a single ordered workflow:
 
-| Notebook | Purpose |
-|---|---|
-| **21 – CLIP Text Representations** | Generate reusable NExT-QA question-and-answer embeddings and controlled concept or description prompts. |
-| **22 – Prepare Video Segments** | Define deterministic video segments, frame identifiers, sampling policies, and optional activity metrics. |
-| **23 – CLIP Teacher Representations** | Cache frozen CLIP vision embeddings aligned with the exact frames and segments used by the student. |
-| **24 – Train Teacher-Student Autoencoder** | Train the configurable student encoder, decoder, semantic head, and optional temporal objective. |
-| **25 – Validate Student Representations** | Validate artifact shapes, provenance, frame alignment, dataset splits, missingness, and schemas. |
-| **26 – Semantic Recognition Evaluation** | Evaluate held-out object and action discrimination, retrieval, teacher agreement, and embedding quality. |
-| **27 – Representation VideoQA** | Evaluate held-out NExT-QA using CLIP-text cosine similarity and, optionally, one fixed downstream prediction head. |
-| **28 – Analyze Results** | Compare controlled experiments, ablations, question categories, temporal diagnostics, uncertainty, and compute cost. |
+| Notebook | Purpose | Current status |
+|---|---|---|
+| **21 – CLIP Text Representations** | Generate reusable NExT-QA question-and-answer embeddings. | Full dataset complete |
+| **22 – Prepare Video Segments** | Define deterministic video segments, frame identifiers, sampling policies, and provenance. | Full dataset complete |
+| **23 – CLIP Video Representations** | Cache frozen CLIP vision embeddings aligned with the exact frames and segments used by the student. | Full dataset complete |
+| **24 – Train Teacher-Student Autoencoder** | Train and select the student encoder, decoder, and CLIP-compatible semantic head. | Full dataset complete |
+| **25 – Validate Student Representations** | Generate, aggregate, validate, fingerprint, and save student representations. | Development complete; full run pending |
+| **26 – Semantic Recognition Evaluation** | Evaluate held-out object and action discrimination, retrieval, teacher agreement, and embedding quality. | Pending |
+| **27 – Representation VideoQA** | Evaluate held-out NExT-QA using configured student and reference representations. | Pending |
+| **28 – Analyze Results** | Compare controlled experiments, ablations, question categories, temporal diagnostics, uncertainty, and compute cost. | Pending |
 
 The execution order is:
 
@@ -76,49 +106,53 @@ The execution order is:
 21 → 22 → 23 → 24 → 25 → 26 → 27 → 28
 ```
 
-Each notebook is designed to remain independently runnable. An optional orchestration notebook may be added after the individual workflows and artifact interfaces have been validated.
+Each notebook is designed to remain independently runnable. Shared configuration, standardized schemas, provenance fingerprints, validation gates, resumable checkpoints, and artifact manifests preserve compatibility between notebook boundaries.
 
 ## Controlled Experiments
 
-The initial experimental program includes:
+The experimental program includes:
 
-| ID | Experiment | Purpose |
-|---|---|---|
-| **R0** | Frozen CLIP reference | Establish teacher performance and limitations on matched held-out data. |
-| **S0** | Reconstruction-only student | Establish a matched student baseline. |
-| **S1** | Student with CLIP semantic distillation | Test whether teacher supervision improves held-out semantic recognition. |
-| **S2** | Reconstruction-loss ablation | Measure whether reconstruction supports generalization or information retention. |
-| **S3** | Controlled sampling comparisons | Evaluate segment duration and frame-sampling policies. |
-| **S4** | Optional temporal objective | Test whether explicit temporal supervision improves order-sensitive measures. |
-| **S5** | Optional alternative student | Evaluate additional architectural complexity only if supported by earlier evidence. |
+| ID | Experiment | Purpose | Status |
+|---|---|---|---|
+| **R0** | Frozen CLIP reference | Establish teacher performance and limitations on matched held-out data. | Teacher artifacts complete; downstream reference evaluation pending |
+| **S0** | Reconstruction-only student | Establish a matched student baseline. | Pending |
+| **S1** | Student with CLIP semantic distillation | Test whether teacher supervision improves held-out semantic recognition. | Full training complete; downstream evaluation pending |
+| **S2** | Reconstruction-loss ablation | Measure whether reconstruction supports generalization or information retention. | Pending |
+| **S3** | Controlled sampling comparisons | Evaluate segment duration and frame-sampling policies. | Optional follow-up |
+| **S4** | Optional temporal objective | Test whether explicit temporal supervision improves order-sensitive measures. | Optional follow-up |
+| **S5** | Optional alternative student | Evaluate additional architectural complexity only if supported by earlier evidence. | Optional follow-up |
 
 Architecture, sampling, loss weights, and other major variables will not be changed simultaneously when a controlled comparison requires causal interpretation.
 
 ## Evaluation Strategy
 
-Evaluation will distinguish teacher agreement from independent correctness.
+Evaluation distinguishes teacher agreement from independent correctness.
 
-### Semantic evaluation
+### Semantic Evaluation
 
-The student will be evaluated using controlled object and activity concepts on held-out data. Where possible, an independently annotated benchmark or verified concept subset will provide semantic ground truth.
+Notebook 26 will evaluate the student using controlled object and activity concepts on held-out data. Where possible, an independently annotated benchmark or verified concept subset will provide semantic ground truth. Planned measures include positive-versus-negative similarity separation, retrieval, teacher agreement, and embedding-health diagnostics.
 
-### VideoQA evaluation
+The primary comparison must include the frozen CLIP reference, the teacher-guided student, and a matched reconstruction-only student if the project is to determine whether semantic distillation caused an improvement.
 
-The project will preserve the official NExT-QA video-level splits:
+### VideoQA Evaluation
 
-- Training videos support the primary student-training experiments without using QA labels.
+The project preserves the official NExT-QA video-level splits:
+
+- Training videos support student training without using question-answer labels.
 - Validation data supports model development and controlled selection.
-- Test data remains reserved until the experimental decisions are frozen.
+- Test data remains reserved until experimental decisions are frozen.
 
-Parameter-free CLIP-text cosine similarity is the primary shared-space VideoQA evaluation. Any learned QA prediction head will be reported separately as supervised task adaptation.
+Parameter-free CLIP-text cosine similarity is the primary shared-space VideoQA evaluation. Any learned QA prediction head will be reported separately as supervised task adaptation. Notebook 27 will explicitly identify whether it consumes the 256-dimensional internal latent representation or the 512-dimensional semantic representation rather than inferring representation type from dimensionality alone.
 
-### Temporal evaluation
+### Temporal Evaluation
 
 Temporal diagnostics may include original, shuffled, and reversed frame order. Sensitivity to frame order will not, by itself, be treated as proof of correct temporal understanding; results will be compared with independently labeled action or temporal measures where available.
 
-### Additional measures
+The current student encodes frames independently and uses mean pooling. It therefore has no explicit mechanism for retaining frame order, which is an important limitation to test before introducing a temporal objective or sequence-aware architecture.
 
-The project may also report:
+### Additional Measures
+
+The project reports or plans to report:
 
 - teacher-student cosine agreement;
 - positive-versus-negative similarity separation;
@@ -129,7 +163,7 @@ The project may also report:
 - paired uncertainty intervals;
 - GPU memory use;
 - processing throughput;
-- cache size; and
+- cache and artifact sizes; and
 - total training cost.
 
 ## Development Principles
@@ -142,18 +176,27 @@ The project may also report:
 - Change one major experimental factor at a time.
 - Treat unsuccessful or limited results as valid research outcomes.
 - Scale experiments only after held-out evidence justifies the compute cost.
+- Keep run-specific controls in notebook Step 0 and stable constants in the shared configuration module.
+- Separate reconstruction quality, teacher agreement, semantic recognition, and VideoQA accuracy in all reporting.
 
 ## Relationship to Part 1
 
 Part 1 remains a completed and unchanged historical project. Part 2 retains selected utilities, dataset access, representation conventions, and evaluation code while introducing a new research question, student architecture, supervision strategy, workflow, and experimental program.
 
-Part 1 results are useful context but are not automatically matched controls for Part 2.
+Part 1 results provide useful context but are not automatically matched controls for Part 2. Differences in representation construction, training objectives, artifact interfaces, data scope, and evaluation conditions must be considered before making cross-project comparisons.
 
 [View the completed Part 1 repository](https://github.com/pgailinas/video-question-answering)
 
 ## Documentation Status
 
-Documentation pages will be added as their corresponding notebooks are implemented and validated. Results, diagrams, and conclusions will be published only after they are supported by completed Part 2 experiments.
+Documentation pages and workflow diagrams are available for Notebooks 21–25. The Results and Insights page has entered interim reporting and will be updated as full Notebook 25 results and Notebook 26–28 evaluations become available.
+
+The next documentation updates should:
+
+1. replace development-only Notebook 24 results with the completed full-training result;
+2. record the full Notebook 25 representation run after its completion gates pass;
+3. document the matched semantic-recognition and VideoQA comparisons; and
+4. replace interim interpretations with final conclusions only after Notebook 28 consolidates the evidence.
 
 ## Author
 
@@ -166,4 +209,3 @@ Documentation pages will be added as their corresponding notebooks are implement
 ## License
 
 This project is intended for academic and research use.
-
