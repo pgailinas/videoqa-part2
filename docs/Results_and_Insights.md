@@ -1,16 +1,16 @@
 ---
 title: Results and Insights
-nav_order: 30
+nav_order: 29
 has_toc: false
 ---
 
 # Results and Insights
 
-> **Results status:** Interim. Notebooks 21–24 have completed their required full-dataset workflows. Notebook 25 has completed and validated a development-scale representation run; its full-dataset run is pending. Semantic-recognition experiments in Notebook 26, downstream VideoQA experiments in Notebook 27, and final comparative analysis in Notebook 28 have not yet been completed. The findings on this page are therefore preliminary and deliberately limited to the evidence currently available.
+> **Results status:** Interim. Notebooks 21–25 have completed their required full-dataset workflows, and the validated student representations have been promoted for downstream use. Semantic-recognition experiments in Notebook 26, downstream VideoQA experiments in Notebook 27, and final comparative analysis in Notebook 28 have not yet been completed. The findings on this page are therefore preliminary and deliberately limited to the evidence currently available.
 
 This page summarizes the results obtained while developing the teacher-guided student representation pipeline and identifies the conclusions that are supported at the current project milestone. The project investigates whether a compact video autoencoder can learn CLIP-compatible semantic information from unlabeled NExT-QA video while retaining visual information useful for semantic recognition and Video Question Answering (VideoQA).
 
-The current evidence establishes that the complete data, teacher-representation, student-training, and development representation-generation pipelines operate successfully. It also demonstrates that the trained student can reconstruct held-out frames and approximate frozen CLIP video targets. It does not yet establish that the learned representations improve independent semantic recognition or downstream VideoQA performance.
+The current evidence establishes that the complete data, teacher-representation, student-training, and full-dataset representation-generation pipelines operate successfully. It also demonstrates that the trained student can reconstruct held-out frames and approximate frozen CLIP video targets. It does not yet establish that the learned representations improve independent semantic recognition or downstream VideoQA performance.
 
 ---
 
@@ -22,12 +22,12 @@ The current evidence establishes that the complete data, teacher-representation,
 | 22 | Video segment preparation | Full dataset complete | Final data-preparation evidence |
 | 23 | CLIP video teacher representations | Full dataset complete | Final teacher-artifact evidence |
 | 24 | Teacher-student autoencoder training | Full dataset complete | Final result for the current teacher-guided training condition |
-| 25 | Student representation generation and validation | Development run complete; full run pending | Preliminary representation evidence |
+| 25 | Student representation generation and validation | Full dataset complete | Final artifact-generation evidence for the current student model |
 | 26 | Semantic recognition evaluation | Pending | No result yet |
 | 27 | Representation-based VideoQA | Pending | No result yet |
 | 28 | Comparative analysis | Pending | No final synthesis yet |
 
-The distinction between full and development execution is important. The selected Notebook 24 model was trained and evaluated using the complete training and validation inventories. The currently retained Notebook 25 results describe deterministic 100-video subsets from each split and must be replaced or supplemented by a successful full-dataset representation run before final downstream experiments.
+The selected Notebook 24 model was trained and evaluated using the complete training and validation inventories. Notebook 25 subsequently applied that exact selected model to the complete 41,231-segment, 5,440-video inventory. The promoted full-dataset artifacts—not the earlier development artifacts—are now the authoritative inputs for Notebooks 26 and 27.
 
 ---
 
@@ -169,24 +169,37 @@ These visualizations are qualitative checks. They do not independently establish
 
 ## Student Representation Validation
 
-Notebook 25 has completed a development-scale end-to-end run using the earlier development student model. It generated internal latent and CLIP-compatible semantic representations at both segment and video levels, verified their schemas and numerical properties, recomputed aggregation, and withheld unauthorized test diagnostics.
+Notebook 25 completed a full-dataset end-to-end run using the selected epoch-2 `teacher_guided_student_full` model. It generated internal latent and CLIP-compatible semantic representations at both segment and video levels, verified their schemas and numerical properties, independently recomputed aggregation, and withheld unauthorized test diagnostics.
 
 | Split | Videos | Segments | Mean segment teacher cosine | Mean video teacher cosine |
 |---|---:|---:|---:|---:|
-| Train | 100 | 746 | 0.826794 | 0.846454 |
-| Validation | 100 | 708 | 0.782898 | 0.801417 |
-| Test | 100 | 656 | Not computed | Not computed |
-| **Total** | **300** | **2,110** | — | — |
+| Train | 3,870 | 30,157 | 0.845203 | 0.867958 |
+| Validation | 570 | 4,196 | 0.802294 | 0.828697 |
+| Test | 1,000 | 6,878 | Not computed | Not computed |
+| **Total** | **5,440** | **41,231** | — | — |
 
-All 18 required completion gates passed, and 17 local artifacts were saved, reloaded, and verified. The run demonstrated that:
+The representation run generated 84 new resumable shards and resumed none. All 18 completion gates passed, and 17 artifacts were saved, reloaded, verified, and promoted to Google Drive with matching sizes and SHA-256 checksums. The run demonstrated that:
 
-- the selected student model can be restored as a frozen inference model;
-- 256-dimensional internal latent representations and normalized 512-dimensional semantic representations can be generated reproducibly;
-- segment representations can be aggregated into video representations using the configured rules;
-- training, validation, and test identities remain isolated; and
-- teacher-agreement diagnostics can be restricted to authorized splits.
+- the selected full-training student model can be restored as a frozen inference model;
+- 256-dimensional internal latent representations and normalized 512-dimensional semantic representations can be generated reproducibly for the complete dataset;
+- all 41,231 segment representations can be aggregated into exactly 5,440 video representations using the configured rules;
+- independently recomputed latent and semantic aggregates match the retained outputs;
+- training, validation, and test identities remain isolated;
+- no zero-norm vectors, zero-variance dimensions, near-zero-variance dimensions, or nonfinite values were detected on the authorized diagnostic splits; and
+- teacher-agreement and reconstruction diagnostics can be restricted to authorized splits while test representations remain available for later evaluation.
 
-The development results also show slightly higher teacher agreement after aggregation from segments to videos. This is consistent with aggregation reducing segment-level variation, but it is not evidence that video-level representations are more semantically correct. The full Notebook 25 run using `teacher_guided_student_full` remains necessary before Notebooks 26 and 27 consume the final student artifacts.
+Video-level teacher agreement was higher than segment-level agreement for both authorized splits. This is consistent with aggregation reducing segment-specific variation, but it is not evidence that video-level representations are independently more semantically correct.
+
+### Full Representation Artifacts
+
+| Representation | Records | Dimension | Normalized |
+|---|---:|---:|---:|
+| Segment latent | 41,231 | 256 | No |
+| Segment semantic | 41,231 | 512 | Yes |
+| Video latent | 5,440 | 256 | No |
+| Video semantic | 5,440 | 512 | Yes |
+
+The maximum observed segment semantic unit-norm error was approximately `1.69e-7`, and the maximum video semantic unit-norm error was approximately `2.72e-8`. The maximum difference between retained and independently recomputed segment teacher cosine similarity was approximately `3.29e-7`.
 
 ---
 
@@ -201,7 +214,7 @@ The completed work supports the following interim findings:
 - The selected student reconstructs held-out validation frames substantially better than the development-scale student.
 - The student semantic head produces normalized outputs with a mean held-out cosine similarity of 0.802294 to the CLIP teacher.
 - Validation-based checkpoint selection successfully prevented the later, more overfit training state from becoming the retained model.
-- Development-scale student representation generation, aggregation, validation, and downstream handoff are operational.
+- Full-dataset student representation generation, aggregation, validation, promotion, and downstream handoff are operational.
 
 Together, these results show successful student optimization and meaningful imitation of the frozen teacher targets. They provide encouraging evidence that CLIP-compatible information has entered the student semantic head.
 
@@ -231,7 +244,7 @@ Teacher agreement is an imitation metric. A student can agree with a teacher whi
 | Preserve useful spatial and temporal video information | **Partially supported** | Reconstruction supports retained visual detail; order-sensitive and temporal tests remain pending |
 | Support controlled text-based interpretation in a CLIP-compatible space | **Preliminary support** | Teacher cosine is encouraging; independent prompt discrimination and retrieval are required |
 | Improve or maintain downstream VideoQA performance | **Open** | Notebook 27 comparison against frozen CLIP and other defined controls |
-| Remain computationally feasible in a Colab-first workflow | **Supported for the current training condition** | Full Notebook 25 and downstream runtime/cost reporting remain to be added |
+| Remain computationally feasible in a Colab-first workflow | **Supported through full representation generation** | Downstream runtime and cost reporting remain to be added |
 
 The main research question therefore remains open. The current student has learned to reconstruct video frames and imitate CLIP targets, but semantic usefulness and VideoQA usefulness require independent downstream evidence.
 
@@ -276,13 +289,12 @@ Whether the acquired information is useful for independent activity recognition 
 
 The following milestones convert the current engineering and optimization evidence into a complete scientific evaluation:
 
-1. **Generate full student representations.** Run Notebook 25 with the promoted `teacher_guided_student_full` model over all 41,231 segments and 5,440 videos, validate every completion gate, and promote the verified outputs.
-2. **Establish the reconstruction-only control.** Train or otherwise produce the matched `S0` condition needed to isolate the effect of semantic distillation.
-3. **Evaluate semantic recognition.** Use Notebook 26 to measure positive-versus-negative separation, retrieval, teacher agreement, embedding health, and independently grounded semantic performance.
-4. **Evaluate downstream VideoQA.** Use Notebook 27 to compare the student semantic and internal latent representations with the frozen CLIP reference under clearly separated parameter-free and supervised conditions.
-5. **Analyze temporal sensitivity.** Compare original, shuffled, and reversed frame order if the current mean-pooling limitation warrants the planned temporal experiment.
-6. **Complete the controlled ablations.** Evaluate reconstruction-loss removal, loss weighting, sampling, or architectural changes one major factor at a time.
-7. **Finalize results.** Use Notebook 28 to consolidate accuracy, category analysis, uncertainty, compute cost, limitations, and final answers to the research objectives.
+1. **Establish the reconstruction-only control.** Train or otherwise produce the matched `S0` condition needed to isolate the effect of semantic distillation.
+2. **Evaluate semantic recognition.** Use Notebook 26 to measure positive-versus-negative separation, retrieval, teacher agreement, embedding health, and independently grounded semantic performance.
+3. **Evaluate downstream VideoQA.** Use Notebook 27 to compare the student semantic and internal latent representations with the frozen CLIP reference under clearly separated parameter-free and supervised conditions.
+4. **Analyze temporal sensitivity.** Compare original, shuffled, and reversed frame order if the current mean-pooling limitation warrants the planned temporal experiment.
+5. **Complete the controlled ablations.** Evaluate reconstruction-loss removal, loss weighting, sampling, or architectural changes one major factor at a time.
+6. **Finalize results.** Use Notebook 28 to consolidate accuracy, category analysis, uncertainty, compute cost, limitations, and final answers to the research objectives.
 
 ---
 
@@ -294,7 +306,7 @@ The following milestones convert the current engineering and optimization eviden
 - Mean pooling provides a simple and reproducible segment and video interface but cannot explicitly represent frame or segment order.
 - Exact provenance, frame alignment, split isolation, checkpoint compatibility, and artifact verification are essential parts of the scientific result because they determine whether teacher-student comparisons are valid.
 - A mean validation teacher cosine of 0.802294 is encouraging evidence of imitation, not a substitute for semantic-recognition or VideoQA accuracy.
-- The project is now ready to move from representation construction to independent evaluation, provided the full Notebook 25 artifact set is completed first.
+- The full representation corpus is complete, verified, and promoted; the project is now ready to move from representation construction to independent evaluation.
 
 ---
 

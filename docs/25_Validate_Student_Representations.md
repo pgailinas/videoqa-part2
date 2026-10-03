@@ -13,7 +13,7 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. A retained development execution generated and validated 2,110 student segment representations and 300 video representations across the training, validation, and test splits. All required completion gates passed, 17 local artifacts were verified, and the Notebook 26 and Notebook 27 handoffs were confirmed ready.
+> **Implementation status:** Complete. The retained full-dataset execution restored the selected epoch-2 `teacher_guided_student_full` model, generated and validated student representations for all 41,231 segments and 5,440 videos, passed all 18 completion gates, saved and reloaded 17 verified artifacts, and promoted the complete artifact set to Google Drive. Notebook 26 and Notebook 27 handoffs are ready.
 
 ## 1. Purpose
 
@@ -68,7 +68,21 @@ Part 2 adds representation generation because Notebook 24 deliberately ends afte
 
 - **Notebook 22 — Prepare Video Segments:** provides segment identities, split labels, source-video paths, and temporal metadata.
 - **Notebook 23 — CLIP Video Representations:** provides the authoritative ordered frame assignments, normalized 512-dimensional teacher targets, validation evidence, and source fingerprints.
-- **Notebook 24 — Train Teacher-Student Autoencoder:** provides the selected student model or permitted development checkpoint, architecture metadata, training configuration, validation evidence, and compatibility fingerprints.
+- **Notebook 24 — Train Teacher-Student Autoencoder:** provides the selected student model, architecture metadata, training configuration, validation evidence, and compatibility fingerprints.
+
+The retained full run loaded the promoted Notebook 24 model from:
+
+```text
+/content/drive/MyDrive/VideoQA_Part2/training/
+  notebook_24_teacher_student_autoencoder/
+  teacher_guided_student_full/models/selected_student_model.pt
+```
+
+The model was selected at epoch 2 and had SHA-256 value:
+
+```text
+17466059bde4e8acd5eaef788a45abd097123a6ec2e0388cbb17b4926c8c25ab
+```
 
 ### 2.3 Downstream Consumers
 
@@ -89,21 +103,24 @@ Part 2 adds representation generation because Notebook 24 deliberately ends afte
 
 Step 0 contains only run-specific execution controls. Stable dataset, architecture, path, filename, schema, diagnostic, and tolerance constants are defined in `src/videoqa_part2_config.py`.
 
-The retained development execution used the following configuration:
+The retained full-dataset execution used the following configuration:
 
 | Configuration item | Retained value |
 |---|---|
+| Representation schema version | 1 |
 | Source segment experiment | `ae_seg6s_stride6_mlp_dev100` |
-| Source training run | `teacher_guided_student_dev100` |
-| Representation run | `teacher_guided_student_dev100_dev100` |
-| Dataset mode | `development` |
+| Source training run | `teacher_guided_student_full` |
+| Source training condition | `teacher_guided` |
+| Source model | Selected model, epoch 2 |
+| Representation run | `teacher_guided_student_full_full` |
+| Dataset mode | `full` |
 | Representation splits | `train`, `val`, `test` |
-| Development videos per split | 100 |
+| Development videos per split | Not applicable |
 | Frames per segment | 8 |
 | Frame size | 128 × 128 |
 | Batch size | 8 |
 | Data-loader workers | 2 |
-| Mixed precision | Enabled on CUDA |
+| Mixed precision | Enabled on CUDA using `float16` autocast |
 | Internal latent dimension | 256 |
 | Semantic dimension | 512 |
 | Segment latent aggregation | Mean of frame latents |
@@ -111,11 +128,15 @@ The retained development execution used the following configuration:
 | Video semantic aggregation | Mean, then L2 normalization |
 | Inference shard size | 500 segments |
 | Inference shard storage | Google Drive |
+| Resume representation generation | Enabled |
 | Optional frame archive | Disabled |
+| Embedding-health diagnostics | Enabled |
 | Teacher-agreement splits | `train`, `val` |
 | Test diagnostics | Disabled |
-| Persistent artifact promotion | Disabled |
+| Persistent artifact promotion | Enabled |
 | Random seed | 42 |
+
+The run used an NVIDIA L4 GPU with 22.03 GB of reported memory. Deterministic PyTorch and cuDNN behavior were enabled, TF32 was disabled, and pinned memory was enabled.
 
 ### 3.1 Representation Families
 
@@ -131,7 +152,7 @@ Tabular representation artifacts use stable `embedding_###` columns and retain r
 
 ### 3.2 Development Mode
 
-Development mode deterministically selects 100 videos independently from each of the training, validation, and test splits and retains every segment associated with the selected videos. It executes the complete generation, validation, save, reload, manifest, and downstream-handoff workflow.
+Development mode deterministically selects the configured number of videos independently from each of the training, validation, and test splits and retains every segment associated with the selected videos. It executes the complete generation, validation, save, reload, manifest, and downstream-handoff workflow.
 
 Final representation artifacts remain local in development mode. Resumable working shards may be placed in Google Drive, but they do not constitute promotion of the verified artifact set.
 
@@ -139,7 +160,7 @@ Final representation artifacts remain local in development mode. Resumable worki
 
 Full-dataset mode requires an eligible, validated full-training Notebook 24 selected-model artifact. It processes the complete validated Notebook 23 inventory and may promote outputs only after all required validation gates pass and persistent writes are explicitly enabled.
 
-The validated upstream full inventory contains 41,231 segments from 5,440 videos. Notebook 25 revalidates those expectations at execution time rather than treating the documented counts as implicit authority.
+The retained run satisfied these requirements and processed all 41,231 segments from all 5,440 videos. It promoted the verified artifact set only after model compatibility, scope, inference, aggregation, integrity, diagnostic, count, manifest, and promotion-policy gates passed.
 
 ## 4. Required Inputs
 
@@ -184,7 +205,7 @@ NExT-QA question-answer annotations and Notebook 21 text representations are not
 
 The selected model payload contains the state dictionary and architecture metadata required to reconstruct the Notebook 24 student. Notebook 25 rejects incompatible architecture-critical fields, state-dictionary keys, tensor shapes, training-condition labels, fingerprints, or schema metadata.
 
-Weights load with strict key matching. The restored model remains frozen in evaluation mode and is executed under `torch.inference_mode()`.
+The retained run confirmed all 17,339,203 model parameters, found no missing or unexpected state-dictionary keys, found no shape mismatches or nonfinite parameter values, and verified that the selected model was eligible for full-dataset representation generation. Weights loaded with strict key matching. The restored model remained frozen in evaluation mode and executed under `torch.inference_mode()`.
 
 ### 5.2 Exact Frame Alignment
 
@@ -196,21 +217,37 @@ Each segment retains its split, video identifier, segment identifier, segment in
 
 Representation generation is divided into shards of up to 500 segments. Each shard records its split, index range, identities, configuration fingerprint, source fingerprints, model provenance, representations, and permitted diagnostics. Existing shards are resumed only when their metadata, identities, shapes, and fingerprints match the active run.
 
-The retained development execution generated six shards: two each for `train`, `val`, and `test`. The shards were stored in the configured Google Drive working directory, while the verified final development artifacts remained local.
+The retained full execution generated 84 new shards and resumed none:
+
+| Split | Segments | Shards |
+|---|---:|---:|
+| `train` | 30,157 | 61 |
+| `val` | 4,196 | 9 |
+| `test` | 6,878 | 14 |
+| **Total** | **41,231** | **84** |
+
+The shards were stored under:
+
+```text
+/content/drive/MyDrive/VideoQA_Part2/representations/student/
+  teacher_guided_student_full/full/shards
+```
+
+The optional frame-latent archive was disabled. Segment latents, segment semantics, permitted reconstruction metrics, and permitted teacher-agreement diagnostics were retained in the resumable shard set.
 
 ### 5.4 Aggregation Rules
 
 The segment latent is the mean of the eight ordered frame latents. The video latent is the unweighted mean of all selected segment latents belonging to one video. The video semantic representation is the mean of the normalized segment semantic outputs followed by L2 normalization.
 
-Aggregation occurs independently within each split. No video may span multiple splits, and all saved aggregates must match independently recomputed values within the configured numerical tolerance.
+Aggregation occurs independently within each split. No video may span multiple splits. The retained run independently recomputed all aggregates with a maximum latent error of `0.0`, maximum semantic error of `0.0`, and maximum video semantic unit-norm error of approximately `2.72e-8`.
 
-## 6. Validation and Results
+## 6. Validation and Retained Results
 
 Notebook 25 does not report completion unless every gate required by the active execution mode passes.
 
 ### 6.1 Completion Gates
 
-The retained development execution produced the following gate results:
+The retained full-dataset execution produced the following gate results:
 
 | Gate | Required | Result |
 |---|---:|---:|
@@ -229,24 +266,65 @@ The retained development execution produced the following gate results:
 | Local artifact verification | Yes | Passed |
 | Artifact manifest saved | Yes | Passed |
 | Promotion-policy validation | Yes | Passed |
-| Persistent artifact promotion | No | Passed as not required |
+| Persistent artifact promotion | Yes | Passed |
 | Notebook 26 handoff | Yes | Passed |
 | Notebook 27 handoff | Yes | Passed |
 
-### 6.2 Retained Development Results
+### 6.2 Representation Coverage
 
-| Split | Videos | Segments | Latent dimension | Semantic dimension | Diagnostics computed | Mean segment teacher cosine | Mean video teacher cosine |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `train` | 100 | 746 | 256 | 512 | Yes | 0.826794 | 0.846454 |
-| `val` | 100 | 708 | 256 | 512 | Yes | 0.782898 | 0.801417 |
-| `test` | 100 | 656 | 256 | 512 | No | Not computed | Not computed |
-| **Total** | **300** | **2,110** | — | — | — | — | — |
+| Split | Videos | Segments | Latent dimension | Semantic dimension | Diagnostics computed |
+|---|---:|---:|---:|---:|---:|
+| `train` | 3,870 | 30,157 | 256 | 512 | Yes |
+| `val` | 570 | 4,196 | 256 | 512 | Yes |
+| `test` | 1,000 | 6,878 | 256 | 512 | No |
+| **Total** | **5,440** | **41,231** | — | — | — |
 
-All required segment-level and video-level artifacts had the expected record counts, schemas, dimensions, finite numeric values, split membership, identities, and aggregation behavior. Semantic representations satisfied the unit-normalization tolerance. No unauthorized test diagnostics were generated.
+All required segment-level and video-level artifacts had the expected record counts, canonical ordering, exact schemas, dimensions, finite numeric values, split membership, identities, and aggregation behavior. The retained outputs contained no duplicate segment identities or duplicate video identities within a split. No selected video or segment was missing or unexpected.
 
-The run saved and reloaded 17 local artifacts successfully. Persistent promotion was not requested, the development artifacts were not eligible to replace full-dataset outputs, and no final artifacts were promoted.
+The maximum segment semantic unit-norm error was approximately `1.69e-7`; the maximum video semantic unit-norm error was approximately `2.72e-8`. The saved tabular data and in-memory matrices matched exactly, and independently recomputed latent and semantic video aggregates had zero observed difference.
 
-### 6.3 Interpretation Boundaries
+### 6.3 Teacher Agreement
+
+Teacher agreement was authorized and computed for the training and validation splits only.
+
+| Split | Level | Count | Mean | Standard deviation | Minimum | Median | Maximum |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `train` | Segment | 30,157 | 0.845203 | 0.055993 | 0.450741 | 0.853010 | 0.964074 |
+| `val` | Segment | 4,196 | 0.802294 | 0.078412 | 0.423428 | 0.815015 | 0.956485 |
+| `train` | Video | 3,870 | 0.867958 | 0.052752 | 0.601240 | 0.875684 | 0.968607 |
+| `val` | Video | 570 | 0.828697 | 0.073637 | 0.429052 | 0.839161 | 0.952904 |
+
+The notebook retained 34,353 segment-agreement records and 4,440 video-agreement records. The maximum difference between retained and independently recomputed segment cosine similarity was approximately `3.29e-7`. No teacher-agreement values or embedding-health diagnostics were generated for the test split.
+
+Video-level mean teacher agreement was higher than segment-level agreement for both authorized splits. This is consistent with aggregation reducing segment-specific variation, but it does not independently establish greater semantic correctness.
+
+### 6.4 Reconstruction Diagnostics
+
+| Split | Metric | Count | Mean | Standard deviation | Minimum | Median | Maximum |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `train` | Reconstruction MSE | 30,157 | 0.016863 | 0.007692 | 0.000704 | 0.015885 | 0.061922 |
+| `train` | Reconstruction MAE | 30,157 | 0.092246 | 0.023880 | 0.018902 | 0.091089 | 0.199387 |
+| `train` | Reconstruction PSNR | 30,157 | 18.225910 dB | 2.191560 | 12.081560 dB | 17.989996 dB | 31.523811 dB |
+| `val` | Reconstruction MSE | 4,196 | 0.017593 | 0.008452 | 0.000784 | 0.016263 | 0.063903 |
+| `val` | Reconstruction MAE | 4,196 | 0.094357 | 0.025306 | 0.022168 | 0.092686 | 0.205775 |
+| `val` | Reconstruction PSNR | 4,196 | 18.084205 dB | 2.290867 | 11.944778 dB | 17.888002 dB | 31.054512 dB |
+
+The close training and validation reconstruction summaries support stable reconstruction behavior for the selected model. They do not establish semantic recognition or downstream VideoQA performance.
+
+### 6.5 Embedding Health
+
+Embedding-health diagnostics covered the segment and video levels for both representation families on the authorized training and validation splits, producing eight diagnostic records.
+
+- All latent and semantic values were finite.
+- No zero-norm vectors were present.
+- All normalized semantic vectors had mean norm 1.0.
+- No zero-variance or near-zero-variance dimensions were detected.
+- The 256-dimensional latent family remained unnormalized by design.
+- The 512-dimensional semantic family satisfied the configured unit-norm tolerance.
+
+These checks provide evidence against obvious numerical corruption or complete embedding collapse. Independent semantic evaluation remains assigned to Notebook 26.
+
+### 6.6 Interpretation Boundaries
 
 - Internal latent and semantic representations remain separate feature families.
 - Teacher agreement measures imitation of the frozen CLIP target, not independent semantic correctness.
@@ -256,20 +334,29 @@ The run saved and reloaded 17 local artifacts successfully. Persistent promotion
 - Semantic-recognition evaluation belongs to Notebook 26.
 - Representation-based VideoQA belongs to Notebook 27.
 
-### 6.4 Downstream Readiness
+### 6.7 Downstream Readiness
 
 | Downstream notebook | Ready | Primary representation | Levels | Dimensions | Relevant artifact count |
 |---|---:|---|---|---|---:|
 | Notebook 26 — Semantic Recognition Evaluation | Yes | Student semantic | Segment and video | 512 | 6 |
 | Notebook 27 — Representation VideoQA | Yes | Configured latent or semantic | Video | 256 or 512 | 6 |
 
+The complete, promoted full-dataset artifacts—not the earlier development outputs—are the authoritative Notebook 26 and Notebook 27 inputs.
+
 ## 7. Generated Artifacts
 
-The retained development run saved the verified artifact set under:
+The retained full run saved, reloaded, and verified 17 local artifacts under:
 
 ```text
 /content/videoqa-part2/outputs/student_representations/
-  teacher_guided_student_dev100/dev100/
+  teacher_guided_student_full/full/
+```
+
+The verified artifacts were promoted to:
+
+```text
+/content/drive/MyDrive/VideoQA_Part2/representations/student/
+  teacher_guided_student_full/full/
 ```
 
 | Artifact | Purpose | Location |
@@ -279,19 +366,19 @@ The retained development run saved the verified artifact set under:
 | `student_segment_semantic_representations.csv` | One normalized 512-dimensional semantic representation per segment. | `representations/` |
 | `student_video_semantic_representations.csv` | One normalized aggregated 512-dimensional semantic representation per video. | `representations/` |
 | `student_segment_inference_metrics.csv` | Segment reconstruction metrics, diagnostic authorization flags, and permitted teacher agreement. | `reports/` |
-| `student_embedding_health_diagnostics.csv` | Norm, variance, similarity, duplicate, near-zero, and constant-dimension diagnostics. | `reports/` |
+| `student_embedding_health_diagnostics.csv` | Norm, variance, near-zero, and constant-dimension diagnostics. | `reports/` |
 | `student_segment_teacher_agreement.csv` | Authorized segment-level student-to-teacher agreement records. | `reports/` |
 | `student_video_teacher_agreement.csv` | Authorized video-level student-to-teacher agreement records. | `reports/` |
 | `student_teacher_agreement_summary.csv` | Split-level teacher-agreement summary. | `reports/` |
 | `student_reconstruction_diagnostics_summary.csv` | Split-level reconstruction-quality summary. | `reports/` |
 | `student_representation_shard_manifest.csv` | Inference-shard identities, ranges, paths, status, and sizes. | `reports/` |
 | `student_representation_validation.csv` | Machine-readable representation validation results. | `reports/` |
-| `student_representation_summary.csv` | Run scope, counts, dimensions, diagnostics, timing, promotion, and handoff summary. | `reports/` |
+| `student_representation_summary.csv` | Run scope, counts, dimensions, diagnostics, promotion, and handoff summary. | `reports/` |
 | `student_representation_configuration.json` | Active inference, architecture, aggregation, diagnostic, and storage configuration. | `reports/` |
 | `student_representation_fingerprints.json` | Source, model, inventory, configuration, schema, and output fingerprints. | `reports/` |
 | `student_representation_schema.json` | Canonical metadata and embedding-column schemas for each representation family. | `reports/` |
-| `student_representation_manifest.csv` | Verified paths, sizes, record counts, and SHA-256 checksums for the saved artifact set. | `reports/` |
+| `student_representation_manifest.csv` | Verified paths, sizes, record counts, and SHA-256 checksums for the saved and promoted artifact set. | `reports/` |
 
-The optional frame-latent archive is named `student_frame_latent_representations.pt` when enabled. It was disabled for the retained development run and is therefore not included in the 17 verified local artifacts.
+The largest retained representation files were approximately 294.66 MB for segment semantic representations, 135.55 MB for segment latent representations, 38.97 MB for video semantic representations, and 18.05 MB for video latent representations. The optional `student_frame_latent_representations.pt` archive was disabled and is not part of the 17-artifact set.
 
-Eligible full-dataset artifacts may be copied to the configured Google Drive destination only after all required gates pass and persistent writes are explicitly enabled. Notebook 26 consumes the validated semantic artifacts. Notebook 27 consumes an explicitly configured video-level latent or semantic representation and must not infer the representation family solely from its dimensionality.
+Every promoted file matched the expected local size and SHA-256 checksum. Notebook 26 consumes the validated semantic artifacts. Notebook 27 consumes an explicitly configured video-level latent or semantic representation and must not infer the representation family solely from its dimensionality.
