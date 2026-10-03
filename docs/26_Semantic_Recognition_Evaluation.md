@@ -6,7 +6,12 @@ has_toc: false
 
 # Notebook 26 — Semantic Recognition Evaluation
 
-[Open Notebook 26 in Google Colab](https://colab.research.google.com/github/pgailinas/videoqa-part2/blob/main/notebooks/26_Semantic_Recognition_Evaluation.ipynb)
+<p>
+  <strong>Open Notebook in Google Colab ➡️</strong>
+  <a href="https://colab.research.google.com/github/pgailinas/videoqa-part2/blob/main/notebooks/26_Semantic_Recognition_Evaluation.ipynb" target="_blank" rel="noopener noreferrer">
+    <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open 26 Semantic Recognition Evaluation in Google Colab" style="vertical-align: middle; margin-left: 8px;">
+  </a>
+</p>
 
 > **Status:** In progress. The first-pass implementation defines validation-split R0-versus-S1 semantic diagnostics using promoted full-dataset artifacts. No retained execution results are yet available, and a matched S0 baseline remains necessary for causal claims about teacher-guided semantic transfer.
 
