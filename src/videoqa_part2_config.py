@@ -1267,3 +1267,479 @@ AUTOENCODER_REPRESENTATIONS_DIR = REPRESENTATIONS_DIR / "autoencoder"
 AUTOENCODER_REPRESENTATIONS_CSV = (
     AUTOENCODER_REPRESENTATIONS_DIR / "autoencoder_representations.csv"
 )
+
+# ============================================================
+# 14. Teacher-Student Representation Configuration
+# ============================================================
+
+# ------------------------------------------------------------
+# Notebook 23 Segment-Teacher Artifacts
+# ------------------------------------------------------------
+
+CLIP_VIDEO_SEGMENT_REPRESENTATIONS_LOCAL_CSV = (
+    CLIP_VIDEO_LOCAL_OUTPUT_DIR
+    / "clip_video_segment_representations.csv"
+)
+
+CLIP_VIDEO_VALIDATION_LOCAL_CSV = (
+    CLIP_VIDEO_LOCAL_OUTPUT_DIR
+    / "clip_video_representation_validation.csv"
+)
+
+CLIP_VIDEO_SEGMENT_REPRESENTATIONS_DRIVE_CSV = (
+    validate_part2_drive_path(
+        CLIP_VIDEO_REPRESENTATIONS_DRIVE_DIR
+        / "clip_video_segment_representations.csv"
+    )
+)
+
+CLIP_VIDEO_VALIDATION_DRIVE_CSV = (
+    validate_part2_drive_path(
+        CLIP_VIDEO_REPRESENTATIONS_DRIVE_DIR
+        / "clip_video_representation_validation.csv"
+    )
+)
+
+# ------------------------------------------------------------
+# Notebook 24 Architecture Interface
+# ------------------------------------------------------------
+
+TEACHER_STUDENT_ENCODER_CHANNELS = (
+    32,
+    64,
+    128,
+)
+
+TEACHER_STUDENT_TEMPORAL_POOLING = "mean"
+TEACHER_STUDENT_NORMALIZE_SEMANTIC_OUTPUT = True
+
+# ------------------------------------------------------------
+# Notebook 25 Representation Generation
+# ------------------------------------------------------------
+
+STUDENT_REPRESENTATION_SPLITS = (
+    "train",
+    "val",
+    "test",
+)
+
+STUDENT_REPRESENTATION_BATCH_SIZE = 8
+STUDENT_REPRESENTATION_NUM_WORKERS = 2
+STUDENT_REPRESENTATION_PIN_MEMORY = True
+STUDENT_REPRESENTATION_USE_MIXED_PRECISION = True
+
+STUDENT_REPRESENTATION_SHARD_SEGMENT_COUNT = 500
+STUDENT_REPRESENTATION_SCHEMA_VERSION = 1
+
+STUDENT_REPRESENTATION_LATENT_AGGREGATION = "mean"
+STUDENT_REPRESENTATION_SEMANTIC_AGGREGATION = (
+    "mean_l2_normalize"
+)
+
+STUDENT_REPRESENTATION_NORM_TOLERANCE = 1e-5
+STUDENT_REPRESENTATION_AGGREGATION_TOLERANCE = 1e-6
+
+STUDENT_REPRESENTATION_ENABLE_HEALTH_DIAGNOSTICS = True
+
+# Test representations may be generated, but test diagnostics are
+# disabled unless explicitly authorized by the notebook run.
+STUDENT_TEACHER_AGREEMENT_DEFAULT_SPLITS = (
+    "train",
+    "val",
+)
+
+# ------------------------------------------------------------
+# Notebook 24 Artifact Filenames
+# ------------------------------------------------------------
+
+TEACHER_STUDENT_SELECTED_MODEL_FILENAME = (
+    "selected_student_model.pt"
+)
+
+TEACHER_STUDENT_BEST_CHECKPOINT_FILENAME = (
+    "best_checkpoint.pt"
+)
+
+TEACHER_STUDENT_LATEST_CHECKPOINT_FILENAME = (
+    "latest_checkpoint.pt"
+)
+
+TEACHER_STUDENT_TRAINING_CONFIGURATION_FILENAME = (
+    "training_configuration.json"
+)
+
+TEACHER_STUDENT_INPUT_FINGERPRINTS_FILENAME = (
+    "input_fingerprints.json"
+)
+
+TEACHER_STUDENT_SELECTED_MODEL_VALIDATION_FILENAME = (
+    "selected_model_validation.csv"
+)
+
+TEACHER_STUDENT_TRAINING_SUMMARY_FILENAME = (
+    "teacher_student_training_summary.csv"
+)
+
+TEACHER_STUDENT_ARTIFACT_MANIFEST_FILENAME = (
+    "artifact_manifest.csv"
+)
+
+
+def get_teacher_student_training_paths(
+    training_run_name: str,
+) -> dict:
+    """Return Notebook 24 model, report, and checkpoint paths."""
+
+    local_run_dir = (
+        OUTPUTS_DIR
+        / "teacher_student_autoencoder"
+        / training_run_name
+    )
+
+    local_models_dir = (
+        local_run_dir
+        / "models"
+    )
+
+    local_reports_dir = (
+        local_run_dir
+        / "reports"
+    )
+
+    local_checkpoints_dir = (
+        local_run_dir
+        / "checkpoints"
+    )
+
+    drive_run_dir = validate_part2_drive_path(
+        VIDEOQA_PART2_DRIVE_ROOT
+        / "training"
+        / "notebook_24_teacher_student_autoencoder"
+        / training_run_name
+    )
+
+    drive_models_dir = (
+        drive_run_dir
+        / "models"
+    )
+
+    drive_reports_dir = (
+        drive_run_dir
+        / "reports"
+    )
+
+    drive_checkpoints_dir = validate_part2_drive_path(
+        VIDEOQA_PART2_DRIVE_ROOT
+        / "checkpoints"
+        / "notebook_24_teacher_student_autoencoder"
+        / training_run_name
+    )
+
+    local_selected_model_path = (
+        local_models_dir
+        / TEACHER_STUDENT_SELECTED_MODEL_FILENAME
+    )
+
+    drive_selected_model_path = (
+        drive_models_dir
+        / TEACHER_STUDENT_SELECTED_MODEL_FILENAME
+    )
+
+    best_checkpoint_drive_path = (
+        drive_checkpoints_dir
+        / TEACHER_STUDENT_BEST_CHECKPOINT_FILENAME
+    )
+
+    latest_checkpoint_drive_path = (
+        drive_checkpoints_dir
+        / TEACHER_STUDENT_LATEST_CHECKPOINT_FILENAME
+    )
+
+    return {
+        "local_run_dir": local_run_dir,
+        "local_models_dir": local_models_dir,
+        "local_reports_dir": local_reports_dir,
+        "local_checkpoints_dir": local_checkpoints_dir,
+        "drive_run_dir": drive_run_dir,
+        "drive_models_dir": drive_models_dir,
+        "drive_reports_dir": drive_reports_dir,
+        "drive_checkpoints_dir": drive_checkpoints_dir,
+
+        "local_selected_model_path": (
+            local_selected_model_path
+        ),
+        "selected_model_local_path": (
+            local_selected_model_path
+        ),
+        "drive_selected_model_path": (
+            drive_selected_model_path
+        ),
+        "selected_model_drive_path": (
+            drive_selected_model_path
+        ),
+
+        "best_checkpoint_drive_path": (
+            best_checkpoint_drive_path
+        ),
+        "drive_best_checkpoint_path": (
+            best_checkpoint_drive_path
+        ),
+        "latest_checkpoint_drive_path": (
+            latest_checkpoint_drive_path
+        ),
+        "drive_latest_checkpoint_path": (
+            latest_checkpoint_drive_path
+        ),
+
+        "local_training_configuration_json": (
+            local_reports_dir
+            / TEACHER_STUDENT_TRAINING_CONFIGURATION_FILENAME
+        ),
+        "drive_training_configuration_json": (
+            drive_reports_dir
+            / TEACHER_STUDENT_TRAINING_CONFIGURATION_FILENAME
+        ),
+        "local_input_fingerprints_json": (
+            local_reports_dir
+            / TEACHER_STUDENT_INPUT_FINGERPRINTS_FILENAME
+        ),
+        "drive_input_fingerprints_json": (
+            drive_reports_dir
+            / TEACHER_STUDENT_INPUT_FINGERPRINTS_FILENAME
+        ),
+        "local_selected_model_validation_csv": (
+            local_reports_dir
+            / TEACHER_STUDENT_SELECTED_MODEL_VALIDATION_FILENAME
+        ),
+        "drive_selected_model_validation_csv": (
+            drive_reports_dir
+            / TEACHER_STUDENT_SELECTED_MODEL_VALIDATION_FILENAME
+        ),
+        "local_training_summary_csv": (
+            local_reports_dir
+            / TEACHER_STUDENT_TRAINING_SUMMARY_FILENAME
+        ),
+        "drive_training_summary_csv": (
+            drive_reports_dir
+            / TEACHER_STUDENT_TRAINING_SUMMARY_FILENAME
+        ),
+        "local_artifact_manifest_csv": (
+            local_reports_dir
+            / TEACHER_STUDENT_ARTIFACT_MANIFEST_FILENAME
+        ),
+        "drive_artifact_manifest_csv": (
+            drive_reports_dir
+            / TEACHER_STUDENT_ARTIFACT_MANIFEST_FILENAME
+        ),
+    }
+
+
+# ------------------------------------------------------------
+# Notebook 25 Artifact Filenames
+# ------------------------------------------------------------
+
+STUDENT_FRAME_LATENT_ARCHIVE_FILENAME = (
+    "student_frame_latent_representations.pt"
+)
+
+STUDENT_SEGMENT_LATENT_FILENAME = (
+    "student_segment_latent_representations.csv"
+)
+
+STUDENT_VIDEO_LATENT_FILENAME = (
+    "student_video_latent_representations.csv"
+)
+
+STUDENT_SEGMENT_SEMANTIC_FILENAME = (
+    "student_segment_semantic_representations.csv"
+)
+
+STUDENT_VIDEO_SEMANTIC_FILENAME = (
+    "student_video_semantic_representations.csv"
+)
+
+STUDENT_REPRESENTATION_VALIDATION_FILENAME = (
+    "student_representation_validation.csv"
+)
+
+STUDENT_REPRESENTATION_SUMMARY_FILENAME = (
+    "student_representation_summary.csv"
+)
+
+STUDENT_REPRESENTATION_MANIFEST_FILENAME = (
+    "student_representation_manifest.csv"
+)
+
+STUDENT_REPRESENTATION_CONFIGURATION_FILENAME = (
+    "student_representation_configuration.json"
+)
+
+STUDENT_REPRESENTATION_FINGERPRINTS_FILENAME = (
+    "student_representation_fingerprints.json"
+)
+
+STUDENT_REPRESENTATION_SCHEMA_FILENAME = (
+    "student_representation_schema.json"
+)
+
+
+def get_student_representation_paths(
+    source_training_run_name: str,
+    representation_scope_name: str,
+) -> dict:
+    """Return Notebook 25 local and persistent artifact paths."""
+
+    local_run_dir = (
+        OUTPUTS_DIR
+        / "student_representations"
+        / source_training_run_name
+        / representation_scope_name
+    )
+
+    local_representations_dir = (
+        local_run_dir
+        / "representations"
+    )
+
+    local_reports_dir = (
+        local_run_dir
+        / "reports"
+    )
+
+    local_shards_dir = (
+        local_run_dir
+        / "shards"
+    )
+
+    drive_run_dir = validate_part2_drive_path(
+        SHARED_REPRESENTATIONS_DRIVE_DIR
+        / "student"
+        / source_training_run_name
+        / representation_scope_name
+    )
+
+    drive_representations_dir = (
+        drive_run_dir
+        / "representations"
+    )
+
+    drive_reports_dir = (
+        drive_run_dir
+        / "reports"
+    )
+
+    drive_shards_dir = (
+        drive_run_dir
+        / "shards"
+    )
+
+    return {
+        "local_run_dir": local_run_dir,
+        "local_representations_dir": (
+            local_representations_dir
+        ),
+        "local_reports_dir": local_reports_dir,
+        "local_shards_dir": local_shards_dir,
+
+        "drive_run_dir": drive_run_dir,
+        "google_drive_run_dir": drive_run_dir,
+        "drive_representations_dir": (
+            drive_representations_dir
+        ),
+        "drive_reports_dir": drive_reports_dir,
+        "drive_shards_dir": drive_shards_dir,
+
+        "local_segment_latent_csv": (
+            local_representations_dir
+            / STUDENT_SEGMENT_LATENT_FILENAME
+        ),
+        "local_video_latent_csv": (
+            local_representations_dir
+            / STUDENT_VIDEO_LATENT_FILENAME
+        ),
+        "local_segment_semantic_csv": (
+            local_representations_dir
+            / STUDENT_SEGMENT_SEMANTIC_FILENAME
+        ),
+        "local_video_semantic_csv": (
+            local_representations_dir
+            / STUDENT_VIDEO_SEMANTIC_FILENAME
+        ),
+        "local_frame_latent_archive": (
+            local_representations_dir
+            / STUDENT_FRAME_LATENT_ARCHIVE_FILENAME
+        ),
+
+        "local_validation_csv": (
+            local_reports_dir
+            / STUDENT_REPRESENTATION_VALIDATION_FILENAME
+        ),
+        "local_summary_csv": (
+            local_reports_dir
+            / STUDENT_REPRESENTATION_SUMMARY_FILENAME
+        ),
+        "local_manifest_csv": (
+            local_reports_dir
+            / STUDENT_REPRESENTATION_MANIFEST_FILENAME
+        ),
+        "local_configuration_json": (
+            local_reports_dir
+            / STUDENT_REPRESENTATION_CONFIGURATION_FILENAME
+        ),
+        "local_fingerprints_json": (
+            local_reports_dir
+            / STUDENT_REPRESENTATION_FINGERPRINTS_FILENAME
+        ),
+        "local_schema_json": (
+            local_reports_dir
+            / STUDENT_REPRESENTATION_SCHEMA_FILENAME
+        ),
+
+        "drive_segment_latent_csv": (
+            drive_representations_dir
+            / STUDENT_SEGMENT_LATENT_FILENAME
+        ),
+        "drive_video_latent_csv": (
+            drive_representations_dir
+            / STUDENT_VIDEO_LATENT_FILENAME
+        ),
+        "drive_segment_semantic_csv": (
+            drive_representations_dir
+            / STUDENT_SEGMENT_SEMANTIC_FILENAME
+        ),
+        "drive_video_semantic_csv": (
+            drive_representations_dir
+            / STUDENT_VIDEO_SEMANTIC_FILENAME
+        ),
+        "drive_frame_latent_archive": (
+            drive_representations_dir
+            / STUDENT_FRAME_LATENT_ARCHIVE_FILENAME
+        ),
+
+        "drive_validation_csv": (
+            drive_reports_dir
+            / STUDENT_REPRESENTATION_VALIDATION_FILENAME
+        ),
+        "drive_summary_csv": (
+            drive_reports_dir
+            / STUDENT_REPRESENTATION_SUMMARY_FILENAME
+        ),
+        "drive_manifest_csv": (
+            drive_reports_dir
+            / STUDENT_REPRESENTATION_MANIFEST_FILENAME
+        ),
+        "drive_configuration_json": (
+            drive_reports_dir
+            / STUDENT_REPRESENTATION_CONFIGURATION_FILENAME
+        ),
+        "drive_fingerprints_json": (
+            drive_reports_dir
+            / STUDENT_REPRESENTATION_FINGERPRINTS_FILENAME
+        ),
+        "drive_schema_json": (
+            drive_reports_dir
+            / STUDENT_REPRESENTATION_SCHEMA_FILENAME
+        ),
+    }
+    
+    
