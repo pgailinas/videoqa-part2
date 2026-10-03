@@ -1333,7 +1333,7 @@ STUDENT_REPRESENTATION_SCHEMA_VERSION = 1
 
 STUDENT_REPRESENTATION_LATENT_AGGREGATION = "mean"
 STUDENT_REPRESENTATION_SEMANTIC_AGGREGATION = (
-    "mean_l2_normalize"
+    "mean_then_l2_normalize"
 )
 
 STUDENT_REPRESENTATION_NORM_TOLERANCE = 1e-5
@@ -1588,6 +1588,34 @@ STUDENT_REPRESENTATION_SCHEMA_FILENAME = (
     "student_representation_schema.json"
 )
 
+STUDENT_SEGMENT_INFERENCE_METRICS_FILENAME = (
+    "student_segment_inference_metrics.csv"
+)
+
+STUDENT_EMBEDDING_HEALTH_DIAGNOSTICS_FILENAME = (
+    "student_embedding_health_diagnostics.csv"
+)
+
+STUDENT_SEGMENT_TEACHER_AGREEMENT_FILENAME = (
+    "student_segment_teacher_agreement.csv"
+)
+
+STUDENT_VIDEO_TEACHER_AGREEMENT_FILENAME = (
+    "student_video_teacher_agreement.csv"
+)
+
+STUDENT_TEACHER_AGREEMENT_SUMMARY_FILENAME = (
+    "student_teacher_agreement_summary.csv"
+)
+
+STUDENT_RECONSTRUCTION_DIAGNOSTICS_SUMMARY_FILENAME = (
+    "student_reconstruction_diagnostics_summary.csv"
+)
+
+STUDENT_REPRESENTATION_SHARD_MANIFEST_FILENAME = (
+    "student_representation_shard_manifest.csv"
+)
+
 
 def get_student_representation_paths(
     source_training_run_name: str,
@@ -1700,6 +1728,34 @@ def get_student_representation_paths(
             local_reports_dir
             / STUDENT_REPRESENTATION_SCHEMA_FILENAME
         ),
+        "local_segment_metrics_csv": (
+            local_reports_dir
+            / STUDENT_SEGMENT_INFERENCE_METRICS_FILENAME
+        ),
+        "local_embedding_health_csv": (
+            local_reports_dir
+            / STUDENT_EMBEDDING_HEALTH_DIAGNOSTICS_FILENAME
+        ),
+        "local_segment_teacher_agreement_csv": (
+            local_reports_dir
+            / STUDENT_SEGMENT_TEACHER_AGREEMENT_FILENAME
+        ),
+        "local_video_teacher_agreement_csv": (
+            local_reports_dir
+            / STUDENT_VIDEO_TEACHER_AGREEMENT_FILENAME
+        ),
+        "local_teacher_agreement_summary_csv": (
+            local_reports_dir
+            / STUDENT_TEACHER_AGREEMENT_SUMMARY_FILENAME
+        ),
+        "local_reconstruction_summary_csv": (
+            local_reports_dir
+            / STUDENT_RECONSTRUCTION_DIAGNOSTICS_SUMMARY_FILENAME
+        ),
+        "local_shard_manifest_csv": (
+            local_reports_dir
+            / STUDENT_REPRESENTATION_SHARD_MANIFEST_FILENAME
+        ),
 
         "drive_segment_latent_csv": (
             drive_representations_dir
@@ -1745,6 +1801,34 @@ def get_student_representation_paths(
         "drive_schema_json": (
             drive_reports_dir
             / STUDENT_REPRESENTATION_SCHEMA_FILENAME
+        ),
+        "drive_segment_metrics_csv": (
+            drive_reports_dir
+            / STUDENT_SEGMENT_INFERENCE_METRICS_FILENAME
+        ),
+        "drive_embedding_health_csv": (
+            drive_reports_dir
+            / STUDENT_EMBEDDING_HEALTH_DIAGNOSTICS_FILENAME
+        ),
+        "drive_segment_teacher_agreement_csv": (
+            drive_reports_dir
+            / STUDENT_SEGMENT_TEACHER_AGREEMENT_FILENAME
+        ),
+        "drive_video_teacher_agreement_csv": (
+            drive_reports_dir
+            / STUDENT_VIDEO_TEACHER_AGREEMENT_FILENAME
+        ),
+        "drive_teacher_agreement_summary_csv": (
+            drive_reports_dir
+            / STUDENT_TEACHER_AGREEMENT_SUMMARY_FILENAME
+        ),
+        "drive_reconstruction_summary_csv": (
+            drive_reports_dir
+            / STUDENT_RECONSTRUCTION_DIAGNOSTICS_SUMMARY_FILENAME
+        ),
+        "drive_shard_manifest_csv": (
+            drive_reports_dir
+            / STUDENT_REPRESENTATION_SHARD_MANIFEST_FILENAME
         ),
     }
     
