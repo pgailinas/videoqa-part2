@@ -19,7 +19,7 @@ The project uses a teacher-student learning framework:
 
 The student-training videos do not require additional manual annotation. However, CLIP acquired semantic knowledge through prior image-text training, so its generated embeddings are treated as supervisory targets rather than independent ground truth.
 
-> **Project status:** Active experimentation. Notebooks 21–24 have completed their required full-dataset workflows. Notebook 25 has completed a validated development-scale run, and its full-dataset representation run is the next execution milestone. Semantic-recognition evaluation, downstream VideoQA evaluation, and final comparative analysis remain assigned to Notebooks 26–28. Current results demonstrate successful student optimization and teacher imitation but do not yet establish independent semantic understanding or VideoQA improvement.
+> **Project status:** Active experimentation. Notebooks 21–25 have completed their required full-dataset workflows. The selected teacher-guided student model and its complete segment-level and video-level representation corpus have been validated and promoted. Semantic-recognition evaluation, downstream VideoQA evaluation, and final comparative analysis remain assigned to Notebooks 26–28. Current results demonstrate successful student optimization and teacher imitation but do not yet establish independent semantic understanding or VideoQA improvement.
 
 ## Research Question
 
@@ -58,8 +58,11 @@ The completed full-dataset pipeline currently provides the following verified ev
 | Validation reconstruction PSNR | 18.084205 dB |
 | Validation student-to-teacher cosine similarity | 0.802294 |
 | Validation combined loss | 0.215299 |
+| Student segment representations | 41,231 latent and 41,231 semantic |
+| Student video representations | 5,440 latent and 5,440 semantic |
+| Notebook 25 completion gates | 18 of 18 passed |
 
-The full teacher-guided training run completed seven epochs before early stopping and retained epoch 2 using validation total loss. All required completion gates passed, and 16 verified training artifacts were promoted to Google Drive.
+The full teacher-guided training run completed seven epochs before early stopping and retained epoch 2 using validation total loss. All required Notebook 24 completion gates passed, and 16 verified training artifacts were promoted to Google Drive. Notebook 25 subsequently applied that selected model to all 41,231 segments from all 5,440 videos, passed all 18 completion gates, and promoted 17 verified representation artifacts.
 
 These results establish that the selected student can reconstruct held-out frames and approximate frozen CLIP teacher targets. Teacher agreement remains an imitation metric rather than independent proof of semantic correctness. Notebook 26 must test semantic recognition, and Notebook 27 must test downstream VideoQA utility.
 
@@ -95,7 +98,7 @@ Part 2 uses a single ordered workflow:
 | **22 – Prepare Video Segments** | Define deterministic video segments, frame identifiers, sampling policies, and provenance. | Full dataset complete |
 | **23 – CLIP Video Representations** | Cache frozen CLIP vision embeddings aligned with the exact frames and segments used by the student. | Full dataset complete |
 | **24 – Train Teacher-Student Autoencoder** | Train and select the student encoder, decoder, and CLIP-compatible semantic head. | Full dataset complete |
-| **25 – Validate Student Representations** | Generate, aggregate, validate, fingerprint, and save student representations. | Development complete; full run pending |
+| **25 – Validate Student Representations** | Generate, aggregate, validate, fingerprint, and save student representations. | Full dataset complete |
 | **26 – Semantic Recognition Evaluation** | Evaluate held-out object and action discrimination, retrieval, teacher agreement, and embedding quality. | Pending |
 | **27 – Representation VideoQA** | Evaluate held-out NExT-QA using configured student and reference representations. | Pending |
 | **28 – Analyze Results** | Compare controlled experiments, ablations, question categories, temporal diagnostics, uncertainty, and compute cost. | Pending |
@@ -116,7 +119,7 @@ The experimental program includes:
 |---|---|---|---|
 | **R0** | Frozen CLIP reference | Establish teacher performance and limitations on matched held-out data. | Teacher artifacts complete; downstream reference evaluation pending |
 | **S0** | Reconstruction-only student | Establish a matched student baseline. | Pending |
-| **S1** | Student with CLIP semantic distillation | Test whether teacher supervision improves held-out semantic recognition. | Full training complete; downstream evaluation pending |
+| **S1** | Student with CLIP semantic distillation | Test whether teacher supervision improves held-out semantic recognition. | Full training and representation generation complete; downstream evaluation pending |
 | **S2** | Reconstruction-loss ablation | Measure whether reconstruction supports generalization or information retention. | Pending |
 | **S3** | Controlled sampling comparisons | Evaluate segment duration and frame-sampling policies. | Optional follow-up |
 | **S4** | Optional temporal objective | Test whether explicit temporal supervision improves order-sensitive measures. | Optional follow-up |
@@ -189,13 +192,13 @@ Part 1 results provide useful context but are not automatically matched controls
 
 ## Documentation Status
 
-Documentation pages and workflow diagrams are available for Notebooks 21–25. The Results and Insights page has entered interim reporting and will be updated as full Notebook 25 results and Notebook 26–28 evaluations become available.
+Documentation pages and workflow diagrams are available for Notebooks 21–25. The Results and Insights page includes the completed full-dataset results through Notebook 25 and will continue to be updated as Notebook 26–28 evaluations become available.
 
 The next documentation updates should:
 
-1. replace development-only Notebook 24 results with the completed full-training result;
-2. record the full Notebook 25 representation run after its completion gates pass;
-3. document the matched semantic-recognition and VideoQA comparisons; and
+1. add Notebook 26 documentation and its semantic-recognition workflow after the design is frozen;
+2. document the matched R0, S0, and S1 semantic comparisons;
+3. add Notebook 27 VideoQA results under clearly separated parameter-free and supervised conditions; and
 4. replace interim interpretations with final conclusions only after Notebook 28 consolidates the evidence.
 
 ## Author

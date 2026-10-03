@@ -13,7 +13,7 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Implemented and validated in development mode. The retained run completed all required pairing, split-isolation, runtime, smoke-test, training, selected-model, artifact-integrity, and completion gates. The reported results below describe a 100-training-video and 100-validation-video development run, not the final full-dataset training run.
+> **Implementation status:** Complete. The retained full-dataset execution trained the teacher-guided student on 30,157 segments from 3,870 training videos, selected epoch 2 using the complete 4,196-segment validation inventory, passed all required completion gates, saved 16 verified artifacts, and promoted the complete artifact set to Google Drive. The selected model has subsequently been used by Notebook 25 to generate the full student representation corpus.
 
 ## 1. Purpose
 
@@ -21,12 +21,12 @@ Notebook 24 trains a teacher-student video autoencoder using deterministic NExT-
 
 The student is optimized with two complementary objectives:
 
-- a reconstruction objective that encourages the frame-level latent representations to retain visual information; and
-- an optional semantic-distillation objective that aligns a pooled student representation with the frozen CLIP teacher target.
+- a reconstruction objective that encourages frame-level latent representations to retain visual information; and
+- a semantic-distillation objective that aligns a pooled student representation with the frozen CLIP teacher target.
 
 The CLIP model is not loaded, trained, or executed during student training. Notebook 23 has already produced one normalized teacher target for every segment. Notebook 24 treats those representations as immutable offline supervision and updates only the student encoder, reconstruction decoder, and semantic projection head.
 
-The notebook produces a selected student model, resumable checkpoints, validation reports, reconstruction and teacher-agreement metrics, training history, representative reconstruction figures, configuration and provenance records, and a machine-readable experiment summary. Full student-representation generation belongs to Notebook 25.
+The notebook produces a validation-selected student model, resumable checkpoints, pairing and split-isolation reports, reconstruction and teacher-agreement metrics, training history, representative reconstruction figures, configuration and provenance records, and a machine-readable experiment summary. Full student-representation generation belongs to Notebook 25.
 
 ## 2. Scope and Dependencies
 
@@ -43,7 +43,7 @@ Notebook 24:
 - selects the best checkpoint using validation loss only;
 - evaluates reconstruction and teacher agreement on the held-out validation inventory;
 - saves and verifies local training artifacts; and
-- promotes artifacts to Google Drive only when full-dataset mode and explicit promotion controls permit it.
+- promotes artifacts only when full-dataset mode and explicit promotion controls permit it.
 
 Notebook 24 does not:
 
@@ -58,7 +58,7 @@ Notebook 24 does not:
 
 ### 2.1 Relationship to Notebooks 22 and 23
 
-Notebook 22 supplies the standardized segment identities, split assignments, source-video paths, and declared temporal metadata. Notebook 23 verifies video decodability, resolves the exact frame assignments, and produces one normalized 512-dimensional CLIP teacher representation for every segment.
+Notebook 22 supplies standardized segment identities, split assignments, source-video paths, and declared temporal metadata. Notebook 23 verifies video decodability, resolves the exact frame assignments, and produces one normalized 512-dimensional CLIP teacher representation for every segment.
 
 Notebook 24 uses Notebook 23 as the authoritative source for the ordered `sampled_frame_indices`. It verifies compatibility with Notebook 22 rather than deriving new frame indices from declared segment boundaries. This preserves exact teacher-student pairing, including boundary-adjusted segments whose effective decodable endpoints differ from their declared endpoints.
 
@@ -94,7 +94,7 @@ Notebook 21 CLIP text representations are not required for student training. Not
 
 For a segment containing eight ordered frames, the shared frame encoder processes each frame independently. The implemented data flow is:
 
-1. Encode every 128×128 RGB frame into a 256-dimensional frame latent.
+1. Encode every 128 × 128 RGB frame into a 256-dimensional frame latent.
 2. Decode each frame latent to reconstruct its corresponding input frame.
 3. Mean-pool the eight frame latents into one 256-dimensional segment latent.
 4. Project the segment latent through the semantic head.
@@ -117,7 +117,7 @@ The tensor interfaces are:
 
 ### 3.2 Inputs and Preprocessing
 
-The student reads the exact eight ordered source frames recorded by Notebook 23. Frames are decoded in RGB order, resized directly to 128×128 pixels, converted to floating-point tensors in the `[0, 1]` range, and used as both student inputs and reconstruction targets.
+The student reads the exact eight ordered source frames recorded by Notebook 23. Frames are decoded in RGB order, resized directly to 128 × 128 pixels, converted to floating-point tensors in the `[0, 1]` range, and used as both student inputs and reconstruction targets.
 
 The implementation uses:
 
@@ -149,7 +149,7 @@ $$
 \operatorname{MSE}(\hat{x},x).
 $$
 
-The semantic term is cosine distance between the normalized student output $s$ and normalized frozen teacher target $t$:
+The semantic term is cosine distance between normalized student output $s$ and normalized frozen teacher target $t$:
 
 $$
 \mathcal{L}_{\text{semantic}}
@@ -157,24 +157,24 @@ $$
 1-\cos(s,t).
 $$
 
-For the retained teacher-guided development run, both loss weights are `1.0`. CLIP parameters are absent from the model and optimizer; only the student parameters receive gradients and updates.
+For the retained full teacher-guided run, both loss weights are `1.0`. CLIP parameters are absent from the model and optimizer; only student parameters receive gradients and updates.
 
 ### 3.4 Supported Training Conditions
 
-| Condition | Semantic-loss weight | Objective |
-|---|---:|---|
-| Reconstruction baseline | `0.0` | Frame reconstruction only |
-| Teacher-guided student | `1.0` | Frame reconstruction plus frozen CLIP alignment |
+| Condition | Semantic-loss weight | Objective | Current status |
+|---|---:|---|---|
+| Reconstruction baseline | `0.0` | Frame reconstruction only | Required matched S0 condition; pending |
+| Teacher-guided student | `1.0` | Frame reconstruction plus frozen CLIP alignment | Full S1 run complete |
 
-The retained execution used `teacher_guided` with run name `teacher_guided_student_dev100`.
+The retained execution used `teacher_guided` with run name `teacher_guided_student_full`.
 
 ### 3.5 Optimization and Runtime
 
-| Setting | Implemented value |
+| Setting | Retained value |
 |---|---|
 | Batch size | 8 |
-| Development epochs | 3 |
-| Full-training epochs | Configuration controlled |
+| Maximum full-training epochs | 20 |
+| Completed epochs | 7 |
 | Optimizer | AdamW |
 | Learning rate | `1e-4` |
 | Weight decay | `1e-5` |
@@ -184,24 +184,28 @@ The retained execution used `teacher_guided` with run name `teacher_guided_stude
 | Maximum gradient norm | 1.0 |
 | Model-selection metric | Validation total loss |
 | Model-selection mode | Minimize |
-| Early-stopping patience | 3 epochs |
-| Mixed precision | Enabled when CUDA supports it |
+| Mixed precision | Enabled |
 | Data-loader workers | 2 |
-| Pinned memory | Enabled on CUDA |
+| Pinned memory | Enabled |
 | Random seed | 42 |
 | Checkpoint interval | Every epoch |
+| Checkpoint storage | Google Drive |
 
-The retained run executed on an NVIDIA L4 GPU with deterministic PyTorch and cuDNN settings enabled. Mixed-precision execution and gradient scaling were active.
+The retained run executed on an NVIDIA L4 GPU with deterministic PyTorch and cuDNN settings enabled. Mixed-precision execution and dynamic gradient scaling were active. Recoverable nonfinite gradients caused by mixed-precision overflow were handled as skipped scaler updates; nonfinite gradients outside mixed precision remained fatal.
 
-### 3.6 Split Discipline and Development Selection
+### 3.6 Split Discipline and Full-Training Scope
 
 - `train` records update student parameters.
 - `val` records support monitoring, scheduling, early stopping, and best-checkpoint selection.
 - `test` records do not enter either data loader and do not influence training or model selection.
 
-Development mode deterministically selected 100 training videos and 100 validation videos. The resulting inventories contained 746 training segments and 708 validation segments, with no overlapping video or segment identities.
+| Scope | Videos | Segments |
+|---|---:|---:|
+| Training | 3,870 | 30,157 |
+| Validation | 570 | 4,196 |
+| Test used for optimization | 0 | 0 |
 
-Development artifacts remain local and cannot replace promoted full-training artifacts. The resumable training checkpoints are stored separately according to the checkpoint configuration.
+The retained full run found no overlapping video or segment identities across the selected training and validation inventories. Test records were used only for provenance and isolation verification.
 
 ## 4. Required Inputs
 
@@ -213,56 +217,52 @@ Notebook 24 requires:
 - the Notebook 23 representation summary and validation report;
 - restored NExT-QA videos referenced by the selected training and validation records;
 - student architecture, loss, optimization, and checkpoint configuration; and
-- explicit authorization before any eligible final-artifact promotion.
+- explicit authorization before eligible final-artifact promotion.
 
-The Notebook 23 video-level representation artifact and Notebook 21 text representations are not required for training.
+The Notebook 23 video-level representation artifact and Notebook 21 text representations are not training inputs.
 
 ## 5. Processing Workflow
 
 <a href="images/workflows/24_Train_Teacher-Student_Autoencoder_workflow.png" target="_blank">
-  <img src="images/workflows/24_Train_Teacher-Student_Autoencoder_workflow.png" width="800" alt="Notebook 24 Train Teacher-Student Autoencoder workflow">
+  <img src="images/workflows/24_Train_Teacher-Student_Autoencoder_workflow.png" width="800" alt="Notebook 24 teacher-student autoencoder training workflow">
 </a>
 
-The implemented notebook contains the following steps:
-
-1. Configure experiment execution.
-2. Initialize the environment and restore the NExT-QA dataset.
-3. Load Notebook 22 segment metadata and Notebook 23 teacher artifacts.
-4. Define the teacher-student training configuration and output locations.
-5. Verify the software, CUDA, GPU, deterministic, and mixed-precision runtime.
-6. Validate exact teacher-student pairing, provenance, frame assignments, teacher dimensions, and fingerprints.
-7. Select deterministic training and validation scopes and prove split isolation.
-8. Construct the student datasets and data loaders from persisted frame indices.
-9. Preview representative paired inputs and teacher targets.
-10. Define the teacher-student autoencoder.
-11. Define the reconstruction and semantic objectives, optimizer, scheduler, and gradient scaler.
-12. Run forward, backward, parameter-update, numerical, and checkpoint-resume smoke tests, then restore the original initialized state.
-13. Train the student, evaluate the validation inventory after every epoch, update the scheduler, apply early stopping, and save latest and best checkpoints.
-14. Restore the best validation-selected checkpoint and compute retained segment-level reconstruction and teacher-agreement metrics over the complete validation inventory.
-15. Inspect the best, median, and worst validation segments and display every original frame beside its reconstruction.
-16. Save and cryptographically verify the selected model, reports, configuration, fingerprints, summary, and representative figures locally.
-17. Conditionally promote eligible validated artifacts to Google Drive and apply final completion gates.
-
-These workflow items correspond to notebook Steps 0 through 17; the first item is Step 0.
+1. Configure the run-specific training controls.
+2. Initialize the environment, mount Google Drive, and restore or verify the NExT-QA videos.
+3. Load Notebook 22 metadata and Notebook 23 frame assignments and CLIP teacher targets.
+4. Define the active training configuration and artifact locations.
+5. Verify the runtime and deterministic execution policy.
+6. Validate exact teacher-student pairing, frame identities, source videos, dimensions, normalization, and fingerprints.
+7. Select the training and validation scope while enforcing split isolation.
+8. Construct deterministic datasets and data loaders.
+9. Preview paired source frames and teacher targets.
+10. Define the frame encoder, frame decoder, temporal pooling operation, and semantic head.
+11. Define reconstruction and semantic objectives, optimizer, scheduler, scaler, and model-selection policy.
+12. Run forward, backward, update, and checkpoint smoke tests while restoring the original initialized state afterward.
+13. Train the student with progress reporting, validation after every epoch, checkpointing, resume support, scheduling, and early stopping.
+14. Restore the best validation-selected checkpoint and compute retained validation metrics.
+15. Inspect representative best, median, and worst validation segments.
+16. Save and verify the selected model, reports, figures, configuration, fingerprints, and artifact manifest.
+17. Promote eligible full-dataset artifacts to Google Drive.
+18. Apply final completion gates and summarize the Notebook 25 handoff.
 
 ### 5.1 Video Restoration
 
-Notebook 24 can run independently of Notebook 23. It checks the local video cache, restores the dataset archive when the cache is missing or incomplete, and verifies the expected inventory before dataset construction. The retained run restored and verified 5,440 videos occupying approximately 22.89 GB.
+Notebook 24 can run independently of Notebook 23. It checks the local video cache, restores the dataset archive when the cache is missing or incomplete, and verifies the expected inventory before dataset construction. The retained run restored and verified all 5,440 videos occupying approximately 22.89 GB.
 
 ### 5.2 Exact Pairing and Split Isolation
 
-Before dataset construction, the notebook verifies:
+Before constructing datasets, Notebook 24 verifies:
 
-- one-to-one segment coverage between Notebook 22 and Notebook 23;
-- matching video, split, segment-index, and frame-boundary provenance;
+- complete segment identity coverage in both directions;
+- matching video, split, segment index, and declared frame provenance;
 - complete ordered frame assignments;
-- source-video file availability;
-- exactly 512 finite teacher values per segment;
-- teacher unit normalization within tolerance;
-- supported split labels and unique video-to-split assignments; and
-- compatibility fingerprints for data, pairing, configuration, and checkpoints.
+- source-video availability;
+- finite, normalized, 512-dimensional teacher targets;
+- supported and isolated split labels; and
+- matching Notebook 22, Notebook 23, paired-inventory, and configuration fingerprints.
 
-The source videos were already subjected to Notebook 23 decodability validation. Notebook 24 verifies availability across the paired inventory and decodes the selected training and validation frames through its datasets and smoke tests.
+The retained execution paired all 41,231 segments from all 5,440 videos. All pairing and isolation checks passed.
 
 ### 5.3 Smoke Tests
 
@@ -291,9 +291,9 @@ The latest and best checkpoints contain:
 - data-loader generator and random-number-generator states; and
 - complete epoch-level training and validation history.
 
-Resume occurs at an epoch boundary. A checkpoint is rejected when its schema, data, frame assignments, split selection, model configuration, or training configuration differs from the active run.
+Resume occurs at an epoch boundary. A checkpoint is rejected when its schema, data, frame assignments, split selection, model configuration, or training configuration differs from the active run. The retained full run resumed successfully after epoch 1 and completed through epoch 7.
 
-## 6. Validation and Retained Results
+## 6. Validation and Retained Full-Dataset Results
 
 ### 6.1 Pairing and Data Scope
 
@@ -303,58 +303,84 @@ Resume occurs at an epoch boundary. A checkpoint is rejected when its schema, da
 | Paired videos | 5,440 |
 | Frames per segment | 8 |
 | Teacher dimensions | 512 |
-| Training videos | 100 |
-| Training segments | 746 |
-| Validation videos | 100 |
-| Validation segments | 708 |
+| Training videos | 3,870 |
+| Training segments | 30,157 |
+| Validation videos | 570 |
+| Validation segments | 4,196 |
 | Test records used for training or validation | 0 |
 
-All pairing and split-isolation checks passed.
+The maximum observed teacher unit-norm error was approximately `7.7e-7`. All pairing, source, provenance, frame, dimension, split, and fingerprint checks passed.
 
-### 6.2 Training History
+### 6.2 Training and Checkpoint Selection
 
-| Epoch | Training total loss | Training reconstruction loss | Training cosine similarity | Validation total loss | Validation reconstruction loss | Validation cosine similarity | Selected as best |
-|---:|---:|---:|---:|---:|---:|---:|---|
-| 1 | 0.443588 | 0.087015 | 0.643427 | 0.298947 | 0.078744 | 0.779798 | Yes |
-| 2 | 0.273895 | 0.075198 | 0.801303 | 0.288207 | 0.070368 | 0.782161 | Yes |
-| 3 | 0.246847 | 0.063163 | 0.816316 | 0.281305 | 0.064202 | 0.782898 | Yes |
+| Measure | Retained result |
+|---|---:|
+| Training resumed | Yes, after epoch 1 |
+| Completed epochs | 7 |
+| Early stopping | Triggered |
+| Selected epoch | 2 |
+| Selection metric | Validation total loss |
+| Selected value | 0.215299 |
+| Final epoch training total loss | 0.098915 |
+| Final epoch validation total loss | 0.235382 |
+| Cumulative epoch time | 22,441.806881 seconds |
 
-Epoch 3 was the final and best epoch. Early stopping did not trigger. The cumulative epoch time was approximately 420.3 seconds.
+The best checkpoint occurred at epoch 2. Training loss continued to decrease through epoch 7 while validation loss increased, demonstrating overfitting after the selected epoch. Restoring epoch 2 therefore preserved the best observed validation generalization rather than the final training state.
 
 ### 6.3 Best-Checkpoint Validation Metrics
 
-The best checkpoint was selected using validation total loss only and then restored before final evaluation.
+The selected epoch-2 checkpoint was restored and evaluated over all 4,196 validation segments from all 570 validation videos.
 
-| Metric | Mean |
-|---|---:|
-| Combined total loss | 0.281305 |
-| Reconstruction MSE | 0.064202 |
-| Reconstruction MAE | 0.203620 |
-| Reconstruction PSNR | 12.296723 dB |
-| Teacher cosine similarity | 0.782898 |
-| Teacher cosine loss | 0.217102 |
-| Student semantic norm | 1.000000 |
+| Metric | Mean | Standard deviation | Minimum | Median | Maximum |
+|---|---:|---:|---:|---:|---:|
+| Reconstruction MSE | 0.017593 | 0.008452 | 0.000784 | 0.016263 | 0.063903 |
+| Reconstruction MAE | 0.094357 | 0.025306 | 0.022168 | 0.092686 | 0.205775 |
+| Reconstruction PSNR | 18.084205 dB | 2.290867 | 11.944778 dB | 17.888002 dB | 31.054512 dB |
+| Teacher cosine similarity | 0.802294 | 0.078412 | 0.423428 | 0.815016 | 0.956485 |
+| Teacher cosine loss | 0.197706 | 0.078412 | 0.043515 | 0.184984 | 0.576572 |
+| Combined total loss | 0.215299 | 0.080274 | 0.051886 | 0.204131 | 0.599468 |
+| Student semantic norm | 1.000000 | approximately `4.5e-8` | 1.000000 | 1.000000 | 1.000000 |
 
-Evaluation covered all 708 selected validation segments from 100 videos. The maximum semantic-output unit-norm error was approximately `1.8e-7`.
+Evaluation required approximately 388.2 seconds. Coverage, duplicate, split, finite-value, and semantic-normalization checks all passed. The maximum student semantic unit-norm error was approximately `1.8e-7`.
 
-### 6.4 Representative Inspection
+### 6.4 Development-to-Full Progression
 
-The notebook selects the validation segments with the best, median, and worst combined losses. It reloads each segment, displays all eight persisted source frames with their corresponding reconstructions, reports per-frame reconstruction errors, and recomputes semantic agreement.
+The earlier development run is retained as pipeline-development history, not as a controlled causal comparison. It used fewer videos and fewer epochs than the full run.
 
-Because final validation used mixed precision in batches while representative examples were recomputed individually, the notebook accepts semantic-cosine recomputation differences up to `1e-3`. The observed differences ranged from approximately `1e-6` to `3.2e-5`, and all representative checks passed.
+| Metric | Development model | Full model | Observed change |
+|---|---:|---:|---:|
+| Validation reconstruction MSE | 0.064202 | 0.017593 | 72.6% lower |
+| Validation reconstruction MAE | 0.203620 | 0.094357 | 53.7% lower |
+| Validation reconstruction PSNR | 12.296723 dB | 18.084205 dB | +5.787482 dB |
+| Teacher cosine similarity | 0.782898 | 0.802294 | +0.019396 |
+| Combined total loss | 0.281305 | 0.215299 | 23.5% lower |
 
-### 6.5 Interpretation
+The largest change was in reconstruction quality. Teacher agreement improved more modestly, reinforcing the need to report the two objectives separately.
+
+### 6.5 Representative Inspection
+
+Notebook 24 selected the validation segments with the best, median, and worst combined losses, reloaded each segment, displayed all eight source frames and reconstructions, and recomputed semantic agreement.
+
+| Selection | Segment | Reconstruction MSE | PSNR | Teacher cosine | Combined loss |
+|---|---|---:|---:|---:|---:|
+| Best | `SEG_13919236672_00014` | 0.008371 | 20.772116 dB | 0.956485 | 0.051886 |
+| Median | `SEG_2821788355_00003` | 0.008884 | 20.513985 dB | 0.804698 | 0.204186 |
+| Worst | `SEG_3233088823_00001` | 0.022896 | 16.402363 dB | 0.423428 | 0.599468 |
+
+The recomputed cosine differences ranged from approximately `3e-6` to `2.1e-5`, within the configured mixed-precision tolerance of `1e-3`.
+
+### 6.6 Interpretation
 
 - Reconstruction metrics measure retained visual detail.
 - Teacher cosine similarity measures imitation of the frozen CLIP target.
 - Neither result independently establishes semantic correctness.
 - Mean temporal pooling does not explicitly preserve temporal order.
-- Notebook 25 generates and validates full student representations.
-- Later notebooks perform semantic recognition and VideoQA evaluation.
+- The full model and representation corpus now support Notebook 26 semantic evaluation and Notebook 27 VideoQA evaluation.
+- A matched reconstruction-only S0 condition remains necessary to attribute improvements to semantic distillation.
 
-### 6.6 Completion Gates
+### 6.7 Completion Gates
 
-The retained run passed every required gate:
+The retained full run passed every required gate:
 
 1. exact teacher-student pairing;
 2. split isolation;
@@ -363,20 +389,26 @@ The retained run passed every required gate:
 5. finite training history and validation metrics;
 6. valid best-checkpoint restoration and evaluation;
 7. selected-model persistence;
-8. local artifact integrity and manifest creation; and
-9. resumable checkpoint availability.
-
-Persistent artifact promotion was not required because the run used development mode and promotion was disabled.
+8. local artifact integrity and manifest creation;
+9. resumable checkpoint availability; and
+10. full-dataset persistent artifact promotion.
 
 ## 7. Generated Artifacts
 
-The retained development run saved 16 verified local artifacts under:
+The retained full run saved 16 verified local artifacts under:
 
 ```text
-/content/videoqa-part2/outputs/teacher_student_autoencoder/teacher_guided_student_dev100
+/content/videoqa-part2/outputs/teacher_student_autoencoder/
+  teacher_guided_student_full
 ```
 
-The primary artifacts are:
+The verified artifact set was promoted to:
+
+```text
+/content/drive/MyDrive/VideoQA_Part2/training/
+  notebook_24_teacher_student_autoencoder/
+  teacher_guided_student_full
+```
 
 | Artifact | Purpose |
 |---|---|
@@ -395,20 +427,25 @@ The primary artifacts are:
 | `reports/artifact_manifest.csv` | Artifact paths, sizes, and SHA-256 values |
 | `reconstructions/*.png` | Three representative reconstruction figures |
 
-Resumable checkpoints were saved separately as:
+The selected model is approximately 69.37 MB and has SHA-256 value:
 
 ```text
-/content/drive/MyDrive/VideoQA_Part2/checkpoints/notebook_24_teacher_student_autoencoder/teacher_guided_student_dev100/latest_checkpoint.pt
-/content/drive/MyDrive/VideoQA_Part2/checkpoints/notebook_24_teacher_student_autoencoder/teacher_guided_student_dev100/best_checkpoint.pt
+17466059bde4e8acd5eaef788a45abd097123a6ec2e0388cbb17b4926c8c25ab
 ```
 
-Development-mode final artifacts were not promoted to the persistent training-artifact destination. A full-dataset run may promote verified artifacts only when promotion is explicitly enabled.
+Resumable checkpoints remain stored separately under:
+
+```text
+/content/drive/MyDrive/VideoQA_Part2/checkpoints/
+  notebook_24_teacher_student_autoencoder/
+  teacher_guided_student_full/
+```
 
 ## 8. Downstream Consumers
 
-- **Notebook 25 — Validate Student Representations:** generate standardized student segment/frame-level and video-level representations, verify alignment and numerical integrity, and compare held-out student and teacher embeddings.
-- **Notebook 26 — Semantic Recognition Evaluation:** evaluate semantic discrimination and retrieval behavior.
-- **Notebook 27 — Representation VideoQA:** compare representation conditions in the downstream VideoQA task.
-- **Notebook 28 — Analyze Results:** consolidate experiment results, comparisons, and limitations.
+- **Notebook 25 — Validate Student Representations:** completed full-dataset generation and validation for the selected model.
+- **Notebook 26 — Semantic Recognition Evaluation:** evaluate semantic discrimination, retrieval behavior, teacher agreement, and embedding quality under controlled comparisons.
+- **Notebook 27 — Representation VideoQA:** compare explicitly selected student latent, student semantic, and reference representation conditions.
+- **Notebook 28 — Analyze Results:** consolidate experiment results, uncertainty, compute cost, limitations, and conclusions.
 
-The successful development run demonstrates that the Notebook 24 training pipeline is operational and reproducible. A separately named full-dataset run remains necessary before producing final promoted training artifacts and downstream student representations.
+Notebook 24 has completed its full-dataset responsibility. The next scientific requirement is not additional S1 training; it is the matched S0 control and independent evaluation needed to determine whether semantic distillation produced useful transfer.
