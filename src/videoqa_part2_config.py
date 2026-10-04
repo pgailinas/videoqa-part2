@@ -1315,6 +1315,16 @@ TEACHER_STUDENT_ENCODER_CHANNELS = (
 TEACHER_STUDENT_TEMPORAL_POOLING = "mean"
 TEACHER_STUDENT_NORMALIZE_SEMANTIC_OUTPUT = True
 
+# Notebook 24 checkpoint retention and semantic-selection reports.
+TEACHER_STUDENT_EPOCH_CHECKPOINTS_DIRNAME = "epoch_checkpoints"
+TEACHER_STUDENT_EPOCH_CHECKPOINT_TEMPLATE = "epoch_{epoch:03d}_model.pt"
+TEACHER_STUDENT_EPOCH_CHECKPOINT_INVENTORY_FILENAME = (
+    "epoch_checkpoint_inventory.csv"
+)
+TEACHER_STUDENT_SEMANTIC_SELECTION_FILENAME = (
+    "semantic_checkpoint_selection.csv"
+)
+
 # ------------------------------------------------------------
 # Notebook 25 Representation Generation
 # ------------------------------------------------------------
