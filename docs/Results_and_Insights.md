@@ -6,28 +6,28 @@ has_toc: false
 
 # Results and Insights
 
-> **Results status:** Interim. Notebooks 21–25 have completed their required full-dataset workflows, and the validated student representations have been promoted for downstream use. Semantic-recognition experiments in Notebook 26, downstream VideoQA experiments in Notebook 27, and final comparative analysis in Notebook 28 have not yet been completed. The findings on this page are therefore preliminary and deliberately limited to the evidence currently available.
+> **Results status:** Interim. Notebooks 21–24 have completed their required full-dataset workflows. Notebook 24 has now evaluated all 20 retained student checkpoints and selected epoch 10 using validation-only semantic criteria. The existing full Notebook 25 representation corpus and the current Notebook 26 development diagnostics were generated from the earlier epoch-2 model and must be regenerated before they can serve as evidence for the newly selected model. Notebook 27 and the final Notebook 28 synthesis remain pending.
 
-This page summarizes the results obtained while developing the teacher-guided student representation pipeline and identifies the conclusions that are supported at the current project milestone. The project investigates whether a compact video autoencoder can learn CLIP-compatible semantic information from unlabeled NExT-QA video while retaining visual information useful for semantic recognition and Video Question Answering (VideoQA).
+This page consolidates retained execution evidence for the Part 2 teacher-guided student representation pipeline. The project investigates whether a compact video autoencoder can acquire CLIP-compatible semantic information from unlabeled NExT-QA video while retaining useful visual information.
 
-The current evidence establishes that the complete data, teacher-representation, student-training, and full-dataset representation-generation pipelines operate successfully. It also demonstrates that the trained student can reconstruct held-out frames and approximate frozen CLIP video targets. It does not yet establish that the learned representations improve independent semantic recognition or downstream VideoQA performance.
+The current evidence establishes that the data, teacher-representation, student-training, checkpoint-retention, and semantic-selection workflows operate successfully. It also shows that loss-based selection and downstream semantic selection favor different student checkpoints. It does not yet establish that the newly selected student improves final VideoQA performance.
 
 ---
 
 ## Current Experimental Status
 
-| Notebook | Workflow | Retained execution status | Evidence level |
+| Notebook | Workflow | Current status | Next dependency |
 |---|---|---|---|
-| 21 | CLIP text representations | Full dataset complete | Final artifact-generation evidence |
-| 22 | Video segment preparation | Full dataset complete | Final data-preparation evidence |
-| 23 | CLIP video teacher representations | Full dataset complete | Final teacher-artifact evidence |
-| 24 | Teacher-student autoencoder training | Full dataset complete | Final result for the current teacher-guided training condition |
-| 25 | Student representation generation and validation | Full dataset complete | Final artifact-generation evidence for the current student model |
-| 26 | Semantic recognition evaluation | Pending | No result yet |
-| 27 | Representation-based VideoQA | Pending | No result yet |
-| 28 | Comparative analysis | Pending | No final synthesis yet |
+| 21 | CLIP text representations | Full dataset complete | Retained input |
+| 22 | Video segment preparation | Full dataset complete | Retained input |
+| 23 | CLIP video teacher representations | Full dataset complete | Retained input |
+| 24 | Teacher-student autoencoder training | Full 20-epoch semantic-selection run complete | Selected epoch-10 model |
+| 25 | Student representation generation and validation | Full run complete for the earlier epoch-2 model | Rerun using the epoch-10 model |
+| 26 | Semantic recognition evaluation | Development evaluation complete for the earlier model | Rerun after Notebook 25 |
+| 27 | Representation-based VideoQA | Pending | Requires current Notebook 25 artifacts |
+| 28 | Comparative analysis | Pending | Requires completed controlled experiments |
 
-The selected Notebook 24 model was trained and evaluated using the complete training and validation inventories. Notebook 25 subsequently applied that exact selected model to the complete 41,231-segment, 5,440-video inventory. The promoted full-dataset artifacts—not the earlier development artifacts—are now the authoritative inputs for Notebooks 26 and 27.
+The latest Notebook 24 model is the authoritative student checkpoint. The previously promoted Notebook 25 corpus remains a valid historical artifact for the earlier epoch-2 model, but it is not the representation corpus for the new semantic-selected model.
 
 ---
 
@@ -44,16 +44,16 @@ The shared NExT-QA inventory contains 5,440 videos and 47,692 question records.
 | Test | 1,000 | 8,564 |
 | **Total** | **5,440** | **47,692** |
 
-Notebook 21 generated five normalized, 512-dimensional CLIP text representations for every question—one for each question-answer candidate pair.
+Notebook 21 generated five normalized, 512-dimensional CLIP text representations for every question, one for each question-answer candidate pair.
 
 | Measure | Verified result |
 |---|---:|
 | Question-answer representations | 238,460 |
 | Candidate answers per question | 5 |
 | Embedding dimension | 512 |
-| Missing or duplicate representation records | 0 |
+| Missing or duplicate records | 0 |
 
-Notebook 22 divided the complete video inventory into deterministic six-second, non-overlapping segments. The retained segmentation run produced 41,231 records without validation errors or warnings.
+Notebook 22 divided the complete video inventory into deterministic six-second, non-overlapping segments.
 
 | Split | Videos | Segments |
 |---|---:|---:|
@@ -62,13 +62,9 @@ Notebook 22 divided the complete video inventory into deterministic six-second, 
 | Test | 1,000 | 6,878 |
 | **Total** | **5,440** | **41,231** |
 
-These artifacts establish the common identities, split assignments, temporal boundaries, and downstream comparison units used by the teacher and student pipelines.
+### Frozen CLIP Teacher Representations
 
----
-
-## Frozen CLIP Teacher Representations
-
-Notebook 23 generated one normalized 512-dimensional CLIP representation for every video segment and one aggregated representation for every video. Each segment used eight persisted frame assignments that are subsequently reused by the student.
+Notebook 23 generated one normalized 512-dimensional CLIP representation for every segment and one aggregated representation for every video. Each segment uses eight persisted frame assignments that are reused exactly by the student.
 
 | Measure | Verified result |
 |---|---:|
@@ -77,17 +73,15 @@ Notebook 23 generated one normalized 512-dimensional CLIP representation for eve
 | Persisted frame assignments | 329,848 |
 | Embedding dimension | 512 |
 | Validation checks passed | 45 of 45 |
-| Representation-generation time | 5,620.5 seconds (approximately 1 hour 34 minutes) |
+| Representation-generation time | Approximately 1 hour 34 minutes |
 
-Boundary verification detected 38 videos whose decodable endpoints were earlier than their declared metadata boundaries. Notebook 23 resolved those cases deterministically, adjusted the affected segment provenance, and persisted the exact frame assignments used to generate the teacher targets. This result is important because Notebook 24 trains on the same source-frame identities rather than independently resampling frames.
-
-The successful Notebook 23 run establishes a complete, reproducible teacher dataset. It does not by itself establish CLIP correctness on NExT-QA or student semantic understanding.
+Boundary verification identified videos whose decodable endpoints were earlier than their declared metadata boundaries. Notebook 23 resolved those cases deterministically and persisted the exact frames used to produce the teacher targets. Notebook 24 therefore trains on the same source-frame identities rather than independently resampling frames.
 
 ---
 
 ## Teacher-Guided Student Training
 
-Notebook 24 trained a convolutional student autoencoder with two simultaneous objectives:
+Notebook 24 trains a convolutional student with the combined objective:
 
 $$
 \mathcal{L}_{\text{total}}
@@ -97,11 +91,11 @@ $$
 \mathcal{L}_{\text{semantic}},
 $$
 
-where reconstruction mean squared error encourages the 256-dimensional internal latent representation to retain visual information, and cosine distance encourages the normalized 512-dimensional semantic head to approximate the frozen CLIP segment target.
+where frame reconstruction mean squared error encourages the 256-dimensional internal latent to retain visual information, and cosine distance encourages the normalized 512-dimensional semantic head to approximate the frozen CLIP segment target.
 
-The full run used all 30,157 training segments from 3,870 videos. Model selection used only the 4,196 validation segments from 570 held-out validation videos. Test records did not participate in training, scheduling, early stopping, or checkpoint selection.
+The latest run used all 30,157 training segments and all 4,196 validation segments. Test records did not participate in parameter updates, learning-rate scheduling, checkpoint selection, or semantic diagnostics.
 
-### Full-Training Result
+### Twenty-Epoch Training Run
 
 | Measure | Retained result |
 |---|---:|
@@ -109,88 +103,126 @@ The full run used all 30,157 training segments from 3,870 videos. Model selectio
 | Training segments | 30,157 |
 | Validation videos | 570 |
 | Validation segments | 4,196 |
-| Maximum configured epochs | 20 |
-| Completed epochs | 7 |
-| Selected epoch | 2 |
-| Early stopping | Triggered |
-| Model-selection metric | Validation total loss |
-| Selected validation total loss | **0.215299** |
-| Cumulative epoch time | 22,441.8 seconds (approximately 6 hours 14 minutes) |
+| Configured and completed epochs | 20 |
+| Every-epoch checkpoints retained | 20 of 20 |
+| Early stopping | Disabled |
+| Training resumed | Yes, from epoch 10 |
+| Loss-monitor best epoch | 2 |
+| Semantic-selected epoch | **10** |
+| Semantic-selection primary metric | Validation candidate top-1 accuracy |
+| Semantic-selection tie-breaker | Validation candidate mean reciprocal rank |
+| Cumulative epoch time | 63,412.2 seconds (approximately 17 hours 37 minutes) |
 
-The best validation checkpoint occurred at epoch 2. Training continued through epoch 7, but the final training loss fell to 0.098915 while validation loss increased to 0.235382. This divergence is evidence of overfitting after the selected checkpoint and confirms the importance of validation-based checkpoint selection and early stopping.
+The run retained a model-only checkpoint for every epoch and then evaluated every checkpoint using the same 570 validation videos and 4,996 validation questions. This separates training control from final scientific model selection:
 
-### Selected-Model Validation
+- validation total loss controls the learning-rate scheduler and identifies the operational loss-monitor checkpoint;
+- validation candidate-answer accuracy selects the published semantic model; and
+- test annotations remain excluded from both decisions.
 
-The restored epoch-2 checkpoint was evaluated over every segment in the validation inventory.
+### Semantic Checkpoint Comparison
 
-| Metric | Validation mean |
-|---|---:|
-| Reconstruction MSE | **0.017593** |
-| Reconstruction MAE | **0.094357** |
-| Reconstruction PSNR | **18.084205 dB** |
-| Student-to-teacher cosine similarity | **0.802294** |
-| Student-to-teacher cosine loss | **0.197706** |
-| Combined total loss | **0.215299** |
-| Student semantic norm | **1.000000** |
+| Epoch | Candidate top-1 accuracy | Candidate MRR | Mean top-negative margin | Video teacher cosine |
+|---:|---:|---:|---:|---:|
+| 1 | 0.236789 | 0.488901 | -0.006980 | 0.822771 |
+| 2 | 0.249199 | 0.498179 | -0.006867 | 0.828697 |
+| 3 | 0.260008 | 0.505898 | -0.006198 | 0.828142 |
+| 4 | 0.255805 | 0.504343 | -0.006082 | 0.829347 |
+| 5 | 0.260408 | 0.506719 | -0.006186 | 0.828514 |
+| 6 | 0.260208 | 0.505865 | -0.006499 | 0.826620 |
+| 7 | 0.265212 | 0.508624 | -0.006223 | 0.826101 |
+| 8 | 0.262610 | 0.507906 | -0.006418 | 0.824507 |
+| 9 | 0.266613 | 0.510338 | -0.006289 | 0.823625 |
+| **10** | **0.267614** | **0.511246** | **-0.006130** | **0.822440** |
+| 11 | 0.263811 | 0.509398 | -0.006287 | 0.821640 |
+| 12 | 0.263411 | 0.509514 | -0.006215 | 0.821292 |
+| 13 | 0.265212 | 0.509778 | -0.006251 | 0.820264 |
+| 14 | 0.266213 | 0.509788 | -0.006297 | 0.819923 |
+| 15 | 0.266213 | 0.510572 | -0.006237 | 0.819424 |
+| 16 | 0.267214 | 0.511116 | -0.006281 | 0.818554 |
+| 17 | 0.266613 | 0.510435 | -0.006311 | 0.818540 |
+| 18 | 0.266013 | 0.510181 | -0.006293 | 0.818465 |
+| 19 | 0.266413 | 0.510318 | -0.006285 | 0.818246 |
+| 20 | 0.266013 | 0.509951 | -0.006285 | 0.818146 |
 
-All required pairing, split-isolation, smoke-test, training, selected-model, artifact-integrity, checkpoint, and promotion gates passed. Sixteen verified artifacts, including the selected model and its manifest, were promoted to the persistent Google Drive training directory.
+Epoch 10 achieved the highest candidate top-1 accuracy and MRR. Epoch 16 was close, but did not exceed epoch 10 on either selection metric. Evaluating epochs 11–20 was therefore useful even though it did not change the selected checkpoint: it demonstrated that semantic discrimination had plateaued under the current architecture and objective.
 
-### Development-to-Full Progression
+### Effect of Changing the Selection Criterion
 
-The earlier development run used 100 training videos and 100 validation videos. The comparison below documents pipeline progression, but it should not be interpreted as a controlled causal ablation because dataset scale, training duration, and checkpoint behavior differ between the two runs.
+The loss-monitor checkpoint and semantic-selected checkpoint optimize different properties.
 
-| Metric | Development model | Full-training model | Change |
+| Measure | Epoch 2 loss-monitor model | Epoch 10 semantic-selected model | Change |
 |---|---:|---:|---:|
-| Validation reconstruction MSE | 0.064202 | **0.017593** | 72.6% lower |
-| Validation reconstruction MAE | 0.203620 | **0.094357** | 53.7% lower |
-| Validation reconstruction PSNR | 12.296723 dB | **18.084205 dB** | +5.787482 dB |
-| Student-to-teacher cosine similarity | 0.782898 | **0.802294** | +0.019396 |
-| Combined total loss | 0.281305 | **0.215299** | 23.5% lower |
+| Candidate top-1 accuracy | 0.249199 | **0.267614** | +0.018415 |
+| Candidate mean reciprocal rank | 0.498179 | **0.511246** | +0.013067 |
+| Video teacher cosine | **0.828697** | 0.822440 | -0.006257 |
+| Segment reconstruction MSE | 0.017593 | **0.015611** | -0.001982 |
+| Segment reconstruction PSNR | 18.084205 dB | **18.654293 dB** | +0.570088 dB |
+| Segment teacher cosine | **0.802294** | 0.768492 | -0.033802 |
+| Combined validation loss | **0.215299** | 0.247119 | +0.031820 |
 
-The largest improvement occurred in reconstruction quality. Teacher agreement also improved, but more modestly. This difference suggests that the two objectives may learn at different rates and should continue to be reported separately.
+Selecting epoch 10 increased candidate accuracy by approximately 1.84 percentage points relative to epoch 2 while decreasing direct teacher cosine agreement and worsening the combined validation loss. This is the clearest current evidence that reconstruction loss and raw teacher imitation are incomplete proxies for downstream semantic usefulness.
+
+The top-negative margin remained negative for every epoch. The student therefore improved at ranking the correct answer but, on average, still assigned a slightly higher score to the strongest incorrect candidate. The selected model represents the best checkpoint observed under this training run, not a solved semantic-recognition problem.
+
+### Selected Epoch-10 Validation Metrics
+
+The restored epoch-10 model was evaluated over the complete validation segment inventory.
+
+| Metric | Mean | Standard deviation | Minimum | Median | Maximum |
+|---|---:|---:|---:|---:|---:|
+| Reconstruction MSE | 0.015611 | 0.007843 | 0.000494 | 0.014278 | 0.062940 |
+| Reconstruction MAE | 0.086979 | 0.024661 | 0.015891 | 0.085567 | 0.202796 |
+| Reconstruction PSNR | 18.654293 dB | 2.405529 | 12.010725 dB | 18.453187 dB | 33.060532 dB |
+| Semantic cosine similarity | 0.768492 | 0.095087 | 0.319781 | 0.780742 | 0.965257 |
+| Semantic cosine loss | 0.231508 | 0.095087 | 0.034743 | 0.219258 | 0.680219 |
+| Combined total loss | 0.247119 | 0.097406 | 0.043828 | 0.235722 | 0.701814 |
+| Student semantic norm | 1.000000 | approximately `4.6e-8` | 1.000000 | 1.000000 | 1.000000 |
+
+Coverage, duplication, split, finite-value, and semantic-normalization checks all passed. The selected-model evaluation required approximately 6 minutes 23 seconds.
+
+### Training Dynamics
+
+At epoch 20, the training objective continued to improve while validation performance had stopped improving:
+
+| Epoch-20 measure | Result |
+|---|---:|
+| Training total loss | 0.068797 |
+| Training reconstruction loss | 0.013578 |
+| Training semantic loss | 0.055219 |
+| Training teacher cosine | 0.944781 |
+| Validation total loss | 0.258922 |
+| Validation reconstruction loss | 0.015624 |
+| Validation semantic loss | 0.243298 |
+| Validation teacher cosine | 0.756702 |
+
+The widening train-validation semantic gap is evidence of overfitting. Additional epochs improved training-set teacher imitation but did not improve validation candidate discrimination. Under the present setup, further training alone is unlikely to provide a material gain.
+
+### Artifact Completion
+
+All Notebook 24 completion gates passed. The run saved and promoted 18 verified artifacts, including:
+
+- the semantic-selected student model;
+- complete 20-epoch training history;
+- `semantic_checkpoint_selection.csv`;
+- `epoch_checkpoint_inventory.csv`;
+- selected-model reconstruction and teacher-agreement metrics;
+- representative reconstruction metrics and figures;
+- configuration and input fingerprints; and
+- a checksum-verified artifact manifest.
 
 ---
 
 ## Representative Validation Cases
 
-Notebook 24 retained the best, median, and worst validation segments according to the combined objective.
+Notebook 24 retained the best, median, and worst validation segments according to the selected model’s combined objective. Their figures and metrics were saved and checksum-verified as part of the promoted artifact set.
 
-| Selection | Segment | Reconstruction MSE | PSNR | Teacher cosine | Combined loss |
-|---|---|---:|---:|---:|---:|
-| Best | `SEG_13919236672_00014` | 0.008371 | 20.772116 dB | 0.956485 | 0.051886 |
-| Median | `SEG_2821788355_00003` | 0.008884 | 20.513985 dB | 0.804698 | 0.204186 |
-| Worst | `SEG_3233088823_00001` | 0.022896 | 16.402363 dB | 0.423428 | 0.599468 |
-
-Recomputed semantic similarities agreed with the retained metrics within the configured mixed-precision tolerance. The examples also show why reconstruction and semantic alignment must remain separate measurements: the best and median cases had similar reconstruction errors but substantially different teacher agreement.
-
-These visualizations are qualitative checks. They do not independently establish that the student recognizes the depicted objects, actions, or relationships correctly.
+These visualizations are qualitative checks. They show reconstruction behavior and teacher agreement for selected examples, but they do not independently establish correct recognition of objects, actions, temporal relations, or causal structure.
 
 ---
 
-## Student Representation Validation
+## Student Representation Validation Status
 
-Notebook 25 completed a full-dataset end-to-end run using the selected epoch-2 `teacher_guided_student_full` model. It generated internal latent and CLIP-compatible semantic representations at both segment and video levels, verified their schemas and numerical properties, independently recomputed aggregation, and withheld unauthorized test diagnostics.
-
-| Split | Videos | Segments | Mean segment teacher cosine | Mean video teacher cosine |
-|---|---:|---:|---:|---:|
-| Train | 3,870 | 30,157 | 0.845203 | 0.867958 |
-| Validation | 570 | 4,196 | 0.802294 | 0.828697 |
-| Test | 1,000 | 6,878 | Not computed | Not computed |
-| **Total** | **5,440** | **41,231** | — | — |
-
-The representation run generated 84 new resumable shards and resumed none. All 18 completion gates passed, and 17 artifacts were saved, reloaded, verified, and promoted to Google Drive with matching sizes and SHA-256 checksums. The run demonstrated that:
-
-- the selected full-training student model can be restored as a frozen inference model;
-- 256-dimensional internal latent representations and normalized 512-dimensional semantic representations can be generated reproducibly for the complete dataset;
-- all 41,231 segment representations can be aggregated into exactly 5,440 video representations using the configured rules;
-- independently recomputed latent and semantic aggregates match the retained outputs;
-- training, validation, and test identities remain isolated;
-- no zero-norm vectors, zero-variance dimensions, near-zero-variance dimensions, or nonfinite values were detected on the authorized diagnostic splits; and
-- teacher-agreement and reconstruction diagnostics can be restricted to authorized splits while test representations remain available for later evaluation.
-
-Video-level teacher agreement was higher than segment-level agreement for both authorized splits. This is consistent with aggregation reducing segment-specific variation, but it is not evidence that video-level representations are independently more semantically correct.
-
-### Full Representation Artifacts
+Notebook 25 previously completed full-dataset representation generation using the earlier epoch-2 model. That historical run generated and validated:
 
 | Representation | Records | Dimension | Normalized |
 |---|---:|---:|---:|
@@ -199,40 +231,42 @@ Video-level teacher agreement was higher than segment-level agreement for both a
 | Video latent | 5,440 | 256 | No |
 | Video semantic | 5,440 | 512 | Yes |
 
-The maximum observed segment semantic unit-norm error was approximately `1.69e-7`, and the maximum video semantic unit-norm error was approximately `2.72e-8`. The maximum difference between retained and independently recomputed segment teacher cosine similarity was approximately `3.29e-7`.
+Those artifacts remain valid for the model that produced them. They must not be relabeled as epoch-10 representations. Notebook 25 must be rerun with the new selected model and a distinct representation-run identity before Notebooks 26 and 27 evaluate the new condition.
 
 ---
 
 ## What Has Been Demonstrated
 
-The completed work supports the following interim findings:
+The retained evidence supports the following findings:
 
-- The entire NExT-QA inventory can be converted into deterministic, provenance-preserving segment records.
+- The complete NExT-QA inventory can be converted into deterministic, provenance-preserving segment records.
 - Frozen CLIP teacher targets can be generated once and reused without executing or fine-tuning CLIP during student training.
-- Exact frame assignments can be preserved across teacher generation, student training, and student inference.
-- The full teacher-guided student can be trained reproducibly on an NVIDIA L4 within a Colab-oriented workflow.
-- The selected student reconstructs held-out validation frames substantially better than the development-scale student.
-- The student semantic head produces normalized outputs with a mean held-out cosine similarity of 0.802294 to the CLIP teacher.
-- Validation-based checkpoint selection successfully prevented the later, more overfit training state from becoming the retained model.
-- Full-dataset student representation generation, aggregation, validation, promotion, and downstream handoff are operational.
+- Exact frame assignments remain consistent across teacher generation, student training, and student inference.
+- The full student can be trained reproducibly with persistent, compatible checkpointing.
+- A model-only checkpoint can be retained and validated for every epoch.
+- Validation semantic criteria can select a different and more semantically discriminative checkpoint than validation total loss.
+- Candidate top-1 accuracy improved through approximately epoch 10 and then plateaued.
+- Direct teacher cosine similarity and candidate-answer discrimination are related but not interchangeable objectives.
+- The epoch-10 student reconstructs validation frames well while producing finite, normalized semantic outputs.
+- The complete selected-model artifact set was verified and promoted successfully.
 
-Together, these results show successful student optimization and meaningful imitation of the frozen teacher targets. They provide encouraging evidence that CLIP-compatible information has entered the student semantic head.
+Together, these results demonstrate successful optimization and measurable transfer of CLIP-compatible information into the student. They also demonstrate that the model-selection criterion materially affects which student is retained.
 
 ---
 
 ## What Has Not Yet Been Demonstrated
 
-The current results do not yet support the following conclusions:
+The current evidence does not establish:
 
-- that the student has independent semantic understanding;
+- that the new epoch-10 student approaches the frozen CLIP reference on an independent final task;
 - that teacher guidance improves semantic recognition relative to a matched reconstruction-only student;
-- that the 256-dimensional internal latent representation contains useful semantic information;
-- that either student representation improves or maintains VideoQA accuracy;
-- that mean temporal pooling captures frame order or temporal relations;
-- that the student approaches the frozen CLIP teacher on an independently labeled task; or
-- that the selected architecture or loss weighting is superior to the planned ablations.
+- that the 256-dimensional internal latent contains useful semantic information;
+- that either student representation improves or maintains final VideoQA accuracy;
+- that mean temporal pooling captures frame or segment order;
+- that additional loss weighting or architectural changes would not improve semantic separation; or
+- that the current result generalizes beyond NExT-QA.
 
-Teacher agreement is an imitation metric. A student can agree with a teacher while inheriting the teacher’s errors, biases, or blind spots. Likewise, low reconstruction error measures retained pixel-level information rather than correct recognition of objects, actions, or causal relationships.
+Teacher agreement remains an imitation metric. A student can imitate a teacher while inheriting its errors, biases, or blind spots. Reconstruction quality measures retained visual detail rather than correct semantic recognition.
 
 ---
 
@@ -240,98 +274,84 @@ Teacher agreement is an imitation metric. A student can agree with a teacher whi
 
 | Research objective | Current status | Evidence still required |
 |---|---|---|
-| Improve held-out semantic recognition over a reconstruction-only student | **Open** | Matched reconstruction-only model and Notebook 26 controlled evaluation |
-| Preserve useful spatial and temporal video information | **Partially supported** | Reconstruction supports retained visual detail; order-sensitive and temporal tests remain pending |
-| Support controlled text-based interpretation in a CLIP-compatible space | **Preliminary support** | Teacher cosine is encouraging; independent prompt discrimination and retrieval are required |
-| Improve or maintain downstream VideoQA performance | **Open** | Notebook 27 comparison against frozen CLIP and other defined controls |
-| Remain computationally feasible in a Colab-first workflow | **Supported through full representation generation** | Downstream runtime and cost reporting remain to be added |
+| Improve semantic recognition over a reconstruction-only student | **Open** | Matched reconstruction-only training and controlled Notebook 26 evaluation |
+| Preserve useful spatial and temporal information | **Partially supported** | Reconstruction supports retained visual detail; order-sensitive evaluation remains pending |
+| Support text-based interpretation in a CLIP-compatible space | **Supported at checkpoint-selection level** | Independent matched evaluation and stronger candidate separation remain required |
+| Improve or maintain downstream VideoQA performance | **Open** | Notebook 27 evaluation using regenerated epoch-10 representations |
+| Remain feasible in a Colab-first workflow | **Supported through training** | Updated downstream runtime and cost reporting remain required |
 
-The main research question therefore remains open. The current student has learned to reconstruct video frames and imitate CLIP targets, but semantic usefulness and VideoQA usefulness require independent downstream evidence.
+The main research question remains open. The student reconstructs video frames, imitates CLIP targets, and displays measurable validation candidate discrimination, but final semantic and VideoQA usefulness require downstream evaluation of the newly selected model.
 
 ---
 
 ## Runtime and Workflow Observations
 
-Experiments have been executed using Google Colab with an NVIDIA L4 GPU.
+Experiments have been executed in Google Colab with an NVIDIA L4 GPU.
 
 | Completed operation | Observed time |
 |---|---:|
 | Full CLIP video representation generation | Approximately 1 hour 34 minutes |
-| Full teacher-guided student epoch time | Approximately 53–54 minutes including validation |
-| Full student training through early stopping | Approximately 6 hours 14 minutes of cumulative epoch time |
-| Full selected-model validation evaluation | Approximately 6 minutes 28 seconds |
+| Full Notebook 24 training through epoch 20 | Approximately 17 hours 37 minutes cumulative epoch time |
+| Epoch-10 selected-model validation | Approximately 6 minutes 23 seconds |
 
-Several engineering observations have been important:
+Important engineering observations include:
 
-- resumable epoch-boundary checkpoints made the overnight training run recoverable;
-- mixed-precision gradient overflow must be handled as a skipped scaler update rather than an unconditional training failure;
-- restoring a checkpoint into a fresh gradient scaler avoids stale in-memory scaler state after an interrupted cell;
-- development subsets catch interface and validation problems before expensive full runs;
-- artifact fingerprints prevent incompatible data, frame assignments, configurations, or checkpoints from being silently combined;
-- separating teacher generation, student training, representation generation, and downstream evaluation avoids unnecessary recomputation; and
-- full-dataset promotion gates prevent development artifacts from replacing persistent experiment outputs.
+- epoch-boundary resumable checkpoints made the multi-session training run recoverable;
+- retaining model-only checkpoints enabled post-training semantic selection without storing full optimizer state for every epoch;
+- mixed-precision gradient overflow must be handled as a skipped scaler update rather than an unconditional failure;
+- restoring a fresh gradient scaler avoids stale in-memory scaler state after an interrupted cell;
+- deterministic development subsets remain valuable before expensive full runs;
+- artifact fingerprints prevent incompatible data, frame assignments, configurations, and checkpoints from being silently combined;
+- selection evidence must be stored with the selected model; and
+- representation artifacts must carry the identity and fingerprint of the model that generated them.
 
 ---
 
-## Interim Answers to the Research Question
+## Interim Answer to the Research Question
 
-### Primary Research Question
+**Can a spatio-temporal autoencoder acquire CLIP-compatible semantic information from unlabeled video through teacher-guided learning while retaining video information useful for semantic recognition and VideoQA?**
 
-**Can a spatio-temporal autoencoder acquire CLIP-compatible semantic information from unlabeled video through teacher-guided learning while retaining video information useful for activity recognition and VideoQA?**
+The current evidence supports a qualified interim answer. The student retained enough visual information to reconstruct held-out frames and learned a normalized semantic output with substantial agreement to the frozen CLIP teacher. Validation candidate-answer accuracy improved from early epochs through epoch 10, demonstrating that checkpoint choice based on semantic behavior can outperform loss-only selection for the intended downstream interface.
 
-The current evidence supports a qualified interim answer. The trained student retained enough visual information to reconstruct held-out frames and learned a semantic output with substantial cosine agreement to frozen CLIP video targets. This demonstrates successful teacher imitation under the implemented training objective.
-
-Whether the acquired information is useful for independent activity recognition and VideoQA remains unanswered. Notebook 26 must test semantic discrimination and retrieval against independent labels or controlled prompts, and Notebook 27 must measure downstream VideoQA performance under the common evaluation framework.
+The improvement remains modest, average answer margin remains negative, and the epoch-10 model has not yet been evaluated through the complete Notebook 25–27 pipeline. The evidence therefore supports successful acquisition of some CLIP-compatible information, but not yet successful final semantic recognition or VideoQA transfer.
 
 ---
 
 ## Next Experimental Milestones
 
-The following milestones convert the current engineering and optimization evidence into a complete scientific evaluation:
-
-1. **Establish the reconstruction-only control.** Train or otherwise produce the matched `S0` condition needed to isolate the effect of semantic distillation.
-2. **Evaluate semantic recognition.** Use Notebook 26 to measure positive-versus-negative separation, retrieval, teacher agreement, embedding health, and independently grounded semantic performance.
-3. **Evaluate downstream VideoQA.** Use Notebook 27 to compare the student semantic and internal latent representations with the frozen CLIP reference under clearly separated parameter-free and supervised conditions.
-4. **Analyze temporal sensitivity.** Compare original, shuffled, and reversed frame order if the current mean-pooling limitation warrants the planned temporal experiment.
-5. **Complete the controlled ablations.** Evaluate reconstruction-loss removal, loss weighting, sampling, or architectural changes one major factor at a time.
-6. **Finalize results.** Use Notebook 28 to consolidate accuracy, category analysis, uncertainty, compute cost, limitations, and final answers to the research objectives.
+1. **Regenerate the student representation corpus.** Run Notebook 25 on the full dataset using the epoch-10 semantic-selected model and a distinct representation-run identity.
+2. **Repeat semantic evaluation.** Run Notebook 26 against the regenerated representations and compare the student with the frozen CLIP reference under the same scope.
+3. **Establish the matched reconstruction-only control.** Train and evaluate the corresponding no-semantic-loss condition to isolate the contribution of teacher guidance.
+4. **Evaluate downstream VideoQA.** Run Notebook 27 using explicitly identified latent and semantic representation families.
+5. **Investigate the semantic gap.** If performance remains substantially below the reference, evaluate alternative loss weighting, contrastive or ranking objectives, negative sampling, and sequence-aware architectures.
+6. **Finalize the analysis.** Use Notebook 28 to consolidate controlled comparisons, uncertainty, compute cost, limitations, and conclusions.
 
 ---
 
 ## Principal Interim Insights
 
-- Full-dataset training materially improved reconstruction quality relative to the development-scale run.
-- Semantic agreement improved more modestly than reconstruction, indicating that the objectives should be evaluated independently rather than summarized only by total loss.
-- The selected checkpoint occurred early, and later epochs reduced training loss while worsening validation loss; additional optimization did not improve generalization.
-- Mean pooling provides a simple and reproducible segment and video interface but cannot explicitly represent frame or segment order.
-- Exact provenance, frame alignment, split isolation, checkpoint compatibility, and artifact verification are essential parts of the scientific result because they determine whether teacher-student comparisons are valid.
-- A mean validation teacher cosine of 0.802294 is encouraging evidence of imitation, not a substitute for semantic-recognition or VideoQA accuracy.
-- The full representation corpus is complete, verified, and promoted; the project is now ready to move from representation construction to independent evaluation.
-
----
-
-## Lessons Learned
-
-- Small deterministic development runs are valuable for validating complex notebook interfaces before committing to multi-hour full runs.
-- Checkpoint resume logic must restore not only model and optimizer state but also scheduler, scaler, data-loader generator, random-number-generator, history, and compatibility metadata.
-- Numerical behavior under mixed precision requires explicit treatment; a recoverable scaler overflow should not automatically invalidate an otherwise healthy training run.
-- Reconstruction and semantic alignment can diverge, so both need separate metrics and representative examples.
-- Test representations may be generated for final evaluation, but test-derived diagnostics should remain withheld until experiment choices are frozen.
-- Centralized configuration remains important: notebook cells should contain run-specific choices, while stable architecture, schema, path, and validation constants belong in the shared configuration module.
+- Loss-based and semantic model selection choose different checkpoints.
+- Epoch 10 provided the strongest retained validation candidate accuracy and MRR.
+- Epochs 11–20 did not materially improve semantic discrimination, establishing a plateau under the present setup.
+- Training teacher cosine continued to increase while validation teacher cosine and validation loss worsened, indicating overfitting.
+- Higher direct teacher cosine did not guarantee better candidate-answer discrimination.
+- Reconstruction quality continued to improve modestly even as semantic generalization plateaued.
+- Every representation artifact must remain tied to the exact selected-model fingerprint; the previous Notebook 25 corpus cannot silently become the epoch-10 corpus.
+- The most important next evidence is the regenerated Notebook 25 corpus followed by controlled Notebook 26 and Notebook 27 evaluation.
 
 ---
 
 ## Future Work
 
-After the planned Notebook 25–28 evaluations, promising follow-up work may include:
+Promising follow-up work includes:
 
-- alternative temporal pooling or sequence-aware encoders that explicitly preserve frame order;
-- contrastive or retrieval-oriented semantic objectives in addition to direct cosine distillation;
-- loss-weight sweeps that balance reconstruction and semantic alignment;
+- contrastive, ranking, or hard-negative semantic objectives;
+- loss-weight sweeps that explicitly balance reconstruction and semantic separation;
+- sequence-aware or three-dimensional convolutional encoders that model temporal structure;
 - reconstruction-loss ablation to measure whether the decoder regularizes or constrains semantic learning;
+- matched reconstruction-only and other controlled baselines;
 - teacher ensembles or alternative vision-language teachers;
-- compact student architectures with improved computational efficiency;
-- controlled hybrid use of the internal latent and semantic representation families; and
-- evaluation on additional video understanding datasets with independently grounded semantic labels.
+- evaluation on a dataset where the teacher provides a stronger semantic reference; and
+- compact student architectures with improved compute efficiency.
 
-These extensions should follow—not replace—the matched baseline, semantic-recognition, and VideoQA experiments already defined by the project plan.
+These extensions should be introduced as separately identified experiments with complete manifests and should not replace the matched controls and downstream evaluations already required by the project plan.
