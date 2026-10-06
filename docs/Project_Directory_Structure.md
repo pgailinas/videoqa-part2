@@ -1,0 +1,395 @@
+---
+title: Project Directory Structure
+nav_order: 1
+---
+
+# Project Directory Structure
+
+## Overview
+
+The VideoQA Part 2 project uses three complementary storage locations:
+
+1. **GitHub Repository** — version-controlled notebooks, source code, documentation, configuration, and lightweight dataset support files.
+2. **Hugging Face Dataset Repository** — public archives used to restore large tutorial resources.
+3. **Google Drive Project Storage** — persistent shared artifacts, experiment folders, checkpoints, representations, and evaluation results.
+
+Temporary notebook outputs are written inside the active runtime. Persistent writes are restricted to the Part 2 Google Drive root. Shared upstream artifacts are generated once per exact configuration, stored as versioned artifact sets, and reused by compatible experiments. Every controlled experiment receives one uniquely identified end-to-end folder.
+
+This document defines the target directory structure. Existing artifacts remain in their current locations until they have been inventoried, recorded in an experiment manifest, copied when necessary, and checksum-verified.
+
+## GitHub Repository Structure
+
+The GitHub repository is the authoritative source for the project implementation.
+
+```text
+videoqa-part2/
+├── datasets/
+│   └── NExT-QA/
+│       ├── metadata/
+│       ├── questions/
+│       └── videos/
+├── docs/
+│   ├── index.md
+│   ├── Project_Directory_Structure.md
+│   ├── Experiment_Naming_Standard.md
+│   ├── Notebook_Documentation_Standard.md
+│   ├── Results_and_Insights.md
+│   ├── 21_CLIP_Text_Representations.md
+│   ├── 22_Prepare_Video_Segments.md
+│   ├── 23_CLIP_Video_Representations.md
+│   ├── 24_Train_Teacher-Student_Autoencoder.md
+│   ├── 25_Validate_Student_Representations.md
+│   ├── 26_Semantic_Recognition_Evaluation.md
+│   ├── 27_Representation_VideoQA.md
+│   ├── 28_Analyze_Results.md
+│   └── images/
+│       └── workflows/
+│           ├── *.png
+│           └── code/
+│               └── *.mmd
+├── notebooks/
+│   ├── 21_CLIP_Text_Representations.ipynb
+│   ├── 22_Prepare_Video_Segments.ipynb
+│   ├── 23_CLIP_Video_Representations.ipynb
+│   ├── 24_Train_Teacher-Student_Autoencoder.ipynb
+│   ├── 25_Validate_Student_Representations.ipynb
+│   ├── 26_Semantic_Recognition_Evaluation.ipynb
+│   ├── 27_Representation_VideoQA.ipynb
+│   └── 28_Analyze_Results.ipynb
+├── src/
+│   ├── __init__.py
+│   ├── videoqa_part2_config.py
+│   └── shared project modules
+├── README.md
+└── requirements.txt
+```
+
+Notebooks and documentation that have not yet been implemented are shown as target locations.
+
+### GitHub Directory Purposes
+
+| Directory | Purpose |
+|---|---|
+| `datasets/` | Lightweight NExT-QA metadata, annotations, and the runtime video-cache location. Large archives are stored outside Git. |
+| `docs/` | GitHub Pages content, notebook descriptions, standards, results, and workflow diagrams. |
+| `notebooks/` | Colab notebooks implementing the ordered Part 2 workflow. |
+| `src/` | Shared configuration, schemas, validation utilities, path helpers, and reusable model or dataset code. |
+| `README.md` | Repository overview and navigation entry point. |
+
+Generated models, checkpoints, representation files, predictions, and large reports are excluded from Git.
+
+## Local Runtime Structure
+
+The cloned repository uses `/content/videoqa-part2` in Google Colab. Local outputs are temporary and mirror the persistent structure where practical.
+
+```text
+/content/videoqa-part2/
+├── datasets/
+│   └── NExT-QA/
+│       └── videos/
+└── outputs/
+    ├── shared/
+    │   ├── notebook_21_clip_text/
+    │   │   └── set_001/
+    │   ├── notebook_22_segments/
+    │   │   └── set_001/
+    │   └── notebook_23_clip_video/
+    │       └── set_001/
+    ├── experiments/
+    │   └── E002_SemanticSelection/
+    │       ├── experiment_manifest.json
+    │       ├── notebook_24_training/
+    │       ├── notebook_25_representations/
+    │       ├── notebook_26_semantic_evaluation/
+    │       └── notebook_27_videoqa/
+    └── analysis/
+        └── notebook_28/
+```
+
+Local artifacts may be deleted when the runtime ends. A notebook must verify all files before promotion to Google Drive.
+
+## Google Drive Project Structure
+
+The persistent Part 2 root is:
+
+```text
+/content/drive/MyDrive/VideoQA_Part2
+```
+
+### Target Persistent Structure
+
+```text
+VideoQA_Part2/
+├── archives/
+│   ├── VideoQA_Project_Artifacts.zip
+│   └── NExTVideo_combined.zip
+├── shared/
+│   ├── shared_artifact_registry.json
+│   ├── notebook_21_clip_text/
+│   │   └── set_001/
+│   │       ├── shared_artifact_manifest.json
+│   │       ├── representations/
+│   │       └── reports/
+│   ├── notebook_22_segments/
+│   │   └── set_001/
+│   │       ├── shared_artifact_manifest.json
+│   │       ├── metadata/
+│   │       └── reports/
+│   └── notebook_23_clip_video/
+│       └── set_001/
+│           ├── shared_artifact_manifest.json
+│           ├── representations/
+│           └── reports/
+├── experiments/
+│   ├── experiment_registry.json
+│   └── E002_SemanticSelection/
+│       ├── experiment_manifest.json
+│       ├── notebook_24_training/
+│       │   ├── checkpoints/
+│       │   │   ├── latest_checkpoint.pt
+│       │   │   ├── best_checkpoint.pt
+│       │   │   └── epoch_checkpoints/
+│       │   └── artifacts/
+│       │       ├── models/
+│       │       ├── reports/
+│       │       └── reconstructions/
+│       ├── notebook_25_representations/
+│       │   ├── shards/
+│       │   └── artifacts/
+│       │       ├── representations/
+│       │       └── reports/
+│       ├── notebook_26_semantic_evaluation/
+│       │   └── reports/
+│       └── notebook_27_videoqa/
+│           ├── predictions/
+│           ├── models/
+│           └── reports/
+└── analysis/
+    └── notebook_28/
+        ├── reports/
+        ├── figures/
+        └── analysis_manifest.json
+```
+
+### Google Drive Directory Purposes
+
+| Directory | Purpose |
+|---|---|
+| `archives/` | Optional persistent copies of public restoration archives. |
+| `shared/` | Versioned Notebook 21–23 artifact sets that may be reused by compatible experiments. |
+| `shared_artifact_registry.json` | Registry of shared artifact-set IDs, producing notebooks, configuration fingerprints, manifests, and status. |
+| `experiments/` | One immutable, uniquely identified folder for each end-to-end experiment. |
+| `experiment_registry.json` | Registry of assigned experiment IDs, labels, categories, paths, and status. |
+| `experiment_manifest.json` | Experiment configuration, lineage, stage status, artifact references, checksums, and completion summaries. |
+| `notebook_24_training/` | Student checkpoints, selected model, training history, validation reports, figures, and artifact manifest. |
+| `notebook_25_representations/` | Model-specific representation shards, finalized representations, schemas, validation reports, and manifest. |
+| `notebook_26_semantic_evaluation/` | Semantic-discrimination, retrieval, teacher-agreement, embedding-health, and comparison reports. |
+| `notebook_27_videoqa/` | VideoQA predictions, learned task models when applicable, validation reports, and summaries. |
+| `analysis/notebook_28/` | Cross-experiment tables, figures, uncertainty analysis, and final comparisons. |
+
+Notebook 28 is stored outside any single experiment because it discovers and compares all eligible experiment manifests.
+
+## Shared and Experiment-Specific Artifacts
+
+| Artifact class | Storage | Reason |
+|---|---|---|
+| NExT-QA archive and support files | `archives/` or runtime dataset cache | Dataset restoration rather than an experimental result |
+| CLIP question-answer representations | `shared/notebook_21_clip_text/<artifact_set_id>/` | Reused when the model, text template, tokenizer, and annotation configuration match |
+| Segment metadata | `shared/notebook_22_segments/<artifact_set_id>/` | Reused when the dataset version and segmentation policy match |
+| CLIP video teacher representations | `shared/notebook_23_clip_video/<artifact_set_id>/` | Reused when the source segment set, vision model, preprocessing, and frame-sampling policy match |
+| Student checkpoints and selected model | `experiments/<experiment>/notebook_24_training/` | Produced by one experiment configuration |
+| Student representations | `experiments/<experiment>/notebook_25_representations/` | Must remain tied to the exact selected-model fingerprint |
+| Semantic evaluation | `experiments/<experiment>/notebook_26_semantic_evaluation/` | Measures one experiment's representations |
+| VideoQA outputs | `experiments/<experiment>/notebook_27_videoqa/` | Measures one experiment under the configured task protocol |
+| Cross-experiment analysis | `analysis/notebook_28/` | Compares all compatible completed experiments |
+
+Shared artifacts remain immutable and fingerprinted. An experiment manifest records the exact shared artifact-set IDs and manifest checksums it consumes.
+
+## Shared Artifact Set Versioning
+
+Notebooks 21–23 do not produce one permanent output for the entire project. They produce reusable artifact sets. A new set is required whenever an input or configuration change would alter the generated data.
+
+| Notebook | Create a new artifact set when... |
+|---|---|
+| **21** | The CLIP model revision, tokenizer, question-answer text template, answer formatting, or annotation version changes. |
+| **22** | The dataset version, segment duration, stride, minimum duration, or segmentation policy changes. |
+| **23** | The source Notebook 22 set, CLIP vision model, preprocessing, frames per segment, or frame-sampling policy changes. |
+
+Artifact-set IDs are assigned sequentially within the producing notebook directory:
+
+```text
+shared/notebook_23_clip_video/
+├── set_001/
+└── set_002/
+```
+
+Each `shared_artifact_manifest.json` records:
+
+- artifact-set ID and producing notebook;
+- source artifact-set IDs and manifest checksums;
+- complete configuration fingerprint;
+- output paths, sizes, and SHA-256 checksums;
+- schema version and record counts; and
+- completion status and timestamps.
+
+An experiment references shared sets explicitly:
+
+```json
+{
+  "shared_inputs": {
+    "clip_text": {
+      "artifact_set_id": "set_001",
+      "manifest_sha256": "..."
+    },
+    "segments": {
+      "artifact_set_id": "set_001",
+      "manifest_sha256": "..."
+    },
+    "clip_video": {
+      "artifact_set_id": "set_001",
+      "manifest_sha256": "..."
+    }
+  }
+}
+```
+
+The set ID is a directory identifier, not a substitute for the configuration fingerprint. A notebook may reuse a set only after validating its manifest and checksum against the active experiment.
+
+## Experiment Folder Requirements
+
+Every canonical experiment folder must contain `experiment_manifest.json`. The manifest records:
+
+- experiment ID, short label, display name, category, objective, and status;
+- the controlled experimental changes;
+- configuration and shared-input fingerprints;
+- shared artifact-set IDs and manifest checksums;
+- stage status and completion summaries;
+- selected-model and representation fingerprints;
+- stage artifact-manifest paths;
+- legacy artifact paths when applicable; and
+- timestamps and runtime information retained by the notebooks.
+
+Every notebook stage:
+
+1. resolves its paths from the experiment ID and manifest;
+2. validates upstream fingerprints before execution;
+3. writes only inside its local stage directory;
+4. saves an artifact manifest containing relative paths, sizes, and SHA-256 checksums;
+5. promotes only validated outputs to the matching persistent stage directory; and
+6. updates only its own stage record in the experiment manifest using a staged, atomic write.
+
+Completed persistent artifacts are immutable. A changed scientific condition or independently retained execution receives a new experiment ID and folder.
+
+## Experiment Registry
+
+The registry is stored at:
+
+```text
+VideoQA_Part2/experiments/experiment_registry.json
+```
+
+It provides the discovery interface for Notebook 28 and contains only concise experiment-level information:
+
+```json
+{
+  "schema_version": 1,
+  "experiments": [
+    {
+      "experiment_id": "E002",
+      "short_label": "SemanticSelection",
+      "category": "model_selection",
+      "path": "E002_SemanticSelection",
+      "status": "running"
+    }
+  ]
+}
+```
+
+Detailed configuration, artifacts, and results remain in each experiment's manifest and stage reports.
+
+## Notebook Artifact Flow
+
+| Notebook | Primary outputs | Storage | Used by |
+|---|---|---|---|
+| **21** | Versioned CLIP question-answer representations and validation reports | Shared artifact set | Notebooks 24, 26, and 27 |
+| **22** | Versioned segment metadata, split inventory, and provenance | Shared artifact set | Notebooks 23–25 |
+| **23** | Versioned frame assignments and CLIP segment/video teacher representations | Shared artifact set | Notebooks 24–26 |
+| **24** | Retained checkpoints, selected student model, training history, and selection reports | Experiment | Notebook 25 |
+| **25** | Student latent and semantic representations at segment and video levels | Experiment | Notebooks 26 and 27 |
+| **26** | Semantic discrimination, retrieval, geometry, and teacher-agreement reports | Experiment | Notebook 28 |
+| **27** | VideoQA predictions, metrics, and optional task-model artifacts | Experiment | Notebook 28 |
+| **28** | Cross-experiment comparisons, figures, and final analysis | Global analysis | Project report |
+
+## Relationship Between Storage Locations
+
+| GitHub Repository | Hugging Face Dataset Repository | Google Drive Project Storage |
+|---|---|---|
+| Version-controlled notebooks | Public tutorial archives | Shared upstream artifacts |
+| Shared Python modules | NExT-QA video archive | Experiment manifests and registry |
+| Dataset metadata and annotations | Project restoration archive | Checkpoints and selected models |
+| Documentation and diagrams | Anonymous public downloads | Student representations |
+| Configuration and path helpers | Large-file distribution | Semantic and VideoQA results |
+| Source history | — | Cross-experiment analysis |
+
+Notebooks connect the three environments. They execute version-controlled code from GitHub, restore public resources from a local cache, Google Drive, or Hugging Face, write temporary outputs locally, and promote only validated artifacts to Google Drive.
+
+## Legacy Artifact Transition
+
+Existing Part 2 artifacts currently use notebook- and run-specific paths such as:
+
+```text
+VideoQA_Part2/training/notebook_24_teacher_student_autoencoder/<legacy_name>/
+VideoQA_Part2/checkpoints/notebook_24_teacher_student_autoencoder/<legacy_name>/
+VideoQA_Part2/representations/student/<legacy_name>/<scope>/
+VideoQA_Part2/evaluation/notebook_26_semantic_recognition/<legacy_name>/
+```
+
+These directories must not be renamed in place. Migration proceeds as follows:
+
+1. inventory every existing artifact directory;
+2. assign experiment IDs only after the inventory is complete;
+3. record each legacy path and artifact checksum in the experiment manifest;
+4. identify the selected-model fingerprint associated with every representation and evaluation artifact;
+5. copy artifacts into the canonical experiment folder only when migration is required;
+6. verify file counts, sizes, and SHA-256 checksums; and
+7. retain the legacy location until the canonical copy and all downstream references have been validated.
+
+The first Notebook 25 run under the new structure must write to a new experiment directory. It must not overwrite or relabel the historical representation corpus.
+
+## Project Configuration
+
+Shared paths, schemas, model constants, validation thresholds, filenames, and path helpers are centralized in:
+
+```text
+src/videoqa_part2_config.py
+```
+
+Notebook Step 0 contains only run-specific choices expected to vary between experiments, including the experiment ID, label, data scope, objective, and promotion controls.
+
+The configuration module should provide helpers that resolve:
+
+- the experiment registry and experiment manifest;
+- local and persistent experiment roots;
+- Notebook 24–27 stage directories;
+- checkpoint, model, representation, report, and manifest paths;
+- shared Notebook 21–23 registry, set manifests, and versioned artifact paths; and
+- global Notebook 28 analysis paths.
+
+Current notebook-specific path helpers remain supported during migration. New experiment-aware helpers should be introduced and validated before existing paths are retired.
+
+## Important Rules
+
+- GitHub is authoritative for code and documentation.
+- Google Drive is authoritative for persistent generated artifacts.
+- Hugging Face is used for public large-file distribution.
+- Shared artifact sets and experiment-specific artifacts remain separate.
+- Notebooks 21–23 generate a new shared set only when their exact inputs or configuration change.
+- Compatible experiments reuse validated shared sets by artifact-set ID and manifest checksum.
+- One experiment ID maps to one canonical experiment folder.
+- There are no separate run IDs.
+- Compatible checkpoint resumes continue the same experiment.
+- Completed persistent artifacts are immutable.
+- Every promoted artifact is recorded with a relative path, size, and SHA-256 checksum.
+- Representation and evaluation artifacts must identify the exact selected-model fingerprint that produced them.
+- Notebook 28 compares experiments through the registry and manifests rather than parsing directory names.
+- Legacy artifacts are inventoried and mapped before any migration or deletion.

@@ -1,57 +1,88 @@
 # Experiment Naming Standard
 
-An experiment represents an end-to-end Part 2 pipeline. Individual notebooks are stages within the experiment.
+An experiment is one uniquely identified, end-to-end Part 2 pipeline covering Notebooks 24–27. Notebooks 21–23 provide versioned shared inputs; Notebook 28 compares completed experiments. Compatible checkpoint resumes and Colab reconnections continue the same experiment.
 
 | Element | Format | Example |
 |---|---|---|
 | Experiment ID | `E` followed by three digits | `E002` |
-| Run ID | Experiment ID followed by `R` and two digits | `E002R01` |
 | Short label | Concise PascalCase name | `SemanticSelection` |
 | Folder name | `<experiment_id>_<short_label>` | `E002_SemanticSelection` |
-| Display name | Experiment ID and readable title | `E002 — Semantic Checkpoint Selection` |
+| Display name | ID and readable title | `E002 — Semantic Checkpoint Selection` |
 
-Examples:
-
-- `E001R01` — first run of `E001_LossSelection`
-- `E002R02` — second run of `E002_SemanticSelection`
+Examples: `E001_LossSelection`, `E002_SemanticSelection`, `E003_ReconstructionOnly`.
 
 ## Rules
 
-- Assign experiment IDs sequentially from the experiment registry.
-- Never reuse or change an assigned experiment ID.
-- Use the same experiment and run IDs across every notebook stage and artifact directory.
-- Retain the run ID when resuming from a compatible checkpoint.
-- Assign a new run ID for another seed, repeat execution, or replacement run.
-- Assign a new experiment ID when the scientific design changes.
-- Keep labels short, readable, stable, and independent of status or results.
-- Store parameters, objectives, categories, lineage, legacy names, and results in `experiment_manifest.json`, not in folder names.
-- Assign final IDs only after existing experiment pipelines and artifact folders have been inventoried.
+- Assign IDs sequentially from `experiment_registry.json`.
+- Never reuse, renumber, or alter an assigned experiment ID.
+- Do not create separate run IDs.
+- Use the same experiment ID across Notebooks 24–27 and all experiment artifact paths.
+- Continue the same experiment for compatible checkpoint resumes.
+- Assign a new experiment ID when a scientific condition changes or an execution is retained independently.
+- Keep labels short, stable, readable, and independent of status or results.
+- Store parameters, seed, hardware, lineage, checksums, status, and results in `experiment_manifest.json`, not in names.
+- Never overwrite another experiment's artifacts.
 
-Detailed experiment behavior and quantification are defined by the manifest rather than by the naming convention.
+## Shared Artifact-Set Names
+
+Reusable outputs from Notebooks 21–23 use sequential IDs scoped to their producing notebook:
+
+```text
+shared/notebook_21_clip_text/set_001/
+shared/notebook_22_segments/set_001/
+shared/notebook_23_clip_video/set_001/
+```
+
+A changed upstream configuration produces the next set, such as `set_002`. Set IDs are directory identifiers; compatibility is established by each set's manifest and configuration fingerprint.
+
+## Artifact Layout
+
+```text
+experiments/
+├── experiment_registry.json
+└── E002_SemanticSelection/
+    ├── experiment_manifest.json
+    ├── notebook_24_training/
+    ├── notebook_25_representations/
+    ├── notebook_26_semantic_evaluation/
+    └── notebook_27_videoqa/
+
+analysis/
+└── notebook_28/
+```
+
+Each notebook writes only within its experiment-stage directory. Completed artifacts are immutable. Notebook 28 remains global because it discovers and compares all eligible experiment manifests.
 
 ## Experiment Manifest
 
-Each canonical experiment folder contains `experiment_manifest.json`, which stores configuration, lineage, stage status, artifacts, and results.
+Create `experiment_manifest.json` when the experiment is registered and update it atomically as stages complete.
 
 ```json
 {
+  "schema_version": 1,
   "experiment_id": "E002",
-  "run_id": "E002R01",
   "short_label": "SemanticSelection",
+  "display_name": "E002 — Semantic Checkpoint Selection",
   "category": "model_selection",
-  "baseline_experiment_id": "E001",
-  "objective": "Evaluate semantic checkpoint selection.",
-  "experimental_changes": ["selection.primary_metric"],
+  "objective": "Evaluate validation-semantic checkpoint selection.",
+  "experimental_changes": {
+    "selection_metric": "validation_candidate_top1_accuracy"
+  },
+  "shared_inputs": {
+    "clip_text": {"artifact_set_id": "set_001", "manifest_sha256": "..."},
+    "segments": {"artifact_set_id": "set_001", "manifest_sha256": "..."},
+    "clip_video": {"artifact_set_id": "set_001", "manifest_sha256": "..."}
+  },
   "status": "running",
+  "configuration_sha256": "...",
   "stages": {
-    "training": "complete",
-    "representation_generation": "pending",
-    "semantic_evaluation": "pending",
-    "videoqa_evaluation": "pending"
-  }
+    "notebook_24_training": {"status": "complete", "artifact_manifest": "notebook_24_training/artifacts/artifact_manifest.csv"},
+    "notebook_25_representations": {"status": "pending"},
+    "notebook_26_semantic_evaluation": {"status": "pending"},
+    "notebook_27_videoqa": {"status": "pending"}
+  },
+  "legacy_artifacts": []
 }
 ```
 
-- Create and validate the manifest when the experiment is registered.
-- Have each notebook update its stage, artifacts, checksums, and results.
-- Final analysis reads the registry and manifests rather than parsing folder names.
+Each stage records its status, configuration fingerprint, upstream fingerprints, artifact-manifest path, and completion summary. Notebook 28 uses the registry and manifests to validate compatibility before comparison.
