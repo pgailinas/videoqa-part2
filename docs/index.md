@@ -118,17 +118,16 @@ Each notebook is designed to remain independently runnable. Shared configuration
 
 ## Controlled Experiments
 
-The experimental program includes:
+Persistent experiment identities follow the `E###_ShortLabel` naming standard:
 
 | ID | Experiment | Purpose | Status |
 |---|---|---|---|
-| **R0** | Frozen CLIP reference | Establish teacher performance and limitations on matched held-out data. | Teacher artifacts complete; matched downstream evaluation remains required |
-| **S0** | Reconstruction-only student | Establish a matched student baseline. | Pending |
-| **S1** | Student with CLIP semantic distillation | Test whether teacher supervision improves held-out semantic recognition. | Epoch-10 training complete; representation regeneration and downstream evaluation pending |
-| **S2** | Reconstruction-loss ablation | Measure whether reconstruction supports generalization or information retention. | Pending |
-| **S3** | Controlled sampling comparisons | Evaluate segment duration and frame-sampling policies. | Optional follow-up |
-| **S4** | Optional temporal objective | Test whether explicit temporal supervision improves order-sensitive measures. | Optional follow-up |
-| **S5** | Optional alternative student | Evaluate additional architectural complexity only if supported by earlier evidence. | Optional follow-up |
+| **E001** | Total Loss Selection | Preserve the original full teacher-guided condition selected by validation total loss. | Historical stages retained |
+| **E002** | Semantic Selection | Select the teacher-guided checkpoint using validation candidate discrimination. | Notebook 24 complete; Notebook 25 regeneration pending |
+| **E003** | Reconstruction Only | Establish the matched student baseline with semantic loss disabled. | Planned |
+| **Future IDs** | Registered controlled follow-ups | Evaluate one retained change such as sampling, temporal supervision, or architecture. | Optional |
+
+The frozen CLIP reference and the student representation families are evaluation conditions within an experiment, not experiment IDs.
 
 Architecture, sampling, loss weights, and other major variables will not be changed simultaneously when a controlled comparison requires causal interpretation.
 

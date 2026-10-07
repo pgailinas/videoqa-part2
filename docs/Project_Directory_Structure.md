@@ -15,7 +15,7 @@ The VideoQA Part 2 project uses three complementary storage locations:
 
 Temporary notebook outputs are written inside the active runtime. Persistent writes are restricted to the Part 2 Google Drive root. Shared upstream artifacts are generated once per exact configuration, stored as versioned artifact sets, and reused by compatible experiments. Every controlled experiment receives one uniquely identified end-to-end folder.
 
-This document defines the target directory structure. Existing artifacts remain in their current locations until they have been inventoried, recorded in an experiment manifest, copied when necessary, and checksum-verified.
+This document defines the active directory structure. The October 2026 migration inventoried 231 included files, copied them into the canonical structure, and independently verified their sizes and SHA-256 checksums. The pre-migration tree remains a temporary rollback source until configuration and notebook execution checks are complete.
 
 ## GitHub Repository Structure
 
@@ -120,8 +120,7 @@ The persistent Part 2 root is:
 
 ```text
 VideoQA_Part2/
-├── archives/
-│   ├── VideoQA_Project_Artifacts.zip
+├── releases/
 │   └── NExTVideo_combined.zip
 ├── shared/
 │   ├── shared_artifact_registry.json
@@ -155,15 +154,16 @@ VideoQA_Part2/
 │       │       └── reconstructions/
 │       ├── notebook_25_representations/
 │       │   ├── shards/
-│       │   └── artifacts/
-│       │       ├── representations/
-│       │       └── reports/
+│       │   ├── representations/
+│       │   └── reports/
 │       ├── notebook_26_semantic_evaluation/
 │       │   └── reports/
 │       └── notebook_27_videoqa/
 │           ├── predictions/
 │           ├── models/
 │           └── reports/
+├── development/
+│   └── legacy_dev100/
 └── analysis/
     └── notebook_28/
         ├── reports/
@@ -175,7 +175,8 @@ VideoQA_Part2/
 
 | Directory | Purpose |
 |---|---|
-| `archives/` | Optional persistent copies of public restoration archives. |
+| `releases/` | Optional persistent copy of the NExT-QA restoration archive. |
+| `development/legacy_dev100/` | Verified historical development artifacts retained outside formal experiments. |
 | `shared/` | Versioned Notebook 21–23 artifact sets that may be reused by compatible experiments. |
 | `shared_artifact_registry.json` | Registry of shared artifact-set IDs, producing notebooks, configuration fingerprints, manifests, and status. |
 | `experiments/` | One immutable, uniquely identified folder for each end-to-end experiment. |
@@ -193,7 +194,7 @@ Notebook 28 is stored outside any single experiment because it discovers and com
 
 | Artifact class | Storage | Reason |
 |---|---|---|
-| NExT-QA archive and support files | `archives/` or runtime dataset cache | Dataset restoration rather than an experimental result |
+| NExT-QA archive and support files | `releases/` or runtime dataset cache | Dataset restoration rather than an experimental result |
 | CLIP question-answer representations | `shared/notebook_21_clip_text/<artifact_set_id>/` | Reused when the model, text template, tokenizer, and annotation configuration match |
 | Segment metadata | `shared/notebook_22_segments/<artifact_set_id>/` | Reused when the dataset version and segmentation policy match |
 | CLIP video teacher representations | `shared/notebook_23_clip_video/<artifact_set_id>/` | Reused when the source segment set, vision model, preprocessing, and frame-sampling policy match |
@@ -335,7 +336,7 @@ Notebooks connect the three environments. They execute version-controlled code f
 
 ## Legacy Artifact Transition
 
-Existing Part 2 artifacts currently use notebook- and run-specific paths such as:
+Before the October 2026 migration, Part 2 artifacts used notebook- and run-specific paths such as:
 
 ```text
 VideoQA_Part2/training/notebook_24_teacher_student_autoencoder/<legacy_name>/
@@ -344,7 +345,7 @@ VideoQA_Part2/representations/student/<legacy_name>/<scope>/
 VideoQA_Part2/evaluation/notebook_26_semantic_recognition/<legacy_name>/
 ```
 
-These directories must not be renamed in place. Migration proceeds as follows:
+The completed migration used the following controlled procedure:
 
 1. inventory every existing artifact directory;
 2. assign experiment IDs only after the inventory is complete;
@@ -352,9 +353,9 @@ These directories must not be renamed in place. Migration proceeds as follows:
 4. identify the selected-model fingerprint associated with every representation and evaluation artifact;
 5. copy artifacts into the canonical experiment folder only when migration is required;
 6. verify file counts, sizes, and SHA-256 checksums; and
-7. retain the legacy location until the canonical copy and all downstream references have been validated.
+7. retain the rollback location until canonical copies and all downstream references have been validated.
 
-The first Notebook 25 run under the new structure must write to a new experiment directory. It must not overwrite or relabel the historical representation corpus.
+Canonical copies have passed independent count, size, and checksum verification. The legacy path examples above are historical only and must not be used by active notebook path helpers. The next Notebook 25 run writes to its experiment stage and must not overwrite or relabel a historical representation corpus.
 
 ## Project Configuration
 
@@ -375,7 +376,7 @@ The configuration module should provide helpers that resolve:
 - shared Notebook 21–23 registry, set manifests, and versioned artifact paths; and
 - global Notebook 28 analysis paths.
 
-Current notebook-specific path helpers remain supported during migration. New experiment-aware helpers should be introduced and validated before existing paths are retired.
+The configuration and Notebooks 21–26 use shared-set and experiment-aware helpers. Read-only storage preflight checks validate routing and reject active legacy paths before expensive execution begins.
 
 ## Important Rules
 

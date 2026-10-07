@@ -12,7 +12,7 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. Notebook 22 generated and validated 41,231 fixed-duration segment metadata records for all 5,440 NExT-QA videos with zero validation errors or warnings.
+> **Implementation status:** Complete. Notebook 22 implements deterministic segment-metadata generation, validation, and immutable shared artifact sets.
 
 ## 1. Purpose
 
@@ -26,7 +26,17 @@ Notebook 22 generates deterministic segment metadata for downstream representati
 
 ## 3. Configuration
 
-Each notebook begins with **Step 0**, which centralizes the notebook's user-configurable settings. Before executing the notebook, review these options to select the desired experiment configuration, dataset scope, runtime behavior, and optional Google Drive write support. Prediction method and evaluation subset settings do not limit segment preparation. Step 3 controls the video processing limit. Notebook 22 does not require GPU acceleration. Keep the experiment name consistent with the active segmentation settings, for example `ae_seg6s_stride6_mlp_dev100` for the current 6-second stride. Enable `ENABLE_GOOGLE_DRIVE_WRITES` to persist artifacts; otherwise outputs remain temporary.
+Step 0 contains only execution-specific controls. Notebook 22 does not require GPU acceleration.
+
+| Setting | Purpose |
+|---|---|
+| `GENERATE_FULL_DATASET` | Selects development-subset or complete generation. |
+| `DEVELOPMENT_SUBSET_SIZE` | Sets the development video count. |
+| `SEGMENT_ARTIFACT_SET_ID` | Selects the versioned Notebook 22 shared set. |
+| `SAMPLE_VIDEO_COUNT` | Sets the number of source videos inspected before generation. |
+| `VERBOSE` | Controls detailed progress output. |
+| `ENABLE_GOOGLE_DRIVE_WRITES` | Authorizes persistent access for a complete run. |
+| `CREATE_NEW_ARTIFACT_SET` | Separately authorizes creation of a previously absent set. |
 
 The repository is private. Add `GITHUB_TOKEN` to Colab Secrets and enable notebook access. Initialization uses temporary Git authentication configuration without saving credentials in the remote URL.
 
@@ -118,41 +128,16 @@ These standardized video segments provide a consistent and reproducible unit of 
 | `motion_score`            | Constant placeholder; defaults to `0.0`. Motion is not computed. |
 | `scene_change_score`      | Constant placeholder; defaults to `0.0`. Scene transitions are not computed. |
 
-## 6. Validation and Results
+## 6. Validation
 
-The completed Colab run on September 30, 2026 used experiment `ae_seg6s_stride6_mlp_dev100` and processed the complete NExT-QA video inventory. The `dev100` experiment suffix does not restrict video segment preparation.
-
-| Run result | Verified value |
-| --- | --- |
-| Videos inspected | 5,440 |
-| Videos with generated segments | 5,440 |
-| Videos without segments | 0 |
-| Segment metadata records | 41,231 |
-| Segmentation strategy | `fixed_duration` |
-| Target segment duration | 6 seconds |
-| Segment stride | 6 seconds |
-| Minimum retained duration | 1 second |
-| Validation passed | Yes |
-| Validation errors | 0 |
-| Validation warnings | 0 |
-
-Dataset initialization also verified **47,692 annotation records** and no missing or extra video IDs relative to the annotations:
-
-| Split | Source videos | Annotation records |
-| --- | ---: | ---: |
-| Train | 3,870 | 34,132 |
-| Validation | 570 | 4,996 |
-| Test | 1,000 | 8,564 |
-| Total | 5,440 | 47,692 |
-
-Each segment retains its source dataset split and a representative midpoint frame index. Motion and scene-change scores are placeholders. The segment count is specific to this dataset and configuration and may change if the segmentation policy changes.
+Validation requires complete video coverage for the selected scope, unique segment IDs, valid split assignments, ordered temporal and frame boundaries, frame indices within source bounds, and no missing required values. Each segment retains its source split and representative midpoint frame. Motion and scene-change scores remain explicit placeholders. Run-specific counts are maintained in [Results and Insights](Results_and_Insights.md).
 
 ### 6.1 Verified Artifact Export
 
-The run completed the Google Drive export with persistent artifacts under:
+Validated full-scope artifacts are stored under:
 
 ```text
-/content/drive/MyDrive/VideoQA_Part2/experiments/ae_seg6s_stride6_mlp_dev100/training
+/content/drive/MyDrive/VideoQA_Part2/shared/notebook_22_segments/<artifact_set_id>/
 ```
 
 The exported artifacts are:
@@ -166,10 +151,11 @@ Videos with failed property inspections stop generation. Ambiguous or missing sp
 
 ## 7. Generated Artifacts
 
-Local artifacts are generated under `/content/videoqa-part2/outputs/experiments/<experiment>/training`. When Drive writes are enabled, artifacts are exported beneath `/content/drive/MyDrive/VideoQA_Part2` using these paths:
+Local artifacts are generated under `/content/videoqa-part2/outputs/shared/notebook_22_segments/<artifact_set_id>/`. When authorized, artifacts use these persistent paths:
 
-- `experiments/<experiment>/training/metadata/training_metadata.csv`
-- `experiments/<experiment>/training/reports/training_data_summary.csv`
-- `experiments/<experiment>/training/reports/training_metadata_validation.csv` (only when validation issues are present)
+- `shared/notebook_22_segments/<artifact_set_id>/metadata/training_metadata.csv`
+- `shared/notebook_22_segments/<artifact_set_id>/reports/training_data_summary.csv`
+- `shared/notebook_22_segments/<artifact_set_id>/reports/training_metadata_validation.csv` (only when validation issues are present)
+- `shared/notebook_22_segments/<artifact_set_id>/shared_artifact_manifest.json`
 
-Metadata must pass validation before saving or export. Exports verify file sizes and remove a stale validation report when the current run has no issues. Part 2 notebooks never read from or write to the Part 1 Google Drive directory.
+Metadata must pass validation before saving or export. Persistent completion verifies file sizes and checksums and registers the immutable set in `shared/shared_artifact_registry.json`. Part 2 notebooks do not use Part 1 experimental artifacts.

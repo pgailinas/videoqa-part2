@@ -13,7 +13,7 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. Notebook 21 generated and validated normalized CLIP text representations for all 47,692 NExT-QA annotations and their 238,460 question-answer candidates.
+> **Implementation status:** Complete. Notebook 21 implements validated CLIP text generation with versioned, immutable shared artifact sets.
 
 ## 1. Purpose
 
@@ -49,11 +49,13 @@ Step 0 defines the notebook-level execution controls:
 
 | Setting | Purpose |
 |---|---|
-| `REQUIRE_L4_GPU` | Requires an NVIDIA L4 GPU when enabled. |
+| `REQUIRE_CUDA` | Requires a CUDA-capable GPU when enabled. |
 | `DEVELOPMENT_SUBSET_SIZE` | Sets the number of annotations used in development mode. |
 | `GENERATE_FULL_DATASET` | Selects development-subset or full-dataset generation. |
+| `CLIP_TEXT_ARTIFACT_SET_ID` | Selects the versioned Notebook 21 shared artifact set. |
 | `VERBOSE` | Controls detailed progress reporting. |
-| `ENABLE_GOOGLE_DRIVE_WRITES` | Controls whether generated artifacts are copied to Google Drive. |
+| `ENABLE_GOOGLE_DRIVE_WRITES` | Authorizes persistent access for a complete-dataset run. |
+| `CREATE_NEW_ARTIFACT_SET` | Separately authorizes creation of a previously absent shared set. |
 
 Model identifiers, NExT-QA schema fields, batch size, random seed, and output paths are loaded from the shared Part 2 configuration module rather than redefined in the notebook. The CLIP text encoder remains frozen throughout representation generation.
 
@@ -63,7 +65,7 @@ Development mode selects a deterministic subset from the configured evaluation s
 
 ### 3.2 Full-Dataset Mode
 
-Full-dataset mode processes all NExT-QA train, validation, and test annotations. When Google Drive writes are enabled, the resulting files replace the earlier development-test files at the configured Part 2 artifact location.
+Full-dataset mode processes all NExT-QA train, validation, and test annotations. With both persistent-write and new-set authorization, it may create a previously absent artifact set. A completed shared set is immutable and is verified rather than overwritten.
 
 ## 4. Required Inputs
 
@@ -72,7 +74,7 @@ Full-dataset mode processes all NExT-QA train, validation, and test annotations.
 - Pretrained `openai/clip-vit-base-patch32` text encoder.
 - Matching CLIP processor and tokenizer.
 - A private-repository access token stored in Colab Secrets as `GITHUB_TOKEN`.
-- An NVIDIA L4 GPU when `REQUIRE_L4_GPU` is enabled.
+- A CUDA-capable GPU when `REQUIRE_CUDA` is enabled.
 - Optional Google Drive access when persistent writes are enabled.
 
 ## 5. Processing Workflow
@@ -94,8 +96,9 @@ The following diagram summarizes the Notebook 21 inputs, processing stages, and 
 9. Load the frozen pretrained CLIP text encoder and matching processor.
 10. Generate and normalize the CLIP text representations in batches.
 11. Validate the generated representation dataset.
-12. Save the representation dataset and summary locally and, when enabled, to Google Drive.
-13. Display representative records and summarize the completed run.
+12. Save and reload the local representation dataset and summary.
+13. Verify or create the authorized shared artifact set and registry entry.
+14. Display representative records and summarize the completed run.
 
 ### 5.1 Question-Answer Candidate Records
 
@@ -118,7 +121,7 @@ Each generated record retains:
 
 The representation columns use the standardized naming pattern `clip_text_000` through `clip_text_511`.
 
-## 6. Validation and Results
+## 6. Validation
 
 Notebook 21 validates the generated dataset before the completed files are saved. The checks include:
 
@@ -133,42 +136,30 @@ Notebook 21 validates the generated dataset before the completed files are saved
 - duplicate record identifiers; and
 - generated embedding dimensionality.
 
-The verified development run used 100 validation annotations and generated 500 question-answer candidate representations.
-
-The completed full-dataset run produced five question-answer candidate records for every available NExT-QA annotation without missing embeddings or duplicate record identifiers.
-
-| Measure | Verified value |
-|---|---:|
-| NExT-QA annotations | 47,692 |
-| Question-answer representations | 238,460 |
-| Unique videos | 5,440 |
-| Candidate answers per annotation | 5 |
-| Embedding dimensions | 512 |
-| Representation CSV size | Approximately 2.48 GB |
-
-The full run included the `train`, `val`, and `test` splits and successfully wrote both generated CSV files to the isolated `VideoQA_Part2` Google Drive directory.
+Persistent completion additionally requires matching sizes and SHA-256 checksums, a valid `shared_artifact_manifest.json`, exactly one matching entry in `shared_artifact_registry.json`, and containment beneath the canonical Part 2 shared root. Run-specific counts and measurements are maintained in [Results and Insights](Results_and_Insights.md).
 
 ## 7. Generated Artifacts
 
 | Artifact | Purpose | Location |
 |---|---|---|
-| `clip_text_representations.csv` | Retained NExT-QA metadata and one normalized 512-dimensional representation for every question-answer candidate. | `representations/clip/text` |
-| `clip_text_representation_summary.csv` | Configuration and high-level validation results for the representation artifact. | `representations/clip/text` |
+| `clip_text_representations.csv` | Retained NExT-QA metadata and one normalized 512-dimensional representation for every question-answer candidate. | `representations/` within the artifact set |
+| `clip_text_representation_summary.csv` | Configuration and high-level validation results for the representation artifact. | `representations/` within the artifact set |
+| `shared_artifact_manifest.json` | Artifact-set identity, provenance, relative paths, sizes, and checksums. | Artifact-set root |
 
 The summary records the dataset mode and included splits, NExT-QA ground-truth source, CLIP model and batch size, representation scope and answer mode, representation and annotation counts, unique video count, answer choices per question, embedding dimensions, and missing embedding values.
 
 Repository-local outputs are written to:
 
 ```text
-/content/videoqa-part2/outputs/representations/clip/text
+/content/videoqa-part2/outputs/shared/notebook_21_clip_text/<artifact_set_id>/representations
 ```
 
 When Google Drive writes are enabled, persistent outputs are written exclusively to:
 
 ```text
-/content/drive/MyDrive/VideoQA_Part2/representations/clip/text
+/content/drive/MyDrive/VideoQA_Part2/shared/notebook_21_clip_text/<artifact_set_id>/
 ```
 
-Notebook 21 does not read from or write to the Part 1 `VideoQA_Project` Google Drive directory. Large generated representation artifacts are stored in Google Drive and must not be committed to Git.
+The shared registry is `/content/drive/MyDrive/VideoQA_Part2/shared/shared_artifact_registry.json`. Notebook 21 does not read from or write to Part 1 experimental storage. Large generated representation artifacts remain outside Git.
 
 Generate the full representation artifact once for an exact model and text-template configuration, preserve the representation CSV and matching summary as a pair, and reuse them across compatible analyses. Retain the notebook, configuration, documentation, and lightweight schemas in Git so the artifacts can be reproduced.

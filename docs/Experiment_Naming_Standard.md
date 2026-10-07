@@ -9,7 +9,7 @@ An experiment is one uniquely identified, end-to-end Part 2 pipeline covering No
 | Folder name | `<experiment_id>_<short_label>` | `E002_SemanticSelection` |
 | Display name | ID and readable title | `E002 — Semantic Checkpoint Selection` |
 
-Examples: `E001_LossSelection`, `E002_SemanticSelection`, `E003_ReconstructionOnly`.
+Examples: `E001_TotalLossSelection`, `E002_SemanticSelection`, `E003_ReconstructionOnly`.
 
 ## Rules
 
@@ -63,7 +63,7 @@ Create `experiment_manifest.json` when the experiment is registered and update i
   "experiment_id": "E002",
   "short_label": "SemanticSelection",
   "display_name": "E002 — Semantic Checkpoint Selection",
-  "category": "model_selection",
+  "category": "loss_selection",
   "objective": "Evaluate validation-semantic checkpoint selection.",
   "experimental_changes": {
     "selection_metric": "validation_candidate_top1_accuracy"

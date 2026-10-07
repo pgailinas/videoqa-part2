@@ -6,7 +6,7 @@ has_toc: false
 
 # Results and Insights
 
-> **Results status:** Interim. Notebooks 21–24 have completed their required full-dataset workflows. Notebook 24 has now evaluated all 20 retained student checkpoints and selected epoch 10 using validation-only semantic criteria. The existing full Notebook 25 representation corpus and the current Notebook 26 development diagnostics were generated from the earlier epoch-2 model and must be regenerated before they can serve as evidence for the newly selected model. Notebook 27 and the final Notebook 28 synthesis remain pending.
+> **Results status:** Interim. Shared artifact sets from Notebooks 21–23 are complete. Experiment `E002_SemanticSelection` has evaluated all 20 retained student checkpoints and selected epoch 10 using validation-only semantic criteria. The historical full Notebook 25 corpus and Notebook 26 development diagnostics were generated from the earlier epoch-2 model; they remain valid historical evidence but are not E002 outputs. Notebook 25–28 evaluation for E002 remains pending.
 
 This page consolidates retained execution evidence for the Part 2 teacher-guided student representation pipeline. The project investigates whether a compact video autoencoder can acquire CLIP-compatible semantic information from unlabeled NExT-QA video while retaining useful visual information.
 
@@ -21,13 +21,13 @@ The current evidence establishes that the data, teacher-representation, student-
 | 21 | CLIP text representations | Full dataset complete | Retained input |
 | 22 | Video segment preparation | Full dataset complete | Retained input |
 | 23 | CLIP video teacher representations | Full dataset complete | Retained input |
-| 24 | Teacher-student autoencoder training | Full 20-epoch semantic-selection run complete | Selected epoch-10 model |
+| 24 | Teacher-student autoencoder training | E002 full 20-epoch semantic-selection stage complete | Selected epoch-10 model |
 | 25 | Student representation generation and validation | Full run complete for the earlier epoch-2 model | Rerun using the epoch-10 model |
 | 26 | Semantic recognition evaluation | Development evaluation complete for the earlier model | Rerun after Notebook 25 |
 | 27 | Representation-based VideoQA | Pending | Requires current Notebook 25 artifacts |
 | 28 | Comparative analysis | Pending | Requires completed controlled experiments |
 
-The latest Notebook 24 model is the authoritative student checkpoint. The previously promoted Notebook 25 corpus remains a valid historical artifact for the earlier epoch-2 model, but it is not the representation corpus for the new semantic-selected model.
+The E002 Notebook 24 model is the authoritative checkpoint for that experiment. The previously promoted Notebook 25 corpus remains a valid historical artifact for the earlier epoch-2 model, but it is not an E002 representation corpus.
 
 ---
 
@@ -231,7 +231,7 @@ Notebook 25 previously completed full-dataset representation generation using th
 | Video latent | 5,440 | 256 | No |
 | Video semantic | 5,440 | 512 | Yes |
 
-Those artifacts remain valid for the model that produced them. They must not be relabeled as epoch-10 representations. Notebook 25 must be rerun with the new selected model and a distinct representation-run identity before Notebooks 26 and 27 evaluate the new condition.
+Those artifacts remain valid for the model that produced them. They must not be relabeled as epoch-10 representations. E002 Notebook 25 must generate a new corpus within `experiments/E002_SemanticSelection/notebook_25_representations/` before its Notebook 26 and 27 stages proceed.
 
 ---
 
@@ -319,7 +319,7 @@ The improvement remains modest, average answer margin remains negative, and the 
 
 ## Next Experimental Milestones
 
-1. **Regenerate the student representation corpus.** Run Notebook 25 on the full dataset using the epoch-10 semantic-selected model and a distinct representation-run identity.
+1. **Generate the E002 student representation corpus.** Run Notebook 25 on the full dataset using the epoch-10 semantic-selected model and write only to the E002 Notebook 25 stage.
 2. **Repeat semantic evaluation.** Run Notebook 26 against the regenerated representations and compare the student with the frozen CLIP reference under the same scope.
 3. **Establish the matched reconstruction-only control.** Train and evaluate the corresponding no-semantic-loss condition to isolate the contribution of teacher guidance.
 4. **Evaluate downstream VideoQA.** Run Notebook 27 using explicitly identified latent and semantic representation families.

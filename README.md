@@ -4,7 +4,7 @@ This repository contains the second phase of an ECE 551 Video Question Answering
 
 ## Project Status
 
-The complete full-dataset data and representation pipeline through Notebook 25 is implemented and validated.
+The shared full-dataset pipeline through Notebook 23 is implemented and validated. Experiment `E002_SemanticSelection` has completed Notebook 24 with epoch 10 selected from 20 retained checkpoints. Its Notebook 25–27 stages remain to be executed under the canonical experiment storage contract.
 
 | Notebook | Purpose | Status |
 |---|---|---|
@@ -12,12 +12,12 @@ The complete full-dataset data and representation pipeline through Notebook 25 i
 | **22 — Prepare Video Segments** | Generate deterministic segment metadata and sampling provenance. | Full dataset complete |
 | **23 — CLIP Video Representations** | Generate frame-aligned frozen CLIP teacher targets. | Full dataset complete |
 | **24 — Train Teacher-Student Autoencoder** | Train and select the teacher-guided student model. | Full dataset complete |
-| **25 — Validate Student Representations** | Generate, aggregate, validate, and promote student representations. | Full dataset complete |
-| **26 — Semantic Recognition Evaluation** | Compare semantic discrimination, retrieval, agreement, and embedding quality. | Next milestone |
+| **25 — Validate Student Representations** | Generate, aggregate, validate, and promote student representations. | Historical corpus complete; E002 regeneration pending |
+| **26 — Semantic Recognition Evaluation** | Compare semantic discrimination, retrieval, agreement, and embedding quality. | Development implementation validated; E002 evaluation pending |
 | **27 — Representation VideoQA** | Evaluate frozen representations on NExT-QA. | Pending |
 | **28 — Analyze Results** | Consolidate comparisons, uncertainty, limitations, and compute cost. | Pending |
 
-The current results demonstrate successful student training, held-out reconstruction, CLIP-target imitation, and complete representation generation. They do not yet establish independent semantic understanding or improved VideoQA accuracy. Those conclusions require the controlled evaluations in Notebooks 26–28.
+The current results demonstrate successful student training, held-out reconstruction, and CLIP-target imitation. Historical student representations remain valid for the model that generated them, but are not E002 outputs. Independent semantic understanding or improved VideoQA accuracy has not yet been established.
 
 ## Research Question
 
@@ -60,24 +60,25 @@ CLIP is not executed or fine-tuned during student training. Notebook 23 generate
 | CLIP segment teacher representations | 41,231 |
 | CLIP video representations | 5,440 |
 
-### Selected Teacher-Guided Student
+### Selected E002 Teacher-Guided Student
 
 The full student run trained on 30,157 segments from 3,870 training videos. It used 4,196 segments from 570 validation videos for scheduling, early stopping, and checkpoint selection. The test split did not influence training or model selection.
 
 | Metric | Retained result |
 |---|---:|
-| Selected epoch | 2 |
-| Completed epochs | 7 |
-| Early stopping | Triggered |
-| Validation total loss | 0.215299 |
-| Validation reconstruction MSE | 0.017593 |
-| Validation reconstruction MAE | 0.094357 |
-| Validation reconstruction PSNR | 18.084205 dB |
-| Validation student-to-teacher cosine | 0.802294 |
+| Selected epoch | 10 |
+| Retained/evaluated epochs | 20 |
+| Selection metric | Validation candidate top-1 accuracy |
+| Validation candidate top-1 accuracy | 0.267614 |
+| Validation candidate mean reciprocal rank | 0.511246 |
+| Validation reconstruction MSE | 0.015611 |
+| Validation reconstruction MAE | 0.086979 |
+| Validation reconstruction PSNR | 18.654293 dB |
+| Validation student-to-teacher cosine | 0.768492 |
 
 ### Student Representation Corpus
 
-Notebook 25 applied the selected model to the complete dataset.
+The historical Notebook 25 run applied the earlier selected model to the complete dataset. These counts validate the pipeline but must not be attributed to E002 until Notebook 25 is rerun from the epoch-10 checkpoint.
 
 | Representation | Records | Dimension | Normalized |
 |---|---:|---:|---:|
@@ -86,7 +87,7 @@ Notebook 25 applied the selected model to the complete dataset.
 | Video latent | 5,440 | 256 | No |
 | Video semantic | 5,440 | 512 | Yes |
 
-All 18 Notebook 25 completion gates passed. Seventeen representation artifacts were saved, reloaded, checksum-verified, and promoted to Google Drive. Test representations were generated, but test diagnostics were intentionally withheld.
+All 18 historical Notebook 25 completion gates passed. Seventeen representation artifacts were saved, reloaded, checksum-verified, and promoted. Test representations were generated, but test diagnostics were intentionally withheld.
 
 Teacher agreement remains an imitation metric rather than independent semantic ground truth. A matched reconstruction-only student and the Notebook 26/27 evaluations remain necessary before attributing downstream capability to CLIP distillation.
 
@@ -157,10 +158,18 @@ Typical initialization performs the following operations:
 5. Restore or verify the complete 5,440-video NExT-QA cache.
 6. Validate every upstream artifact and fingerprint before computation begins.
 
-The isolated persistent-storage root is:
+The isolated persistent-storage root is organized into versioned shared sets and canonical experiments:
 
 ```text
 /content/drive/MyDrive/VideoQA_Part2
+├── shared/notebook_21_clip_text/set_001
+├── shared/notebook_22_segments/set_001
+├── shared/notebook_23_clip_video/set_001
+├── experiments/E001_TotalLossSelection
+├── experiments/E002_SemanticSelection
+├── development/legacy_dev100
+├── analysis/notebook_28
+└── releases
 ```
 
 Part 2 notebooks must not read from or write to the Part 1 `VideoQA_Project` Google Drive directory.
@@ -180,15 +189,9 @@ The full notebooks expect the configured NExT-QA videos and generated upstream a
 
 ## Experimental Controls
 
-The core comparison is:
+Each retained end-to-end scientific condition receives one immutable experiment identity such as `E001_TotalLossSelection` or `E002_SemanticSelection`. Within an evaluation, the frozen CLIP reference, teacher-guided student, and future matched reconstruction-only student remain representation conditions—not experiment IDs. A separately registered reconstruction-only experiment is still required to isolate the effect of semantic distillation.
 
-- **R0:** frozen CLIP reference;
-- **S0:** matched reconstruction-only student; and
-- **S1:** teacher-guided student with reconstruction and CLIP semantic losses.
-
-S1 training and representation generation are complete. S0 remains required so the effect of semantic distillation can be isolated. Notebook 26 will perform the semantic comparison, and Notebook 27 will evaluate downstream VideoQA.
-
-Optional reconstruction ablations, sampling comparisons, temporal objectives, alternate architectures, and VAE variants remain secondary to the matched R0/S0/S1 comparison.
+Optional reconstruction ablations, sampling comparisons, temporal objectives, alternate architectures, and VAE variants must each receive a new experiment identity when retained independently.
 
 ## Interpretation Boundaries
 

@@ -85,14 +85,18 @@ Notebooks 26 and 27 consume the validated Notebook 25 representations for semant
 
 ## 3. Configuration
 
-### 3.1 Run-Specific Controls
+### 3.1 Execution-Specific Controls
 
-Step 0 contains only controls expected to vary between runs.
+Step 0 contains only controls expected to vary between experiment executions.
 
 | Control | Canonical setting | Purpose |
 |---|---:|---|
-| `SOURCE_SEGMENT_EXPERIMENT_NAME` | `ae_seg6s_stride6_mlp_dev100` | Identifies the compatible Notebook 22/23 source experiment |
-| `TRAINING_RUN_NAME` | `teacher_guided_student_semantic_selection_full` | Identifies checkpoints and output directories |
+| `EXPERIMENT_NAME` | `E002_SemanticSelection` | Identifies the canonical experiment folder |
+| `EXPERIMENT_CATEGORY` | `loss_selection` | Records the high-level experiment category |
+| `EXPERIMENT_OBJECTIVE` | Semantic checkpoint selection | Records the scientific objective |
+| `SOURCE_CLIP_TEXT_ARTIFACT_SET_ID` | `set_001` | Selects the compatible Notebook 21 set |
+| `SOURCE_SEGMENT_ARTIFACT_SET_ID` | `set_001` | Selects the compatible Notebook 22 set |
+| `SOURCE_CLIP_VIDEO_ARTIFACT_SET_ID` | `set_001` | Selects the compatible Notebook 23 set |
 | `TRAINING_CONDITION` | `teacher_guided` | Enables reconstruction plus semantic distillation |
 | `RUN_FULL_TRAINING` | `True` | Uses the complete permitted training and validation splits |
 | `MAX_TRAINING_EPOCHS` | `20` | Defines the maximum training duration |
@@ -103,9 +107,10 @@ Step 0 contains only controls expected to vary between runs.
 | `ENABLE_CHECKPOINTING` | `True` | Enables resumable working checkpoints |
 | `RESUME_FROM_CHECKPOINT` | `True` | Resumes only from a compatible latest checkpoint |
 | `CHECKPOINT_INTERVAL_EPOCHS` | `1` | Saves resumable state after every epoch |
-| `CHECKPOINT_STORAGE` | `google_drive` | Uses persistent checkpoint storage |
+| `CHECKPOINT_STORAGE` | `local` or `google_drive` | Selects working checkpoint storage |
 | `REQUIRE_CUDA` | `True` | Requires a CUDA-capable GPU |
-| `PROMOTE_ARTIFACTS_TO_GOOGLE_DRIVE` | `True` | Allows validated full-run artifact promotion |
+| `ENABLE_GOOGLE_DRIVE_WRITES` | `False` by default | Authorizes persistent experiment access |
+| `CREATE_NEW_EXPERIMENT` | `False` by default | Separately authorizes experiment registration |
 
 Development video counts remain configurable but are used only when `RUN_FULL_TRAINING=False`.
 
@@ -275,7 +280,7 @@ The checkpoint comparison records:
 
 The final model is selected by candidate top-1 accuracy, followed by mean reciprocal rank and deterministic tie-breaking. Test annotations remain excluded.
 
-## 6. Validation and Results
+## 6. Validation
 
 This page documents stable notebook behavior and validation requirements. Retained execution measurements, comparisons, plots, and scientific interpretation are maintained in [Results and Insights](Results_and_Insights.md).
 
@@ -304,8 +309,8 @@ Representative visualizations provide qualitative reconstruction evidence only. 
 Local artifacts are written beneath:
 
 ```text
-/content/videoqa-part2/outputs/teacher_student_autoencoder/
-  <training_run_name>/
+/content/videoqa-part2/outputs/experiments/
+  <experiment>/notebook_24_training/artifacts/
 ```
 
 The verified artifact set contains:
@@ -332,9 +337,8 @@ The verified artifact set contains:
 Working checkpoints are stored separately beneath:
 
 ```text
-/content/drive/MyDrive/VideoQA_Part2/checkpoints/
-  notebook_24_teacher_student_autoencoder/
-  <training_run_name>/
+/content/drive/MyDrive/VideoQA_Part2/experiments/
+  <experiment>/notebook_24_training/checkpoints/
 ```
 
 ### 7.2 Persistent Promotion
@@ -342,12 +346,11 @@ Working checkpoints are stored separately beneath:
 Eligible validated artifacts are promoted to:
 
 ```text
-/content/drive/MyDrive/VideoQA_Part2/training/
-  notebook_24_teacher_student_autoencoder/
-  <training_run_name>/
+/content/drive/MyDrive/VideoQA_Part2/experiments/
+  <experiment>/notebook_24_training/artifacts/
 ```
 
-Promotion is distinct from checkpoint storage. It occurs only when full-training mode, explicit promotion authorization, local verification, and all required completion conditions permit it. Promoted files are verified by size and SHA-256 checksum.
+Artifact promotion is distinct from working checkpoint storage. It occurs only when full-training mode, explicit persistent-write authorization, local verification, and all required completion conditions permit it. Files are verified by size and SHA-256 checksum before the Notebook 24 stage is marked complete in `experiment_manifest.json`.
 
 ### 7.3 Downstream Consumers
 

@@ -13,7 +13,7 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. Notebook 23 generated, validated, and promoted full-dataset CLIP representations for all 5,440 NExT-QA videos and 41,231 Notebook 22 segments. The retained execution completed 45 validation checks without failure.
+> **Implementation status:** Complete. Notebook 23 implements frame-aligned CLIP video representation generation, validation, resumable checkpointing, and immutable shared artifact sets.
 
 ## 1. Purpose
 
@@ -71,9 +71,10 @@ Shared settings are loaded from `src/videoqa_part2_config.py`; execution control
 
 | Setting | Implemented configuration |
 |---|---|
-| Source segment experiment | `ae_seg6s_stride6_mlp_dev100` |
+| Source segment artifact set | `SOURCE_SEGMENT_ARTIFACT_SET_ID` |
+| Destination artifact set | `CLIP_VIDEO_ARTIFACT_SET_ID` |
 | CLIP model | `openai/clip-vit-base-patch32` |
-| Resolved model revision in retained run | `3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268` |
+| Resolved model revision | Recorded in the generated set manifest |
 | Representation source | `clip_video` |
 | Representation scope | `aligned_segments_and_videos` |
 | Embedding dimension | 512 |
@@ -88,7 +89,7 @@ Shared settings are loaded from `src/videoqa_part2_config.py`; execution control
 | Checkpoint compatibility version | 2 |
 | Random seed | 42 |
 
-The source experiment name is a legacy physical path inherited from the existing experiment convention. Despite the `dev100` suffix, the loaded Notebook 22 metadata contains the complete inventory of 41,231 segments and 5,440 videos. Notebook 23 fingerprints the source file and resolved input inventory rather than relying on that name as proof of scope.
+Step 0 also controls `REQUIRE_CUDA`, `DEVELOPMENT_SUBSET_SIZE`, `GENERATE_FULL_DATASET`, `VERBOSE`, checkpoint enablement and resume, `CHECKPOINT_INTERVAL_VIDEOS`, `CHECKPOINT_STORAGE`, `ENABLE_GOOGLE_DRIVE_WRITES`, and `CREATE_NEW_ARTIFACT_SET`. The notebook validates the Notebook 22 set manifest and resolved inventory rather than relying on a directory label as proof of scope.
 
 ### 3.1 Execution Modes
 
@@ -188,12 +189,12 @@ The checkpoint manifest records the run identity, committed shards, completed vi
 Development checkpoints may be stored locally. Persistent Google Drive checkpointing is recommended for full-dataset generation:
 
 ```text
-VideoQA_Part2/checkpoints/notebook_23_clip_video_representations/<mode>/run_<fingerprint>/
+VideoQA_Part2/shared/notebook_23_clip_video/<artifact_set_id>/checkpoints/
 ```
 
 Checkpoint shards are recovery data rather than downstream representation artifacts. Notebook 23 retains them after successful completion; they may be archived or removed after final artifact promotion has been verified.
 
-## 6. Validation and Results
+## 6. Validation
 
 Step 8 validates:
 
@@ -215,76 +216,14 @@ Step 8 validates:
 
 Structural validation establishes artifact integrity, not semantic correctness.
 
-### 6.1 Retained Full-Dataset Execution
-
-The retained full-dataset execution completed successfully with the following results.
-
-#### Coverage
-
-| Split | Videos | Segments | Frame assignments |
-|---|---:|---:|---:|
-| `train` | 3,870 | 30,157 | 241,256 |
-| `val` | 570 | 4,196 | 33,568 |
-| `test` | 1,000 | 6,878 | 55,024 |
-| **Total** | **5,440** | **41,231** | **329,848** |
-
-#### Boundary verification
-
-- videos verified: 5,440;
-- direct-seek verification: 5,402;
-- sequential exact fallback: 0;
-- sequential early boundaries found: 38;
-- boundary-adjusted videos: 38;
-- boundary-adjusted segments: 38; and
-- overstated trailing frame positions removed: 208.
-
-#### Generation and validation
-
-- segment embeddings: 41,231;
-- video embeddings: 5,440;
-- embedding dimensions: 512;
-- checkpoint interval: 100 videos;
-- checkpoint shards: 55;
-- checkpoint compatibility version: 2;
-- videos encoded during the retained run: 5,440;
-- videos resumed during the retained run: 0;
-- generation time: 5,620.5 seconds, approximately 1 hour 33 minutes 41 seconds;
-- validation checks: 45;
-- validation checks passed: 45; and
-- artifact promotion: successful.
-
-#### Artifact sizes
-
-| Artifact | Retained size |
-|---|---:|
-| `clip_video_segment_representations.csv` | 409.33 MB |
-| `clip_video_representations.csv` | 58.93 MB |
-| `clip_video_representation_summary.csv` | 3.52 KB |
-
-The validation CSV is intentionally small relative to the representation datasets.
-
-#### Reproducibility identifiers
-
-| Identifier | SHA-256 |
-|---|---|
-| Source metadata | `96250321020b569fc13ded1d0e66c5d22dc8a951210158e80de3d5a1c0e23146` |
-| Selected segments | `45c1ce5f7b36e9fb15a123674a8c17b3da9db64275a49c65841e170f33468cc4` |
-| Resolved input inventory | `ba4f715da0ed2ead847d246c891bc1050522baede9be437df920e3527ecf2deb` |
-| Representation configuration | `b534f319bf003f435db68904b1535d5bb4579aeeae17b3751a9a1736fa2ab253` |
-| Checkpoint run | `c0cb094ad1677039b84462169d7b11364fc6863273f62e92728a537d01cbca96` |
-
-The completed checkpoint was stored under:
-
-```text
-/content/drive/MyDrive/VideoQA_Part2/checkpoints/notebook_23_clip_video_representations/full/run_c0cb094ad1677039
-```
+Run-specific coverage, boundary-resolution counts, generation timing, artifact sizes, and checksums are maintained in [Results and Insights](Results_and_Insights.md). The notebook description retains the validation contract rather than one execution snapshot.
 
 ## 7. Generated Artifacts
 
 Notebook 23 creates four artifacts under the local directory:
 
 ```text
-outputs/representations/clip/video/
+outputs/shared/notebook_23_clip_video/<artifact_set_id>/representations/
 ```
 
 | Artifact | Contents |
@@ -297,10 +236,10 @@ outputs/representations/clip/video/
 Validated full-dataset artifacts are promoted to the shared persistent directory only when full mode and explicit promotion are both enabled:
 
 ```text
-/content/drive/MyDrive/VideoQA_Part2/representations/clip/video/
+/content/drive/MyDrive/VideoQA_Part2/shared/notebook_23_clip_video/<artifact_set_id>/
 ```
 
-Promotion uses a run-specific staging directory, verifies file sizes and SHA-256 checksums before replacement, backs up existing shared artifacts, verifies the promoted set, and restores prior artifacts if replacement fails.
+Creation uses staging, verifies file sizes and SHA-256 checksums, writes `shared_artifact_manifest.json`, and registers the immutable set in `shared/shared_artifact_registry.json`. A completed set is verified rather than replaced.
 
 ### 7.1 Downstream Uses
 

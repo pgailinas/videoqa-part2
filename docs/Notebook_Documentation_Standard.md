@@ -21,7 +21,7 @@ Every Notebook Description page must contain the following seven primary section
 3. Configuration
 4. Required Inputs
 5. Processing Workflow
-6. Validation and Results
+6. Validation
 7. Generated Artifacts
 
 Use the section titles exactly as written. These sections apply to every notebook and must not be replaced with notebook-specific primary headings.
@@ -39,8 +39,8 @@ Examples of where existing material belongs include:
 | Dataset restoration | Required Inputs or Processing Workflow |
 | Detailed processing stages | Processing Workflow |
 | Checkpoint and resume behavior | Processing Workflow |
-| Validation gates and metrics | Validation and Results |
-| Retained execution results | Validation and Results |
+| Validation gates, schemas, and tolerances | Validation |
+| Changing execution results | `Results_and_Insights.md` |
 | Output paths and file schemas | Generated Artifacts |
 | Downstream consumers | Generated Artifacts |
 | Future implementation decisions | The relevant primary section |
@@ -92,7 +92,7 @@ Use the repository path of the corresponding notebook and descriptive alternativ
 Place one implementation-status callout directly below the Colab link:
 
 ```markdown
-> **Implementation status:** Complete. Brief evidence-based summary of the retained execution.
+> **Implementation status:** Complete. Brief implementation statement without changing run results.
 ```
 
 Use one of these status terms consistently:
@@ -113,7 +113,7 @@ Number every primary heading explicitly:
 ## 3. Configuration
 ## 4. Required Inputs
 ## 5. Processing Workflow
-## 6. Validation and Results
+## 6. Validation
 ## 7. Generated Artifacts
 ```
 
@@ -152,9 +152,9 @@ List the datasets, configuration modules, upstream artifacts, models, credential
 
 Describe the workflow as an ordered list. Include the workflow diagram before the list when an image is available. Put detailed implementation topics beneath numbered subsections only when needed.
 
-### 6. Validation and Results
+### 6. Validation
 
-State the validation gates that must pass and the evidence produced by them. For a completed notebook, report retained results and clearly identify the execution scope. For a planned notebook, state the intended validation gates without inventing results.
+State the validation gates, schemas, tolerances, completion criteria, and interpretation boundaries. Keep changing run status, measured values, and result tables in `Results_and_Insights.md`; link to that page when useful. Do not invent results for a planned notebook.
 
 ### 7. Generated Artifacts
 
@@ -248,9 +248,9 @@ has_toc: false
 2. [Second processing stage.]
 3. [Validation and completion stage.]
 
-## 6. Validation and Results
+## 6. Validation
 
-[Validation gates and either retained results or planned validation criteria.]
+[Validation gates, completion criteria, and interpretation boundaries.]
 
 ## 7. Generated Artifacts
 
@@ -258,4 +258,3 @@ has_toc: false
 |---|---|---|
 | `[artifact name]` | [What it contains or supports.] | `[path]` |
 ```
-
