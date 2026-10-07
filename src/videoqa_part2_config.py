@@ -32,10 +32,10 @@
 #   3. Temporary outputs live under BASE_DIR / "outputs".
 #   4. Persistent Part 2 artifacts live exclusively under
 #      VIDEOQA_PART2_DRIVE_ROOT.
-#   5. Shared representations live under
-#      VIDEOQA_PART2_DRIVE_ROOT / "representations".
+#   5. Versioned shared artifacts live under
+#      VIDEOQA_PART2_DRIVE_ROOT / "shared".
 #   6. Experiment-specific artifacts live under
-#      VIDEOQA_PART2_DRIVE_ROOT / "experiments" / EXPERIMENT_NAME.
+#      VIDEOQA_PART2_DRIVE_ROOT / "experiments" / EXPERIMENT_ID_LABEL.
 #   7. Part 2 configuration does not reference Part 1 Google Drive data.
 #
 # Shared CLIP text and video representations are intentionally
@@ -87,19 +87,42 @@ EXPERIMENTS_DRIVE_DIR = (
     )
 )
 
-# Persistent Part 2 shared representation root.
-SHARED_REPRESENTATIONS_DRIVE_DIR = (
+# Persistent versioned shared-artifact root for Notebooks 21-23.
+SHARED_ARTIFACTS_DRIVE_DIR = (
     validate_part2_drive_path(
-        VIDEOQA_PART2_DRIVE_ROOT / "representations"
+        VIDEOQA_PART2_DRIVE_ROOT / "shared"
     )
 )
 
-# Persistent Part 2 evaluation root.
-EVALUATION_DRIVE_DIR = (
+# Registry of canonical shared artifact sets.
+SHARED_ARTIFACT_REGISTRY_PATH = validate_part2_drive_path(
+    SHARED_ARTIFACTS_DRIVE_DIR / "shared_artifact_registry.json"
+)
+
+# Registry of canonical end-to-end experiments.
+EXPERIMENT_REGISTRY_PATH = validate_part2_drive_path(
+    EXPERIMENTS_DRIVE_DIR / "experiment_registry.json"
+)
+
+# Persistent non-experiment development artifacts.
+DEVELOPMENT_DRIVE_DIR = (
     validate_part2_drive_path(
-        VIDEOQA_PART2_DRIVE_ROOT / "evaluation"
+        VIDEOQA_PART2_DRIVE_ROOT / "development"
     )
 )
+
+# Persistent cross-experiment Notebook 28 analysis root.
+ANALYSIS_DRIVE_DIR = validate_part2_drive_path(
+    VIDEOQA_PART2_DRIVE_ROOT / "analysis" / "notebook_28"
+)
+
+# Backward-compatible name retained for imports. New code should use
+# SHARED_ARTIFACTS_DRIVE_DIR and an explicit artifact-set helper.
+SHARED_REPRESENTATIONS_DRIVE_DIR = SHARED_ARTIFACTS_DRIVE_DIR
+
+# Backward-compatible evaluation root. Notebook 26 outputs are now stored
+# inside each experiment rather than under a global evaluation directory.
+EVALUATION_DRIVE_DIR = VIDEOQA_PART2_DRIVE_ROOT / "evaluation"
 
 # Public project artifact archive filename.
 PROJECT_ARTIFACTS_ARCHIVE_NAME = (
@@ -176,10 +199,148 @@ NEXTQA_COMBINED_LOCAL_ARCHIVE = (
 # 3. Shared CLIP Representation Paths
 # ============================================================
 
-CLIP_SHARED_REPRESENTATIONS_DRIVE_DIR = SHARED_REPRESENTATIONS_DRIVE_DIR / "clip"
+DEFAULT_CLIP_TEXT_ARTIFACT_SET_ID = "set_001"
+DEFAULT_SEGMENT_ARTIFACT_SET_ID = "set_001"
+DEFAULT_CLIP_VIDEO_ARTIFACT_SET_ID = "set_001"
 
-CLIP_TEXT_REPRESENTATIONS_DRIVE_DIR = CLIP_SHARED_REPRESENTATIONS_DRIVE_DIR / "text"
-CLIP_VIDEO_REPRESENTATIONS_DRIVE_DIR = CLIP_SHARED_REPRESENTATIONS_DRIVE_DIR / "video"
+SHARED_ARTIFACT_SET_MANIFEST_FILENAME = (
+    "shared_artifact_manifest.json"
+)
+
+
+def validate_artifact_set_id(artifact_set_id: str) -> str:
+    """Return a normalized sequential shared artifact-set identifier."""
+    artifact_set_id = str(artifact_set_id).strip()
+    if (
+        len(artifact_set_id) != 7
+        or not artifact_set_id.startswith("set_")
+        or not artifact_set_id[4:].isdigit()
+    ):
+        raise ValueError(
+            "Shared artifact-set IDs must use the form 'set_001'."
+        )
+    return artifact_set_id
+
+
+def get_shared_artifact_set_dir(
+    producer_directory: str,
+    artifact_set_id: str,
+) -> Path:
+    """Return a validated persistent directory for one shared artifact set."""
+    validated_set_id = validate_artifact_set_id(artifact_set_id)
+    return validate_part2_drive_path(
+        SHARED_ARTIFACTS_DRIVE_DIR
+        / producer_directory
+        / validated_set_id
+    )
+
+
+def get_clip_text_artifact_set_paths(
+    artifact_set_id: str = DEFAULT_CLIP_TEXT_ARTIFACT_SET_ID,
+) -> dict:
+    """Return Notebook 21 shared text-artifact paths."""
+    artifact_set_dir = get_shared_artifact_set_dir(
+        "notebook_21_clip_text",
+        artifact_set_id,
+    )
+    representations_dir = artifact_set_dir / "representations"
+    return {
+        "artifact_set_id": validate_artifact_set_id(artifact_set_id),
+        "artifact_set_dir": artifact_set_dir,
+        "representations_dir": representations_dir,
+        "manifest_path": (
+            artifact_set_dir
+            / SHARED_ARTIFACT_SET_MANIFEST_FILENAME
+        ),
+        "representations_csv": (
+            representations_dir / "clip_text_representations.csv"
+        ),
+        "summary_csv": (
+            representations_dir / "clip_text_representation_summary.csv"
+        ),
+    }
+
+
+def get_segment_artifact_set_paths(
+    artifact_set_id: str = DEFAULT_SEGMENT_ARTIFACT_SET_ID,
+) -> dict:
+    """Return Notebook 22 shared segment-metadata paths."""
+    artifact_set_dir = get_shared_artifact_set_dir(
+        "notebook_22_segments",
+        artifact_set_id,
+    )
+    metadata_dir = artifact_set_dir / "metadata"
+    reports_dir = artifact_set_dir / "reports"
+    return {
+        "artifact_set_id": validate_artifact_set_id(artifact_set_id),
+        "artifact_set_dir": artifact_set_dir,
+        "metadata_dir": metadata_dir,
+        "reports_dir": reports_dir,
+        "manifest_path": (
+            artifact_set_dir
+            / SHARED_ARTIFACT_SET_MANIFEST_FILENAME
+        ),
+        "training_metadata_csv": (
+            metadata_dir / "training_metadata.csv"
+        ),
+        "training_summary_csv": (
+            reports_dir / "training_data_summary.csv"
+        ),
+        "validation_csv": (
+            reports_dir / "training_metadata_validation.csv"
+        ),
+    }
+
+
+def get_clip_video_artifact_set_paths(
+    artifact_set_id: str = DEFAULT_CLIP_VIDEO_ARTIFACT_SET_ID,
+) -> dict:
+    """Return Notebook 23 shared video-teacher artifact paths."""
+    artifact_set_dir = get_shared_artifact_set_dir(
+        "notebook_23_clip_video",
+        artifact_set_id,
+    )
+    representations_dir = artifact_set_dir / "representations"
+    checkpoints_dir = artifact_set_dir / "checkpoints"
+    return {
+        "artifact_set_id": validate_artifact_set_id(artifact_set_id),
+        "artifact_set_dir": artifact_set_dir,
+        "representations_dir": representations_dir,
+        "checkpoints_dir": checkpoints_dir,
+        "manifest_path": (
+            artifact_set_dir
+            / SHARED_ARTIFACT_SET_MANIFEST_FILENAME
+        ),
+        "video_representations_csv": (
+            representations_dir / "clip_video_representations.csv"
+        ),
+        "segment_representations_csv": (
+            representations_dir
+            / "clip_video_segment_representations.csv"
+        ),
+        "summary_csv": (
+            representations_dir
+            / "clip_video_representation_summary.csv"
+        ),
+        "validation_csv": (
+            representations_dir
+            / "clip_video_representation_validation.csv"
+        ),
+    }
+
+
+CLIP_TEXT_ARTIFACT_SET_PATHS = get_clip_text_artifact_set_paths()
+SEGMENT_ARTIFACT_SET_PATHS = get_segment_artifact_set_paths()
+CLIP_VIDEO_ARTIFACT_SET_PATHS = get_clip_video_artifact_set_paths()
+
+CLIP_SHARED_REPRESENTATIONS_DRIVE_DIR = SHARED_ARTIFACTS_DRIVE_DIR
+
+CLIP_TEXT_REPRESENTATIONS_DRIVE_DIR = (
+    CLIP_TEXT_ARTIFACT_SET_PATHS["representations_dir"]
+)
+CLIP_VIDEO_REPRESENTATIONS_DRIVE_DIR = (
+    CLIP_VIDEO_ARTIFACT_SET_PATHS["representations_dir"]
+)
 
 CLIP_TEXT_REPRESENTATIONS_DRIVE_CSV = (
     CLIP_TEXT_REPRESENTATIONS_DRIVE_DIR / "clip_text_representations.csv"
@@ -192,7 +353,14 @@ CLIP_VIDEO_REPRESENTATIONS_DRIVE_CSV = (
     CLIP_VIDEO_REPRESENTATIONS_DRIVE_DIR / "clip_video_representations.csv"
 )
 CLIP_VIDEO_SUMMARY_DRIVE_CSV = (
-    CLIP_VIDEO_REPRESENTATIONS_DRIVE_DIR / "clip_video_representation_summary.csv"
+    CLIP_VIDEO_ARTIFACT_SET_PATHS["summary_csv"]
+)
+
+SEGMENT_METADATA_DRIVE_CSV = (
+    SEGMENT_ARTIFACT_SET_PATHS["training_metadata_csv"]
+)
+SEGMENT_SUMMARY_DRIVE_CSV = (
+    SEGMENT_ARTIFACT_SET_PATHS["training_summary_csv"]
 )
 
 # Local temporary shared CLIP outputs.
@@ -211,6 +379,23 @@ CLIP_VIDEO_REPRESENTATIONS_LOCAL_CSV = (
 )
 CLIP_VIDEO_SUMMARY_LOCAL_CSV = (
     CLIP_VIDEO_LOCAL_OUTPUT_DIR / "clip_video_representation_summary.csv"
+)
+
+# Local temporary Notebook 22 segment-metadata outputs. Notebook 22 produces
+# shared inputs and therefore does not write through an experiment directory.
+SEGMENT_LOCAL_OUTPUT_DIR = (
+    OUTPUTS_DIR / "shared" / "notebook_22_segments"
+)
+SEGMENT_METADATA_LOCAL_DIR = SEGMENT_LOCAL_OUTPUT_DIR / "metadata"
+SEGMENT_REPORTS_LOCAL_DIR = SEGMENT_LOCAL_OUTPUT_DIR / "reports"
+SEGMENT_METADATA_LOCAL_CSV = (
+    SEGMENT_METADATA_LOCAL_DIR / "training_metadata.csv"
+)
+SEGMENT_SUMMARY_LOCAL_CSV = (
+    SEGMENT_REPORTS_LOCAL_DIR / "training_data_summary.csv"
+)
+SEGMENT_VALIDATION_LOCAL_CSV = (
+    SEGMENT_REPORTS_LOCAL_DIR / "training_metadata_validation.csv"
 )
 
 # Backward-compatible local aliases.
@@ -659,8 +844,32 @@ RETRIEVAL_REFERENCE_COLUMNS = [
 # 12. Experiment Directory Helpers
 # ============================================================
 
+LEGACY_EXPERIMENT_FOLDER_ALIASES = {
+    "teacher_guided_student_full": "E001_TotalLossSelection",
+    "teacher_guided_student_semantic_selection_full": (
+        "E002_SemanticSelection"
+    ),
+}
+
+
+def resolve_experiment_folder_name(experiment_name: str) -> str:
+    """Resolve a canonical experiment folder during legacy migration."""
+    experiment_name = str(experiment_name).strip()
+    return LEGACY_EXPERIMENT_FOLDER_ALIASES.get(
+        experiment_name,
+        experiment_name,
+    )
+
+
 def get_drive_experiment_dir(experiment_name: str) -> Path:
     """Return the validated persistent Part 2 directory for an experiment."""
+    experiment_name = resolve_experiment_folder_name(experiment_name)
+    if not experiment_name:
+        raise ValueError("Experiment folder name cannot be empty.")
+    if Path(experiment_name).name != experiment_name:
+        raise ValueError(
+            "Experiment folder name must not contain path separators."
+        )
     return validate_part2_drive_path(
         EXPERIMENTS_DRIVE_DIR / experiment_name
     )
@@ -668,36 +877,138 @@ def get_drive_experiment_dir(experiment_name: str) -> Path:
 
 def get_local_experiment_dir(experiment_name: str) -> Path:
     """Return the temporary local runtime output directory for an experiment."""
-    return OUTPUTS_DIR / "experiments" / experiment_name
+    return (
+        OUTPUTS_DIR
+        / "experiments"
+        / resolve_experiment_folder_name(experiment_name)
+    )
 
 
 def get_experiment_videoqa_dir(experiment_name: str) -> Path:
-    """Return the restored VideoQA artifact directory for an experiment."""
-    return get_drive_experiment_dir(experiment_name) / "videoqa"
+    """Return the Notebook 27 artifact directory for an experiment."""
+    return (
+        get_drive_experiment_dir(experiment_name)
+        / "notebook_27_videoqa"
+    )
 
 
 def get_experiment_evaluation_dir(experiment_name: str) -> Path:
-    """Return the restored evaluation artifact directory for an experiment."""
-    return get_drive_experiment_dir(experiment_name) / "evaluation"
+    """Return the Notebook 26 evaluation directory for an experiment."""
+    return (
+        get_drive_experiment_dir(experiment_name)
+        / "notebook_26_semantic_evaluation"
+    )
 
 
 def get_experiment_manifest_path(experiment_name: str) -> Path:
-    """Return the optional manifest file for an experiment."""
-    return get_drive_experiment_dir(experiment_name) / "experiment.json"
+    """Return the canonical manifest file for an experiment."""
+    return (
+        get_drive_experiment_dir(experiment_name)
+        / "experiment_manifest.json"
+    )
 
 
 def get_experiment_paths(experiment_name):
+    canonical_experiment_name = resolve_experiment_folder_name(
+        experiment_name
+    )
     experiment_drive_dir = get_drive_experiment_dir(experiment_name)
     experiment_local_dir = get_local_experiment_dir(experiment_name)
 
+    notebook_24_drive_dir = (
+        experiment_drive_dir / "notebook_24_training"
+    )
+    notebook_25_drive_dir = (
+        experiment_drive_dir / "notebook_25_representations"
+    )
+    notebook_26_drive_dir = (
+        experiment_drive_dir / "notebook_26_semantic_evaluation"
+    )
+    notebook_27_drive_dir = (
+        experiment_drive_dir / "notebook_27_videoqa"
+    )
+
+    notebook_24_local_dir = (
+        experiment_local_dir / "notebook_24_training"
+    )
+    notebook_25_local_dir = (
+        experiment_local_dir / "notebook_25_representations"
+    )
+    notebook_26_local_dir = (
+        experiment_local_dir / "notebook_26_semantic_evaluation"
+    )
+    notebook_27_local_dir = (
+        experiment_local_dir / "notebook_27_videoqa"
+    )
+
     return {
+        "requested_experiment_name": experiment_name,
+        "experiment_name": canonical_experiment_name,
         "experiment_drive_dir": experiment_drive_dir,
         "experiment_local_dir": experiment_local_dir,
-        "videoqa_drive_dir": experiment_drive_dir / "videoqa",
-        "evaluation_drive_dir": experiment_drive_dir / "evaluation",
-        "videoqa_local_dir": experiment_local_dir / "videoqa",
-        "evaluation_local_dir": experiment_local_dir / "evaluation",
-        "manifest_path": experiment_drive_dir / "experiment.json",
+        "experiment_manifest_path": (
+            experiment_drive_dir / "experiment_manifest.json"
+        ),
+        "manifest_path": (
+            experiment_drive_dir / "experiment_manifest.json"
+        ),
+        "notebook_24_drive_dir": notebook_24_drive_dir,
+        "notebook_25_drive_dir": notebook_25_drive_dir,
+        "notebook_26_drive_dir": notebook_26_drive_dir,
+        "notebook_27_drive_dir": notebook_27_drive_dir,
+        "notebook_24_local_dir": notebook_24_local_dir,
+        "notebook_25_local_dir": notebook_25_local_dir,
+        "notebook_26_local_dir": notebook_26_local_dir,
+        "notebook_27_local_dir": notebook_27_local_dir,
+        # Compatibility aliases for older helper functions.
+        "videoqa_drive_dir": notebook_27_drive_dir,
+        "evaluation_drive_dir": notebook_26_drive_dir,
+        "videoqa_local_dir": notebook_27_local_dir,
+        "evaluation_local_dir": notebook_26_local_dir,
+    }
+
+
+def get_development_artifact_paths(
+    development_name: str = "legacy_dev100",
+) -> dict:
+    """Return non-experiment development artifact paths."""
+    development_name = str(development_name).strip()
+    if (
+        not development_name
+        or Path(development_name).name != development_name
+    ):
+        raise ValueError(
+            "Development artifact name must be one directory name."
+        )
+    drive_dir = validate_part2_drive_path(
+        DEVELOPMENT_DRIVE_DIR / development_name
+    )
+    local_dir = OUTPUTS_DIR / "development" / development_name
+    return {
+        "development_name": development_name,
+        "drive_dir": drive_dir,
+        "local_dir": local_dir,
+        "manifest_path": drive_dir / "development_manifest.json",
+        "notebook_24_drive_dir": drive_dir / "notebook_24_training",
+        "notebook_25_drive_dir": (
+            drive_dir / "notebook_25_representations"
+        ),
+    }
+
+
+def get_analysis_paths() -> dict:
+    """Return global Notebook 28 cross-experiment analysis paths."""
+    local_dir = OUTPUTS_DIR / "analysis" / "notebook_28"
+    return {
+        "drive_dir": ANALYSIS_DRIVE_DIR,
+        "drive_reports_dir": ANALYSIS_DRIVE_DIR / "reports",
+        "drive_figures_dir": ANALYSIS_DRIVE_DIR / "figures",
+        "drive_manifest_path": (
+            ANALYSIS_DRIVE_DIR / "analysis_manifest.json"
+        ),
+        "local_dir": local_dir,
+        "local_reports_dir": local_dir / "reports",
+        "local_figures_dir": local_dir / "figures",
     }
 
 VIDEOQA_PREDICTIONS_FILENAME = "predictions.csv"
@@ -785,15 +1096,32 @@ def get_representation_videoqa_paths(experiment_name: str) -> dict:
 
 
 def get_autoencoder_paths(experiment_name: str) -> dict:
-    """Return Notebook 02-04 autoencoder training/model/representation paths."""
+    """Return legacy autoencoder paths with migrated segment compatibility.
+
+    Part 2 Notebooks 23-25 historically requested Notebook 22 metadata
+    through this Part 1-style helper. The migrated source name is mapped to
+    the canonical Notebook 22 shared artifact set until those notebooks use
+    get_segment_artifact_set_paths directly.
+    """
     paths = get_experiment_paths(experiment_name)
 
     experiment_drive_dir = paths["experiment_drive_dir"]
     experiment_local_dir = paths["experiment_local_dir"]
 
-    training_dir = experiment_drive_dir / "training"
-    training_metadata_dir = training_dir / "metadata"
-    training_reports_dir = training_dir / "reports"
+    if experiment_name == "ae_seg6s_stride6_mlp_dev100":
+        training_dir = SEGMENT_ARTIFACT_SET_PATHS[
+            "artifact_set_dir"
+        ]
+        training_metadata_dir = SEGMENT_ARTIFACT_SET_PATHS[
+            "metadata_dir"
+        ]
+        training_reports_dir = SEGMENT_ARTIFACT_SET_PATHS[
+            "reports_dir"
+        ]
+    else:
+        training_dir = experiment_drive_dir / "training"
+        training_metadata_dir = training_dir / "metadata"
+        training_reports_dir = training_dir / "reports"
 
     autoencoder_dir = experiment_drive_dir / "autoencoder"
     autoencoder_models_dir = autoencoder_dir / "models"
@@ -1289,17 +1617,13 @@ CLIP_VIDEO_VALIDATION_LOCAL_CSV = (
 )
 
 CLIP_VIDEO_SEGMENT_REPRESENTATIONS_DRIVE_CSV = (
-    validate_part2_drive_path(
-        CLIP_VIDEO_REPRESENTATIONS_DRIVE_DIR
-        / "clip_video_segment_representations.csv"
-    )
+    CLIP_VIDEO_ARTIFACT_SET_PATHS[
+        "segment_representations_csv"
+    ]
 )
 
 CLIP_VIDEO_VALIDATION_DRIVE_CSV = (
-    validate_part2_drive_path(
-        CLIP_VIDEO_REPRESENTATIONS_DRIVE_DIR
-        / "clip_video_representation_validation.csv"
-    )
+    CLIP_VIDEO_ARTIFACT_SET_PATHS["validation_csv"]
 )
 
 # ------------------------------------------------------------
@@ -1398,15 +1722,15 @@ TEACHER_STUDENT_ARTIFACT_MANIFEST_FILENAME = (
 
 
 def get_teacher_student_training_paths(
-    training_run_name: str,
+    experiment_name: str,
 ) -> dict:
-    """Return Notebook 24 model, report, and checkpoint paths."""
+    """Return canonical Notebook 24 model, report, and checkpoint paths."""
 
-    local_run_dir = (
-        OUTPUTS_DIR
-        / "teacher_student_autoencoder"
-        / training_run_name
-    )
+    experiment_paths = get_experiment_paths(experiment_name)
+    local_stage_dir = experiment_paths["notebook_24_local_dir"]
+    drive_stage_dir = experiment_paths["notebook_24_drive_dir"]
+
+    local_run_dir = local_stage_dir / "artifacts"
 
     local_models_dir = (
         local_run_dir
@@ -1419,16 +1743,11 @@ def get_teacher_student_training_paths(
     )
 
     local_checkpoints_dir = (
-        local_run_dir
+        local_stage_dir
         / "checkpoints"
     )
 
-    drive_run_dir = validate_part2_drive_path(
-        VIDEOQA_PART2_DRIVE_ROOT
-        / "training"
-        / "notebook_24_teacher_student_autoencoder"
-        / training_run_name
-    )
+    drive_run_dir = drive_stage_dir / "artifacts"
 
     drive_models_dir = (
         drive_run_dir
@@ -1440,12 +1759,7 @@ def get_teacher_student_training_paths(
         / "reports"
     )
 
-    drive_checkpoints_dir = validate_part2_drive_path(
-        VIDEOQA_PART2_DRIVE_ROOT
-        / "checkpoints"
-        / "notebook_24_teacher_student_autoencoder"
-        / training_run_name
-    )
+    drive_checkpoints_dir = drive_stage_dir / "checkpoints"
 
     local_selected_model_path = (
         local_models_dir
@@ -1468,6 +1782,16 @@ def get_teacher_student_training_paths(
     )
 
     return {
+        "requested_experiment_name": experiment_name,
+        "experiment_name": experiment_paths["experiment_name"],
+        "experiment_drive_dir": experiment_paths[
+            "experiment_drive_dir"
+        ],
+        "experiment_manifest_path": experiment_paths[
+            "experiment_manifest_path"
+        ],
+        "local_stage_dir": local_stage_dir,
+        "drive_stage_dir": drive_stage_dir,
         "local_run_dir": local_run_dir,
         "local_models_dir": local_models_dir,
         "local_reports_dir": local_reports_dir,
@@ -1631,16 +1955,17 @@ STUDENT_REPRESENTATION_SHARD_MANIFEST_FILENAME = (
 
 def get_student_representation_paths(
     source_training_run_name: str,
-    representation_scope_name: str,
+    representation_scope_name: str | None = None,
 ) -> dict:
-    """Return Notebook 25 local and persistent artifact paths."""
+    """Return canonical Notebook 25 local and persistent artifact paths.
 
-    local_run_dir = (
-        OUTPUTS_DIR
-        / "student_representations"
-        / source_training_run_name
-        / representation_scope_name
-    )
+    representation_scope_name is retained as metadata compatibility for
+    existing notebook calls. The experiment folder itself provides the
+    persistent scope boundary, so it is not added to the Drive path.
+    """
+
+    experiment_paths = get_experiment_paths(source_training_run_name)
+    local_run_dir = experiment_paths["notebook_25_local_dir"]
 
     local_representations_dir = (
         local_run_dir
@@ -1657,12 +1982,7 @@ def get_student_representation_paths(
         / "shards"
     )
 
-    drive_run_dir = validate_part2_drive_path(
-        SHARED_REPRESENTATIONS_DRIVE_DIR
-        / "student"
-        / source_training_run_name
-        / representation_scope_name
-    )
+    drive_run_dir = experiment_paths["notebook_25_drive_dir"]
 
     drive_representations_dir = (
         drive_run_dir
@@ -1680,6 +2000,15 @@ def get_student_representation_paths(
     )
 
     return {
+        "requested_experiment_name": source_training_run_name,
+        "experiment_name": experiment_paths["experiment_name"],
+        "representation_scope_name": representation_scope_name,
+        "experiment_drive_dir": experiment_paths[
+            "experiment_drive_dir"
+        ],
+        "experiment_manifest_path": experiment_paths[
+            "experiment_manifest_path"
+        ],
         "local_run_dir": local_run_dir,
         "local_representations_dir": (
             local_representations_dir
@@ -1957,26 +2286,19 @@ SEMANTIC_EVALUATION_ARTIFACT_FILENAMES = (
 
 
 def get_semantic_evaluation_paths(
-    evaluation_run_name: str,
+    experiment_name: str,
 ) -> dict:
-    """Return Notebook 26 local and persistent artifact paths."""
+    """Return canonical Notebook 26 local and persistent artifact paths."""
 
-    local_run_dir = (
-        OUTPUTS_DIR
-        / "semantic_recognition"
-        / evaluation_run_name
-    )
+    experiment_paths = get_experiment_paths(experiment_name)
+    local_run_dir = experiment_paths["notebook_26_local_dir"]
 
     local_reports_dir = (
         local_run_dir
         / "reports"
     )
 
-    drive_run_dir = validate_part2_drive_path(
-        EVALUATION_DRIVE_DIR
-        / "notebook_26_semantic_recognition"
-        / evaluation_run_name
-    )
+    drive_run_dir = experiment_paths["notebook_26_drive_dir"]
 
     drive_reports_dir = (
         drive_run_dir
@@ -2002,6 +2324,14 @@ def get_semantic_evaluation_paths(
     }
 
     return {
+        "requested_experiment_name": experiment_name,
+        "experiment_name": experiment_paths["experiment_name"],
+        "experiment_drive_dir": experiment_paths[
+            "experiment_drive_dir"
+        ],
+        "experiment_manifest_path": experiment_paths[
+            "experiment_manifest_path"
+        ],
         "local_run_dir": local_run_dir,
         "local_reports_dir": local_reports_dir,
         "drive_run_dir": drive_run_dir,
