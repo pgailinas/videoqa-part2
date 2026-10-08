@@ -8,30 +8,29 @@ flowchart TD
 
 subgraph INPUTS[" "]
     A["NExT-QA Video Dataset"]
-    B["Validated Notebook 22<br/>Segment Metadata"]
-    C["Project Configuration and<br/>Notebook Controls"]
+    B["Validated Notebook 22<br/>Segment Artifact Set"]
+    C["Project Configuration,<br/>Atrifact Set IDs and<br/>Notebook Controls"]
     D["Pretrained CLIP Vision<br/>Model and Processor"]
 end
 
 subgraph PROCESSING["​ "]
-    E["Initialize Environment and<br/>Load Inputs"]
+    E["Initialize Environment,<br/>Load Configuration,<br/>Resolve Artifact Sets<br/>and Load Inputs"]
     F["Prepare Aligned Segment<br/>and Frame Inventory"]
     G["Load Frozen CLIP<br/>Model and Resume<br/>Compatible Checkpoints"]
     H["Generate Checkpointed<br/>Segment Representations"]
     I["Checkpoint Manifest and<br/>Segment Representation<br/>Shards"]
     J["Derive Video Representations<br/>and Validate Artifacts"]
-    K["Save Local Artifacts,<br/>Summarize, and Inspect"]
+    K["Save, Reload and Verify<br/>Local Artifacts"]
+    L["Create or Verify Immutable<br/>Shared Artifact Set<br/>(Authorized Full Run)"]
 end
 
 subgraph OUTPUTS[" "]
-    L["clip_video_representation_<br/>validation.csv"]
-    M["clip_video_segment_<br/>representations.csv"]
-    N["clip_video_representation_<br/>summary.csv"]
-    O["clip_video_<br/>representations.csv"]
-end
-
-subgraph PERSISTENCE[" "]
-    P["Optional Verified<br/>Google Drive Copies"]
+    M["clip_video_representation_<br/>validation.csv"]
+    N["clip_video_segment_<br/>representations.csv"]
+    O["clip_video_representation_<br/>summary.csv"]
+    P["clip_video_<br/>representations.csv"]
+    Q["shared_artifact_<br/>manifest.json"]
+    R["shared_artifact_<br/>registry.json"]
 end
 
 A --> E
@@ -48,12 +47,14 @@ H -. "Commit Checkpoint Shards" .-> I
 I -. "Resume Completed Videos" .-> G
 
 J --> K
+K -. "Full Dataset and Persistent Writes Enabled" .-> L
 
-K --> L
-K --> M
-K --> N
-K --> O
-K -. "Full Dataset and Promotion Enabled" .-> P
+L --> M
+L --> N
+L --> O
+L --> P
+L --> Q
+L --> R
 
 %% ==========================================================
 %% Styling
@@ -68,8 +69,8 @@ classDef processNode fill:#EAFAF1,stroke:#239B56,stroke-width:1.5px,color:#1B263
 classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
 
 class A,B,C,D inputNode
-class E,F,G,H,I,J,K processNode
-class L,M,N,O,P outputNode
+class E,F,G,H,I,J,K,L processNode
+class M,N,O,P,Q,R outputNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 

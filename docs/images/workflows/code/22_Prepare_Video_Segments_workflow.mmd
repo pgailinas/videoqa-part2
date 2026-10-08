@@ -9,24 +9,27 @@ flowchart TD
 subgraph INPUTS[" "]
     A["NExT-QA Videos"]
     B["NExT-QA Q-A<br/>Annotations"]
-    C["Part 2 Configuration"]
+    C["Project Configuration<br/>and Artifact Set ID"]
     D["Segmentation Settings"]
 end
 
 subgraph PROCESSING["​ "]
-    E["Initialize and Restore Videos"]
+    E["Initialize Environment,<br/>Load Configuration,<br/>Resolve Artifact Set<br/>and Restore Videos"]
     F["Load Metadata Schema"]
     G["Configure Segmentation"]
     H["Inspect Sample Videos"]
     I["Generate Segment Metadata"]
     J["Validate Metadata"]
-    K["Save Local Artifacts"]
+    K["Save, Reload and Verify<br/>Local Artifacts"]
+    L["Create or Verify Immutable<br/>Shared Artifact Set<br/>(Authorized Full Run)"]
 end
 
 subgraph OUTPUTS[" "]
-    L["training_metadata.csv"]
-    M["training_data_summary.csv"]
-    N["training_metadata_validation.csv<br/>(Optional)"]
+    M["training_metadata.csv"]
+    N["training_data_summary.csv"]
+    O["training_metadata_validation.csv<br/>(When Issues Are Present)"]
+    P["shared_artifact_<br/>manifest.json"]
+    Q["shared_artifact_<br/>registry.json"]
 end
 
 A --> E
@@ -41,9 +44,13 @@ H --> I
 I --> J
 J --> K
 
-K --> L
-K --> M
-K --> N
+K -. "Full Dataset and<br/>Persistent Writes Enabled" .-> L
+
+L --> M
+L --> N
+L --> O
+L --> P
+L --> Q
 
 %% ==========================================================
 %% Styling
@@ -58,8 +65,8 @@ classDef processNode fill:#EAFAF1,stroke:#239B56,stroke-width:1.5px,color:#1B263
 classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
 
 class A,B,C,D inputNode
-class E,F,G,H,I,J,K processNode
-class L,M,N outputNode
+class E,F,G,H,I,J,K,L processNode
+class M,N,O,P,Q outputNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 

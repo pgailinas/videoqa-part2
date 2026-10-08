@@ -8,24 +8,24 @@ flowchart TD
 
 subgraph INPUTS[" "]
     A["NExT-QA Videos"]
-    B["Notebook 22 Segment Metadata"]
-    C["Notebook 23 Frame Assignments<br />& CLIP Targets"]
-    D["Notebook 24 Selected Student Model"]
-    E["Notebook 24 Configuration, Validation & Fingerprints"]
-    F["Project Configuration"]
+    B["Notebook 22 Segment<br/>Artifact Set"]
+    C["Notebook 23 CLIP Video<br/>Artifact Set"]
+    D["Completed Notebook 24<br/>Experiment Training Stage<br/>Selected Model,<br/>Configuration & Fingerprints"]
+    E["Project Configuration,<br/>Experiment Name and<br/>Artifact Set IDs"]
 end
 
 subgraph PROCESSING["​ "]
-    G["Initialize Environment & Load Inputs"]
-    H["Validate Model, Data & Fingerprint Compatibility"]
-    I["Select Development or Full-Dataset Scope"]
-    J["Restore Frozen Student Model"]
-    K["Run Inference Smoke Test"]
-    L["Generate Frame, Segment & Semantic Representations"]
-    M["Aggregate Segment Representations to Video Level"]
-    N["Validate Coverage, Schemas, Values & Aggregation"]
-    O["Compute Embedding-Health & Teacher-Agreement Diagnostics"]
-    P["Save, Reload & Verify Local Artifacts"]
+    F["Initialize Environment,<br/>Resolve Experiment and<br/>Load Shared Artifact Sets"]
+    G["Validate Model, Data & Fingerprint Compatibility"]
+    H["Select Development or Full-Dataset Scope"]
+    I["Restore Frozen Student Model"]
+    J["Run Inference Smoke Test"]
+    K["Generate Frame, Segment & Semantic Representations"]
+    L["Aggregate Segment Representations to Video Level"]
+    M["Validate Coverage, Schemas, Values & Aggregation"]
+    N["Compute Embedding-Health<br/>& Teacher-Agreement Diagnostics<br/>(Authorized Splits Only)"]
+    O["Save, Reload & Verify<br/>Local Artifacts"]
+    P["Persist and Verify<br/>Completed Experiment<br/>Representation Stage"]
 end
 
 subgraph OUTPUTS[" "]
@@ -36,19 +36,17 @@ subgraph OUTPUTS[" "]
     U["student_representation_<BR/>validation.csv"]
     V["student_representation_<BR/>summary.csv"]
     W["student_representation_<BR/>manifest.csv"]
+    X["experiment_manifest.json"]
+    Y["experiment_registry.json"]
 end
 
-subgraph PERSISTENCE[" "]
-    X["Optional Verified<br/>Google Drive Copies"]
-end
+A --> F
+B --> F
+C --> F
+D --> F
+E --> F
 
-A --> G
-B --> G
-C --> G
-D --> G
-E --> G
 F --> G
-
 G --> H
 H --> I
 I --> J
@@ -57,7 +55,6 @@ K --> L
 L --> M
 M --> N
 N --> O
-O --> P
 
 P --> Q
 P --> R
@@ -66,8 +63,10 @@ P --> T
 P --> U
 P --> V
 P --> W
+P --> X
+P --> Y
 
-P -. "Full Dataset and Promotion Enabled" .-> X
+O -. "Full Dataset and Persistent Writes Enabled" .-> P
 
 %% ==========================================================
 %% Styling
@@ -81,9 +80,9 @@ classDef inputNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 classDef processNode fill:#EAFAF1,stroke:#239B56,stroke-width:1.5px,color:#1B2631
 classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
 
-class A,B,C,D,E,F inputNode
-class G,H,I,J,K,L,M,N,O,P processNode
-class Q,R,S,T,U,V,W,X outputNode
+class A,B,C,D,E inputNode
+class F,G,H,I,J,K,L,M,N,O processNode
+class P,Q,R,S,T,U,V,W,X outputNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 

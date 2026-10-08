@@ -8,58 +8,66 @@ flowchart TD
 
 subgraph INPUTS[" "]
     A["NExT-QA Videos"]
-    B["Notebook 22<br/>Segment Metadata"]
-    C["Project Configuration"]
-    D["Student Training Configuration"]
-    E["Notebook 23 CLIP<br />Teacher Targets"]
+    B["Notebook 21 CLIP<br/>Q-A Text Artifact Set"]
+    C["Notebook 22<br/>Segment Artifact Set"]
+    D["Project Configuration,<br/>Experiment Name and<br/>Artifact Set IDs"]
+    E["Student Training Configuration"]
+    F["Notebook 23 CLIP Video<br/>Artifact Set"]
 end
 
 subgraph PROCESSING["​ "]
-    F["Initialize and Load Inputs"]
-    G["Validate Training Pairs<br/>(Test Held Out)"]
-    H["Define Autoencoder &<br/>512-D CLIP Head"]
-    I["Smoke Test, Train & Validate Student<br/>Reconstruction #177; CLIP Alignment"]
-    J["Training Checkpoints<br/>Model, Optimizer,<br/>Scheduler, Scalar, Epoch,<br/>RNG, History & Fingerprints"]
-    K["Restore Best Checkpoint<br/>& Validate Reconstruction<br/>& CLIP Alignment"]
-    L["Save & Verify<br/>Local Artifacts"]
+    G["Initialize Environment,<br/>Resolve Experiment and<br/>Load Shared Artifact Sets"]
+    H["Validate Training Pairs<br/>(Test Held Out)"]
+    I["Define Autoencoder &<br/>512-D CLIP Head"]
+    J["Smoke Test, Train & Validate Student<br/>Reconstruction #177; CLIP Alignment"]
+    K["Resumable and Every-Epoch<br/>Training Checkpoints"]
+    L["Evaluate Retained Epochs<br/>Using Validation Samanttic<br/>Criteria"]
+    M["Restore Selected Checkpoint<br/>and Validate Reconstruction<br/>and CLIP Alignment"]
+    N["Save, Reload and Verify<br/>Local Artifacts"]
+    O["Promote and Verify Completed<br/>Experiment Training Stage"]
 end
 
 subgraph OUTPUTS[" "]
-    M["teacher_student_<br/>pairing_validation.csv"]
-    N["training_history.csv"]
-    O["selected_student_model.pt"]
-    P["reconstruction_and_<br/>teacher_agreement_metrics.csv"]
-    Q["teacher_student_<br/>training_summary.csv"]
+    P["selected_student_model.pt"]
+    Q["training_history.csv"]
+    R["semantic_checkpoint_<br/>slection.csv"]
+    S["epoch_checkpoint_<br/>inventory.csv"]
+    T["reconstruction_and_<br/>teacher_agreement_metrics.csv"]
+    U["teacher_student_<br/>training_summary.csv"]
+    V["artifact_manifest.csv"]
+    W["experiment_manifest.json"]
+    X["experiment_registry.json"]
 end
 
-subgraph PERSISTENCE[" "]
-    R["Optional Verified<br/>Google Drive Copies"]
-end
 
-
-A --> F
-B --> F
-C --> F
-D --> F
-E --> F
-
+A --> G
+B --> G
+C --> G
+D --> G
+E --> G
 F --> G
+
 G --> H
 H --> I
+I --> J
 
-I -. "Save Periodically" .-> J
-J -. "Restore Compatible Checkpoint" .-> I
+J -. "Save Periodically" .-> K
+K -. "Restore Compatible Checkpoint" .-> J
 
-I --> K
-K --> L
-
+J --> L
 L --> M
-L --> N
-L --> O
-L --> P
-L --> Q
+M --> N
+O --> P
+O --> Q
+O --> R
+O --> S
+O --> T
+O --> U
+O --> V
+O --> W
+O --> X
 
-L -. "Full Dataset and Promotion Enabled" .-> R
+N -. "Full Training and Persistent Writes Enabled" .-> O
 
 %% ==========================================================
 %% Styling
@@ -73,9 +81,9 @@ classDef inputNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 classDef processNode fill:#EAFAF1,stroke:#239B56,stroke-width:1.5px,color:#1B2631
 classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
 
-class A,B,C,D,F inputNode
-class G,H,I,J,K,L processNode
-class M,N,O,P,Q,R outputNode
+class A,B,C,D,E,F inputNode
+class G,H,I,J,K,L,M,N processNode
+class O,P,Q,R,S,T,U,V,W outputNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 
