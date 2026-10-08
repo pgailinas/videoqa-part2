@@ -61,6 +61,29 @@ $$
 
 The baseline design uses mean temporal pooling and therefore does not explicitly model frame order. A temporal objective belongs in a separately registered controlled experiment.
 
+## Training Objective
+
+The implemented student objective combines reconstruction and semantic distillation:
+
+<p class="text-center">
+  <em>L</em> =
+  λ<sub>r</sub><em>L</em><sub>reconstruction</sub> +
+  λ<sub>s</sub><em>L</em><sub>semantic</sub>
+</p>
+
+The semantic head and teacher representations are normalized for cosine-based comparison. The student's internal video representation remains separate from the CLIP-compatible semantic head so semantic supervision does not unnecessarily constrain the complete latent representation.
+
+A temporal term remains available as a future controlled experiment:
+
+<p class="text-center">
+  <em>L</em> =
+  λ<sub>r</sub><em>L</em><sub>reconstruction</sub> +
+  λ<sub>s</sub><em>L</em><sub>semantic</sub> +
+  λ<sub>t</sub><em>L</em><sub>temporal</sub>
+</p>
+
+The baseline design uses mean temporal pooling and therefore does not explicitly model frame order. A temporal objective belongs in a separately registered controlled experiment.
+
 ## Notebook Workflow
 
 Part 2 uses a single ordered workflow:
