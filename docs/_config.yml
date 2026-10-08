@@ -11,3 +11,13 @@ baseurl: /videoqa-part2
 
 toc: false
 
+# Enable the Just the Docs client-side search interface. FAQ questions use
+# third-level headings so individual questions appear as searchable sections.
+search_enabled: true
+
+search:
+  heading_level: 3
+  previews: 3
+  preview_words_before: 5
+  preview_words_after: 10
+  rel_url: true
