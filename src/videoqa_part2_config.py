@@ -2188,8 +2188,8 @@ SEMANTIC_EVALUATION_SCHEMA_VERSION = 1
 # normalized CLIP-compatible space. The student's internal 256-D latent
 # representation is intentionally not compared directly with CLIP cosine
 # similarity in Notebook 26.
-SEMANTIC_REFERENCE_CONDITION = "R0_clip_video"
-SEMANTIC_STUDENT_CONDITION = "S1_student_semantic"
+SEMANTIC_CLIP_BENCHMARK_CONDITION = "clip_video_benchmark"
+SEMANTIC_EXPERIMENT_CONDITION = "experiment_student_semantic"
 SEMANTIC_EVALUATION_DIMENSION = CLIP_VIDEO_EMBEDDING_DIM
 
 # Stable evaluation-method settings. Run-specific controls such as the

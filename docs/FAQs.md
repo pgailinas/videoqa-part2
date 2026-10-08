@@ -8,8 +8,6 @@ has_toc: true
 
 This page answers common questions about the Part 2 research design, notebook workflow, representations, experiments, and artifacts. Questions are divided into **General** and **Notebook Functions**.
 
-> **Search:** Use the documentation search field to search this page or the complete project documentation. Each question is indexed separately. Search terms such as `dimensions`, `checkpoint`, `Google Drive`, `semantic`, or a notebook number can be used to locate related answers.
-
 ---
 
 ## General
@@ -78,17 +76,9 @@ The test split is reserved for final evaluation. Withholding test diagnostics pr
 
 No. CLIP video generation, student training, and full student inference benefit substantially from a GPU. Metadata preparation, validation, manifest inspection, and many cached-representation evaluations can run on a CPU. Each notebook documents or checks its own runtime requirements.
 
-### What is a storage preflight?
-
-A storage preflight is a read-only validation that resolves expected paths, checks manifests and fingerprints, confirms stage readiness, and detects legacy routing before an expensive notebook run. It does not generate representations, train models, or modify Google Drive.
-
 ### When are Google Drive writes allowed?
 
 Persistent writes require explicit authorization and a validated full-dataset run. Development runs remain local. Files are copied or staged, checksum-verified, and then recorded in the appropriate shared or experiment manifest.
-
-### Where should changing execution results be documented?
-
-Changing results belong in [Results and Insights](Results_and_Insights.md). Notebook description pages document stable purpose, configuration, inputs, workflow, validation, and generated artifacts rather than the status of a particular execution.
 
 ### Where can I find the latest conclusions?
 

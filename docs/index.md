@@ -19,7 +19,7 @@ The project uses a teacher-student learning framework:
 
 The student-training videos do not require additional manual annotation. However, CLIP acquired semantic knowledge through prior image-text training, so its generated embeddings are treated as supervisory targets rather than independent ground truth.
 
-> **Project status:** Active experimentation. Notebooks 21–23 have completed their full-dataset data and teacher-representation workflows. Notebook 24 has completed a 20-epoch full-dataset training run, retained every epoch checkpoint, and selected epoch 10 using validation-only semantic criteria. The existing Notebook 25 representation corpus and current Notebook 26 development diagnostics were generated from the earlier student model and remain valid historical artifacts; Notebook 25 must now regenerate representations for the epoch-10 model before current-model semantic and VideoQA evaluation proceeds.
+> **Project status:** Active experimentation. See [Results and Insights](Results_and_Insights.md) for execution status, measured outcomes, and current downstream readiness.
 
 ## Research Question
 
@@ -37,41 +37,9 @@ The project evaluates whether teacher-guided training can:
 
 The project does not claim unrestricted natural-language description of arbitrary videos. Instead, it focuses on measurable foundational capabilities such as semantic discrimination, retrieval, teacher agreement, temporal sensitivity, reconstruction quality, and multiple-choice VideoQA.
 
-## Current Results Snapshot
+## Results and Execution Status
 
-The completed pipeline currently provides the following verified evidence:
-
-| Result | Verified value |
-|---|---:|
-| NExT-QA videos | 5,440 |
-| NExT-QA question records | 47,692 |
-| CLIP question-answer representations | 238,460 |
-| Deterministic video segments | 41,231 |
-| CLIP video segment representations | 41,231 |
-| CLIP video representations | 5,440 |
-| Student training videos | 3,870 |
-| Student training segments | 30,157 |
-| Student validation videos | 570 |
-| Student validation segments | 4,196 |
-| Completed training epochs | 20 |
-| Retained epoch checkpoints | 20 |
-| Semantic-selected student epoch | **10** |
-| Validation candidate top-1 accuracy | **0.267614** |
-| Validation candidate mean reciprocal rank | **0.511246** |
-| Validation reconstruction MSE | **0.015611** |
-| Validation reconstruction PSNR | **18.654293 dB** |
-| Validation student-to-teacher cosine similarity | **0.768492** |
-| Validation combined loss | **0.247119** |
-| Verified Notebook 24 artifacts | 18 |
-| Epoch-10 Notebook 25 representation corpus | Pending regeneration |
-
-Notebook 24 trained through epoch 20 with early stopping disabled, retained every epoch model, and evaluated all retained checkpoints on the same 570 validation videos and 4,996 validation questions. Epoch 10 achieved the highest candidate top-1 accuracy and mean reciprocal rank. All required completion gates passed, and the selected model plus 17 supporting reports, figures, and manifest files were promoted to Google Drive.
-
-The earlier full Notebook 25 run generated 41,231 segment representations and 5,440 video representations from the previously selected model. Those representations remain valid for that historical model but must not be relabeled as outputs of epoch 10. Notebook 25 must produce a new, separately identified corpus before the latest student is evaluated in Notebooks 26 and 27.
-
-The results establish that the student can reconstruct held-out frames, approximate frozen CLIP targets, and achieve measurable validation candidate discrimination. Teacher agreement remains an imitation metric rather than independent proof of semantic correctness.
-
-[View the current Results and Insights page](Results_and_Insights.md)
+Measured outcomes, completed-run summaries, artifact counts, selected checkpoints, interpretation, and downstream readiness are maintained exclusively on the [Results and Insights page](Results_and_Insights.md).
 
 ## Training Objective
 
@@ -91,43 +59,44 @@ L = \lambda_r L_{\text{reconstruction}}
   + \lambda_t L_{\text{temporal}}.
 $$
 
-The temporal term has not been added to the retained teacher-guided model. The current implementation uses mean temporal pooling and therefore does not explicitly model frame order.
+The baseline design uses mean temporal pooling and therefore does not explicitly model frame order. A temporal objective belongs in a separately registered controlled experiment.
 
 ## Notebook Workflow
 
 Part 2 uses a single ordered workflow:
 
-| Notebook | Purpose | Current status |
-|---|---|---|
-| **21 – CLIP Text Representations** | Generate reusable NExT-QA question-and-answer embeddings. | Full dataset complete |
-| **22 – Prepare Video Segments** | Define deterministic video segments, frame identifiers, sampling policies, and provenance. | Full dataset complete |
-| **23 – CLIP Video Representations** | Cache frozen CLIP vision embeddings aligned with the exact frames and segments used by the student. | Full dataset complete |
-| **24 – Train Teacher-Student Autoencoder** | Train every configured epoch, retain each checkpoint, and select the student using validation semantic criteria. | Full 20-epoch run complete; epoch 10 selected |
-| **25 – Validate Student Representations** | Generate, aggregate, validate, fingerprint, and save student representations. | Historical full run complete; epoch-10 regeneration pending |
-| **26 – Semantic Recognition Evaluation** | Evaluate candidate discrimination, retrieval, teacher agreement, and embedding quality. | Historical development evaluation complete; epoch-10 evaluation pending |
-| **27 – Representation VideoQA** | Evaluate held-out NExT-QA using configured student and reference representations. | Pending current Notebook 25 artifacts |
-| **28 – Analyze Results** | Compare controlled experiments, ablations, question categories, temporal diagnostics, uncertainty, and compute cost. | Pending |
+| Notebook | Purpose |
+|---|---|
+| **21 – CLIP Text Representations** | Generate reusable NExT-QA question-and-answer embeddings. |
+| **22 – Prepare Video Segments** | Define deterministic video segments, frame identifiers, sampling policies, and provenance. |
+| **23 – CLIP Video Representations** | Cache frozen CLIP vision embeddings aligned with the exact frames and segments used by the student. |
+| **24 – Train Teacher-Student Autoencoder** | Train every configured epoch, retain checkpoints, and select the student using the experiment's validation criterion. |
+| **25 – Validate Student Representations** | Generate, aggregate, validate, fingerprint, and save student representations for one experiment. |
+| **26 – Semantic Recognition Evaluation** | Generate semantic benchmark diagnostics for one experiment. |
+| **27 – Representation VideoQA** | Generate held-out NExT-QA metrics for one experiment. |
+| **28 – Analyze Results** | Compare completed experiments, ablations, question categories, temporal diagnostics, uncertainty, and compute cost. |
 
 The execution order is:
 
 ```text
-21 → 22 → 23 → 24 → 25 → 26 → 27 → 28
+21 → 22 → 23 → experiment-specific [24 → 25 → 26 → 27] → 28
 ```
 
 Each notebook is designed to remain independently runnable. Shared configuration, standardized schemas, provenance fingerprints, validation gates, resumable checkpoints, and artifact manifests preserve compatibility between notebook boundaries.
 
-## Controlled Experiments
+## Experiment Design
 
-Persistent experiment identities follow the `E###_ShortLabel` naming standard:
+The experimental program treats each trained and evaluated variant as a separately registered experiment. The shared CLIP representations are a fixed benchmark rather than a numbered experimental condition.
 
-| ID | Experiment | Purpose | Status |
-|---|---|---|---|
-| **E001** | Total Loss Selection | Preserve the original full teacher-guided condition selected by validation total loss. | Historical stages retained |
-| **E002** | Semantic Selection | Select the teacher-guided checkpoint using validation candidate discrimination. | Notebook 24 complete; Notebook 25 regeneration pending |
-| **E003** | Reconstruction Only | Establish the matched student baseline with semantic loss disabled. | Planned |
-| **Future IDs** | Registered controlled follow-ups | Evaluate one retained change such as sampling, temporal supervision, or architecture. | Optional |
-
-The frozen CLIP reference and the student representation families are evaluation conditions within an experiment, not experiment IDs.
+| Experiment type | Purpose |
+|---|---|
+| Total-loss checkpoint selection | Select a trained student using validation total loss. |
+| Semantic checkpoint selection | Select a trained student using validation semantic criteria. |
+| Reconstruction-only student | Establish a matched student experiment without semantic teacher loss. |
+| Reconstruction-loss ablation | Measure whether reconstruction supports generalization or information retention. |
+| Controlled sampling comparison | Evaluate segment duration and frame-sampling policies. |
+| Temporal-objective experiment | Test whether explicit temporal supervision improves order-sensitive measures. |
+| Alternative student architecture | Evaluate additional architectural complexity only when justified by earlier experiments. |
 
 Architecture, sampling, loss weights, and other major variables will not be changed simultaneously when a controlled comparison requires causal interpretation.
 
@@ -137,9 +106,9 @@ Evaluation distinguishes teacher agreement from independent correctness.
 
 ### Semantic Evaluation
 
-Notebook 26 evaluates the student using validation candidate separation, retrieval, teacher agreement, and embedding-health diagnostics. The latest Notebook 24 model must first be propagated through Notebook 25 so every comparison uses representations generated by the selected epoch-10 checkpoint.
+Notebook 26 evaluates one experiment using validation candidate separation, retrieval, teacher agreement, and embedding-health diagnostics against the fixed CLIP video benchmark. It does not perform the formal comparison among experiments.
 
-The primary controlled comparison must include the frozen CLIP reference, the teacher-guided student, and a matched reconstruction-only student if the project is to determine whether semantic distillation caused an improvement.
+Notebook 28 compares registered experiments after verifying that their inputs, scopes, and evaluation policies are compatible. Causal interpretation requires appropriately controlled experiments that differ only in the factor being studied.
 
 ### VideoQA Evaluation
 
@@ -196,16 +165,9 @@ Part 1 results provide useful context but are not automatically matched controls
 
 [View the completed Part 1 repository](https://github.com/pgailinas/video-question-answering)
 
-## Documentation Status
+## Documentation
 
-Documentation pages and workflow diagrams are available for Notebooks 21–26. The Results and Insights page includes the latest Notebook 24 training and semantic-selection results and will continue to be updated as the epoch-10 representation and downstream evaluation workflows complete.
-
-The next documentation updates should:
-
-1. record the separately identified Notebook 25 epoch-10 representation run;
-2. update Notebook 26 with matched semantic comparisons for the current model;
-3. add Notebook 27 VideoQA results under clearly separated parameter-free and supervised conditions; and
-4. replace interim interpretations with final conclusions only after Notebook 28 consolidates the evidence.
+Notebook descriptions, workflow diagrams, storage contracts, and experiment methodology are documented on their corresponding pages. Execution status, measured values, plots, and interpretation are maintained on the [Results and Insights page](Results_and_Insights.md).
 
 ## Author
 
