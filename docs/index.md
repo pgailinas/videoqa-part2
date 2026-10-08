@@ -45,26 +45,6 @@ Measured outcomes, completed-run summaries, artifact counts, selected checkpoint
 
 The implemented student objective combines reconstruction and semantic distillation:
 
-$$
-L = \lambda_r L_{\text{reconstruction}} + \lambda_s L_{\text{semantic}}.
-$$
-
-The semantic head and teacher representations are normalized for cosine-based comparison. The student's internal video representation remains separate from the CLIP-compatible semantic head so semantic supervision does not unnecessarily constrain the complete latent representation.
-
-A temporal term remains available as a future controlled experiment:
-
-$$
-L = \lambda_r L_{\text{reconstruction}}
-  + \lambda_s L_{\text{semantic}}
-  + \lambda_t L_{\text{temporal}}.
-$$
-
-The baseline design uses mean temporal pooling and therefore does not explicitly model frame order. A temporal objective belongs in a separately registered controlled experiment.
-
-## Training Objective
-
-The implemented student objective combines reconstruction and semantic distillation:
-
 <p class="text-center">
   <em>L</em> =
   λ<sub>r</sub><em>L</em><sub>reconstruction</sub> +
