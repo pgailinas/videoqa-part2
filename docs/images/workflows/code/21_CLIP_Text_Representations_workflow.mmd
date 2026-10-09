@@ -7,13 +7,13 @@ flowchart TD
 %% ==========================================================
 
 subgraph INPUTS[" "]
-    A["NExT-QA Q-A<br/>Annotations"]
-    B["Project Configuration<br/>Artifact Set ID<br/>and Q-A Template"]
-    C["Pretrained CLIP Text Encoder (Frozen)<br/>and Matching Tokenizer"]
+    A["CLIP Text Model<br/><br/>openai/clip-vit-base-patch32<br/>Matching CLIP processor/tokenizer"]
+    B["Q-A Annotations<br/><br/>train.csv, val.csv<br/>test.csv"]
+    C["Run Configuration<br/><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
 end
 
 subgraph PROCESSING["​ "]
-    D["Initialize Environment,<br/>Load Configuration and<br/>Resolve Artifact Set"]
+    D["Initialize Environment,<br/>Load Configuration<br/>Resolve Artifact Set"<br/>and Load Annotations]
     E["Construct Five Candidate<br/>Records per Annotation"]
     F["Validate Record IDs,<br/>Splits, Candidate Counts,<br/>Text and Metadata"]
     G["Load Pretrained CLIP Text<br/>Encoder and Tokenizer"]
@@ -25,15 +25,14 @@ subgraph PROCESSING["​ "]
 end
 
 subgraph OUTPUTS[" "]
-    M["clip_text_<br/>representations.csv"]
-    N["clip_text_representation_<br/>summary.csv"]
-    O["shared_artifact_<br/>manifest.json"]
-    P["shared_artifact_<br/>registry.json"]
+    M["Representations<br/><br/>clip_text_representations.csv"]
+    N["Summary<br/><br/>clip_text_representation_summary.csv"]
+    O["Shared Set Lifecycle<br/><br/>shared_artifact_manifest.json<BR/>shared_artifact_registry.json"]
 end
 
-A --> E
 B --> D
-C --> G
+C --> D
+A --> G
 
 D --> E
 E --> F
@@ -45,10 +44,9 @@ J --> K
 
 K -. "Full Dataset and<br/>Persistent Writes Enabled" .-> L
 
-L --> M
-L --> N
+K --> M
+K --> N
 L --> O
-L --> P
 
 %% ==========================================================
 %% Styling
@@ -61,10 +59,12 @@ style OUTPUTS fill:#FCF3CF,stroke:#B7950B,stroke-width:2px
 classDef inputNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 classDef processNode fill:#EAFAF1,stroke:#239B56,stroke-width:1.5px,color:#1B2631
 classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
+classDef jsonNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 
 class A,B,C inputNode
 class D,E,F,G,H,I,J,K,L processNode
-class M,N,O,P outputNode
+class M,N outputNode
+class O jsonNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 

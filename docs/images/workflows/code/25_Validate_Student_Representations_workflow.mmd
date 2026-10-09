@@ -7,15 +7,15 @@ flowchart TD
 %% ==========================================================
 
 subgraph INPUTS[" "]
-    A["NExT-QA Videos"]
-    B["Notebook 22 Segment<br/>Artifact Set"]
-    C["Notebook 23 CLIP Video<br/>Artifact Set"]
-    D["Completed Notebook 24<br/>Experiment Training Stage<br/>Selected Model,<br/>Configuration & Fingerprints"]
-    E["Project Configuration,<br/>Experiment Name and<br/>Artifact Set IDs"]
+    A["NExT-QA Videos<br/><br/>NExTVideo_combined.zip"]
+    B["Segment Metadata<br/><br/>training_metadata.csv<br/>shared_artifact_manifest.json"]
+    C["CLIP Video Targets<br/><br/>clip_video_segment_representations.csv<br/>clip_video_representation_validation.csv<br/>clip_video_representation_summary.csv<br/>shared_artifact_manifest.json"]
+    D["Model and Registries<br/><br/>selected_student_model.pt<br/>experiment_manifest.json<br/>experiment_registry.json<br/>shared_artifact_registry.json"]
+    E["Run Configuration<br/><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
 end
 
 subgraph PROCESSING["​ "]
-    F["Initialize Environment,<br/>Resolve Experiment and<br/>Load Shared Artifact Sets"]
+    F["Initialize Environment,<br/>Resolve Experiment and<br/>Load Artifacts"]
     G["Validate Model, Data & Fingerprint Compatibility"]
     H["Select Development or Full-Dataset Scope"]
     I["Restore Frozen Student Model"]
@@ -29,15 +29,9 @@ subgraph PROCESSING["​ "]
 end
 
 subgraph OUTPUTS[" "]
-    Q["student_segment_latent_<BR/>representations.csv"]
-    R["student_video_latent_<BR/>representations.csv"]
-    S["student_segment_semantic_<BR/>representations.csv"]
-    T["student_video_semantic_<BR/>representations.csv"]
-    U["student_representation_<BR/>validation.csv"]
-    V["student_representation_<BR/>summary.csv"]
-    W["student_representation_<BR/>manifest.csv"]
-    X["experiment_manifest.json"]
-    Y["experiment_registry.json"]
+    Q["Representations<br/><br/>student_segment_latent_representations.csv<br/>student_video_latent_representations.csv<br/>student_segment_semantic_representations.csv<br/>student_video_semantic_representations.csv"]
+    R["Summary and Provenance<br/><br/>student_representation_validation.csv<br/>student_representation_summary.csv<br/>student_representation_manifest.csv"]
+    S["Experiment Lifecycle Updates<br/><br/>experiment_manifest.json<BR/>experiment_registry.json"]
 end
 
 A --> F
@@ -56,15 +50,9 @@ L --> M
 M --> N
 N --> O
 
-P --> Q
-P --> R
+O--> Q
+O --> R
 P --> S
-P --> T
-P --> U
-P --> V
-P --> W
-P --> X
-P --> Y
 
 O -. "Full Dataset and Persistent Writes Enabled" .-> P
 
@@ -79,10 +67,12 @@ style OUTPUTS fill:#FCF3CF,stroke:#B7950B,stroke-width:2px
 classDef inputNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 classDef processNode fill:#EAFAF1,stroke:#239B56,stroke-width:1.5px,color:#1B2631
 classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
+classDef jsonNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 
 class A,B,C,D,E inputNode
-class F,G,H,I,J,K,L,M,N,O processNode
-class P,Q,R,S,T,U,V,W,X outputNode
+class F,G,H,I,J,K,L,M,N,O,P processNode
+class Q,R outputNode
+class S jsonNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 

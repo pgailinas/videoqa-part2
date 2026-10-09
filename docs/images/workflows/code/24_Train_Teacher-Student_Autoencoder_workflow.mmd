@@ -7,16 +7,16 @@ flowchart TD
 %% ==========================================================
 
 subgraph INPUTS[" "]
-    A["NExT-QA Videos"]
-    B["Notebook 21 CLIP<br/>Q-A Text Artifact Set"]
-    C["Notebook 22<br/>Segment Artifact Set"]
-    D["Project Configuration,<br/>Experiment Name and<br/>Artifact Set IDs"]
-    E["Student Training Configuration"]
-    F["Notebook 23 CLIP Video<br/>Artifact Set"]
+    A["NExT-QA Videos<br/><br/>NExTVideo_combined.zip"]
+    B["Q-A Text<br/><br/>clip_text_representations.csv"]
+    C["Segment Metadata<br/><br/>training_metadata.csv"]
+    D["CLIP Video Targets<br/><br/>clip_video_segment_representations.csv<br/>clip_video_representation_validation.csv<br/>clip_video_representation_summary.csv"]
+    E["Manifests/Registries<br/><br/>shared_artifact_manifest.json<br/>shared_artifact_registry.json<br/>experiment_manifest.json<br/>experiment_registry.json"]
+    F["Run Configuration<br/><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
 end
 
 subgraph PROCESSING["​ "]
-    G["Initialize Environment,<br/>Resolve Experiment and<br/>Load Shared Artifact Sets"]
+    G["Initialize Environment,<br/>Resolve Experiment and<br/>Load Artifacts"]
     H["Validate Training Pairs<br/>(Test Held Out)"]
     I["Define Autoencoder &<br/>512-D CLIP Head"]
     J["Smoke Test, Train & Validate Student<br/>Reconstruction #177; CLIP Alignment"]
@@ -24,21 +24,14 @@ subgraph PROCESSING["​ "]
     L["Evaluate Retained Epochs<br/>Using Validation Samanttic<br/>Criteria"]
     M["Restore Selected Checkpoint<br/>and Validate Reconstruction<br/>and CLIP Alignment"]
     N["Save, Reload and Verify<br/>Local Artifacts"]
-    O["Promote and Verify Completed<br/>Experiment Training Stage"]
+    O["Persist and Verify Completed<br/>Experiment Training Stage"]
 end
 
 subgraph OUTPUTS[" "]
-    P["selected_student_model.pt"]
-    Q["training_history.csv"]
-    R["semantic_checkpoint_<br/>slection.csv"]
-    S["epoch_checkpoint_<br/>inventory.csv"]
-    T["reconstruction_and_<br/>teacher_agreement_metrics.csv"]
-    U["teacher_student_<br/>training_summary.csv"]
-    V["artifact_manifest.csv"]
-    W["experiment_manifest.json"]
-    X["experiment_registry.json"]
+    P["Training Artifacts<br/><br/>selected_student_model.pt<br/>training_history.csv<br/>semantic_checkpoint_selection.csv<br/>epoch_checkpoint_inventory.csv"]
+    Q["Summary and Provenance<br/><br/>reconstruction_and_teacher_agreement_metrics.csv<br/>teacher_student_training_summary.csv<br/>artifact_manifest.csv"]
+    R["Experiment Lifecycle Updates<br/><br/>experiment_manifest.json<BR/>experiment_registry.json"]
 end
-
 
 A --> G
 B --> G
@@ -57,15 +50,9 @@ K -. "Restore Compatible Checkpoint" .-> J
 J --> L
 L --> M
 M --> N
-O --> P
-O --> Q
+N --> P
+N --> Q
 O --> R
-O --> S
-O --> T
-O --> U
-O --> V
-O --> W
-O --> X
 
 N -. "Full Training and Persistent Writes Enabled" .-> O
 
@@ -80,10 +67,12 @@ style OUTPUTS fill:#FCF3CF,stroke:#B7950B,stroke-width:2px
 classDef inputNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 classDef processNode fill:#EAFAF1,stroke:#239B56,stroke-width:1.5px,color:#1B2631
 classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
+classDef jsonNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 
 class A,B,C,D,E,F inputNode
-class G,H,I,J,K,L,M,N processNode
-class O,P,Q,R,S,T,U,V,W outputNode
+class G,H,I,J,K,L,M,N,O processNode
+class P,Q outputNode
+class R jsonNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 

@@ -7,50 +7,45 @@ flowchart TD
 %% ==========================================================
 
 subgraph INPUTS[" "]
-    A["NExT-QA Videos"]
-    B["NExT-QA Q-A<br/>Annotations"]
-    C["Project Configuration<br/>and Artifact Set ID"]
-    D["Segmentation Settings"]
+    A["NExT-QA Videos<br/><br/>NExTVideo_combined.zip"]
+    B["Q-A Annotations<br/><br/>train.csv, val.csv<br/>test.csv"]
+    C["Run Configuration<br/><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
 end
 
 subgraph PROCESSING["​ "]
-    E["Initialize Environment,<br/>Load Configuration,<br/>Resolve Artifact Set<br/>and Restore Videos"]
-    F["Load Metadata Schema"]
-    G["Configure Segmentation"]
-    H["Inspect Sample Videos"]
-    I["Generate Segment Metadata"]
-    J["Validate Metadata"]
-    K["Save, Reload and Verify<br/>Local Artifacts"]
-    L["Create or Verify Immutable<br/>Shared Artifact Set<br/>(Authorized Full Run)"]
+    D["Initialize Environment,<br/>Load Configuration,<br/>Resolve Artifact Set<br/>and Restore Videos"]
+    E["Load Metadata Schema"]
+    F["Configure Segmentation"]
+    G["Inspect Sample Videos"]
+    H["Generate Segment Metadata"]
+    I["Validate Metadata"]
+    J["Save, Reload and Verify<br/>Local Artifacts"]
+    K["Create or Verify Immutable<br/>Shared Artifact Set<br/>(Authorized Full Run)"]
 end
 
 subgraph OUTPUTS[" "]
-    M["training_metadata.csv"]
-    N["training_data_summary.csv"]
-    O["training_metadata_validation.csv<br/>(When Issues Are Present)"]
-    P["shared_artifact_<br/>manifest.json"]
-    Q["shared_artifact_<br/>registry.json"]
+    L["Metadata and Summary<br/><br/>training_metadata.csv<br/>training_data_summary.csv"]
+    M["Validation Issues<br/><br/>training_metadata_validation.csv<br/>(When Issues Are Present)"]
+    N["Shared Set Lifecycle<br/><br/>shared_artifact_manifest.json<BR/>shared_artifact_registry.json"]
 end
 
-A --> E
-B --> E
-C --> E
-D --> G
+A --> D
+B --> D
+C --> D
 
+
+D --> E
 E --> F
 F --> G
 G --> H
 H --> I
 I --> J
-J --> K
 
-K -. "Full Dataset and<br/>Persistent Writes Enabled" .-> L
+J -. "Full Dataset and<br/>Persistent Writes Enabled" .-> K
 
-L --> M
-L --> N
-L --> O
-L --> P
-L --> Q
+J --> L
+J --> M
+K --> N
 
 %% ==========================================================
 %% Styling
@@ -63,10 +58,12 @@ style OUTPUTS fill:#FCF3CF,stroke:#B7950B,stroke-width:2px
 classDef inputNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 classDef processNode fill:#EAFAF1,stroke:#239B56,stroke-width:1.5px,color:#1B2631
 classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
+classDef jsonNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 
-class A,B,C,D inputNode
-class E,F,G,H,I,J,K,L processNode
-class M,N,O,P,Q outputNode
+class A,B,C inputNode
+class D,E,F,G,H,I,J,K processNode
+class L,M outputNode
+class N jsonNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 
