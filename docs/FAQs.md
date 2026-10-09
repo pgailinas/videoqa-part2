@@ -60,13 +60,45 @@ Reusable inputs are stored under `VideoQA_Part2/shared/`. Experiment outputs are
 
 They prevent models, frames, representations, configurations, and evaluation results from incompatible executions being silently combined. Each completed stage records its configuration, upstream identities, file checksums, and completion status.
 
+### What does `created_and_verified` mean?
+
+It means the full-scope stage was generated, validated, persisted to its canonical experiment location, reloaded, and checksum-verified. It does not mean that the entire experiment is complete; later notebook stages may still be pending.
+
+### Can a completed experiment stage be overwritten?
+
+Normally, no. Completed full-scope stages are treated as immutable. If a scientific setting, selected model, input fingerprint, or output contract changes, the corrected work should receive a new experiment identity or another explicitly versioned artifact set rather than silently replacing the completed evidence.
+
+### Why do notebook defaults disable full runs and Google Drive writes?
+
+The safe defaults make accidental expensive computation and persistent overwrites less likely. A user must deliberately enable the full scope and persistent writes after confirming the experiment name, source artifact sets, and run settings.
+
+### Where should the original NExT-QA video archive be stored?
+
+The Part 2 copy of `NExTVideo_combined.zip` belongs under `VideoQA_Part2/releases/`. Notebooks may restore videos into temporary local runtime storage, but they should not create another persistent copy inside each shared artifact set or experiment.
+
+### Does a successful notebook run imply that every generated file is scientifically necessary?
+
+No. Some files are primary scientific artifacts, while others support validation, provenance, safe resumption, or auditability. Primary data should remain need-to-have. Supporting files should be retained only when they establish compatibility, reproducibility, recovery, or completion without duplicating information already recorded elsewhere.
+
+### What is the difference between a run directory and an artifact set or experiment stage?
+
+A run directory is a working location used during execution. An artifact set or experiment stage is a validated, named interface with a manifest and stable provenance. Temporary shards and intermediate files may exist in the run directory without becoming part of the persistent scientific interface.
+
+### What happens if notebook numbers change later?
+
+Notebook numbers describe the current execution order; they should not be treated as scientific identities. Experiment IDs, artifact-set IDs, manifests, and fingerprints provide the durable identity. Future directory revisions should prefer functional stage names or manifest-resolved paths so renumbering a notebook does not redefine the artifacts.
+
 ### What is the difference between development and full-dataset mode?
 
 Development mode uses deterministic subsets for inexpensive debugging and validation. Full-dataset mode processes the complete authorized scope and is required before persistent experiment artifacts can be registered as a completed stage.
 
 ### Can the notebooks be run out of order?
 
-Normally, no. The expected order is `21 → 22 → 23 → 24 → 25 → 26 → 27 → 28`. A later notebook may be run independently only when all required upstream artifact sets, experiment stages, manifests, and fingerprints are already present and compatible.
+Normally, no. Notebooks 21–23 create the shared inputs. Each experiment then follows `24 → 25 → 26 → 27`, and Notebook 28 compares eligible completed experiments. A later notebook may be run independently only when all required upstream artifact sets, experiment stages, manifests, and fingerprints are already present and compatible.
+
+### Are preflight cells still required?
+
+The temporary storage-preflight cells were useful while the directory migration was being verified. They are not a substitute for the notebooks' permanent validation gates. Normal execution must still validate source identities, containment, manifests, fingerprints, write authorization, and completion requirements before using or persisting artifacts.
 
 ### Why are test diagnostics withheld?
 
@@ -96,6 +128,22 @@ See [Results and Insights](Results_and_Insights.md). Interpretations remain inte
 
 NExT-QA is a five-choice task. Encoding each question-answer candidate creates the text-side vectors needed to rank the correct answer against four alternatives in the shared CLIP-compatible space.
 
+### Why are the question and candidate answer encoded together?
+
+The combined text expresses the meaning of one complete answer choice in the context of its question. Encoding answers alone would discard the question context and would make similarities across unrelated questions difficult to interpret.
+
+### Why are Notebook 21 embeddings normalized?
+
+Normalization makes dot products equivalent to cosine similarity and establishes a consistent interface for candidate ranking and retrieval. Downstream notebooks still verify norms rather than assuming that every stored row is valid.
+
+### Can every experiment reuse the same Notebook 21 artifact set?
+
+Yes, provided the CLIP model, tokenizer, question-answer template, dataset records, schema, and fingerprints match. A change to any of those defining inputs requires a new shared text artifact set.
+
+### Why does Notebook 21 create a shared artifact set instead of an experiment stage?
+
+The text representations do not depend on a trained student or checkpoint-selection rule. Publishing them once as an immutable shared input avoids recomputing and duplicating identical data for every experiment.
+
 ---
 
 ## Video Segment Preparation (Notebook 22)
@@ -108,6 +156,22 @@ NExT-QA is a five-choice task. Encoding each question-answer candidate creates t
 
 No. Its principal outputs are metadata and validation artifacts. The source video archive may be restored for inspection and verification, but the shared segment artifact set does not contain another complete copy of the videos.
 
+### Why store segment metadata instead of extracted video clips?
+
+Metadata is smaller, deterministic, and sufficient to reproduce the required frame sampling from the source videos. Persisting thousands of derived clips would duplicate video content, increase storage costs, and create another object that could drift from the recorded sampling policy.
+
+### How does Notebook 22 make segmentation reproducible?
+
+It records stable video and segment identifiers, split membership, temporal boundaries, sampling settings, source provenance, and validation counts. Later notebooks consume that exact inventory rather than independently recomputing segment boundaries.
+
+### Why inspect sample videos before processing the full dataset?
+
+Sample inspection catches archive, codec, duration, boundary, and frame-sampling problems before they become thousands of invalid records. It is a diagnostic step; it does not authorize changing the deterministic full-run policy silently.
+
+### Is `training_metadata_validation.csv` required?
+
+It is useful when detailed per-record validation evidence is needed, but it is not the primary segment interface. The essential outputs are the deterministic segment metadata, summary, and the manifest or registry information needed to verify the shared artifact set.
+
 ---
 
 ## CLIP Video Teacher Representations (Notebook 23)
@@ -119,6 +183,22 @@ No. Its principal outputs are metadata and validation artifacts. The source vide
 ### Why does Notebook 23 retain checkpoints and shards?
 
 Full video encoding is expensive and can be interrupted by a Colab disconnect. Shards and a checkpoint manifest allow compatible work to resume without recomputing completed videos.
+
+### Why must Notebook 23 use Notebook 22's exact frame assignments?
+
+The CLIP teacher target is meaningful only when it describes the same sampled visual input later presented to the student. Independently resampling frames would weaken provenance and could make teacher/student differences reflect input mismatch rather than learning.
+
+### How are segment and video CLIP representations related?
+
+Notebook 23 encodes the assigned frames, aggregates them into segment representations, and then aggregates aligned segment representations into a video representation. The summaries record the dimensions, coverage, and aggregation policy used at each level.
+
+### Should Notebook 23 shards be written to Google Drive?
+
+Local shards are preferred during ordinary processing because they reduce persistent-storage traffic. Drive shards are appropriate only when explicitly authorized recovery across runtime loss is worth the added I/O and storage. Final verified full-scope artifacts are promoted separately.
+
+### Does resuming Notebook 23 change the resulting representation corpus?
+
+It should not. Resume is allowed only when the source artifact set, CLIP model, processor, sampling configuration, schema, and checkpoint fingerprints are compatible. Completed videos are reused; incompatible shards must not be merged.
 
 ---
 
@@ -139,6 +219,26 @@ Training loss and downstream semantic usefulness can favor different epochs. Ret
 ### How is the Notebook 24 model selected?
 
 Training control monitors validation total loss, while the retained E002 model is selected using validation candidate top-1 accuracy with candidate mean reciprocal rank as a tie-breaker. Test annotations are excluded from selection.
+
+### Why can two experiments use checkpoints from the same training trajectory?
+
+Checkpoint selection is itself a scientific decision. Two experiments may share training history and retained epoch checkpoints yet preserve different selected models because they apply different validation-only selection rules. Each experiment records the rule and selected-model fingerprint explicitly.
+
+### Are E001 and E002 separate training trajectories?
+
+They represent separate experiment identities because their model-selection criteria differ. Provenance checks determine whether particular checkpoints are byte-for-byte or tensor-for-tensor equivalent; names alone are never used to assume equivalence.
+
+### What is the difference between an epoch checkpoint and `selected_student_model.pt`?
+
+An epoch checkpoint is a resumable or evaluable snapshot from a specific epoch. `selected_student_model.pt` is the promoted model chosen by the experiment's declared selection rule. Downstream notebooks use the selected-model fingerprint rather than guessing the source epoch from a filename.
+
+### Why does Notebook 24 separate the training monitor from the selection metric?
+
+The training monitor supports optimization control and health checks, while the selection metric chooses the retained scientific model. Keeping them separate allows the project to ask whether the lowest loss checkpoint is also the most useful semantically without using test data.
+
+### What happens if training finishes but artifact promotion fails?
+
+The local run may still contain recoverable checkpoints and reports, but the experiment stage is not complete until required artifacts are copied, checksum-verified, and recorded in the manifest and registry. A partial promotion must not be presented as a completed stage.
 
 ### Can Notebook 24 resume after a Colab disconnect?
 
@@ -164,21 +264,69 @@ Its primary outputs are 256-dimensional segment and video latent representations
 
 No. Notebook 25 proves that the selected model can generate complete, finite, correctly shaped, fingerprinted representations. Teacher-agreement diagnostics are informative, but controlled semantic recognition belongs to Notebook 26 and VideoQA evaluation belongs to Notebook 27.
 
+### How does Notebook 25 prove which selected model generated the representations?
+
+It records the selected-model file checksum, model-state and configuration fingerprints, source epoch when available, upstream artifact identities, and representation configuration. Provenance should be confirmed from those fields rather than from the experiment folder name alone.
+
+### Why are Notebook 25 inference shards local by default?
+
+Local shards provide efficient recovery during the active runtime without creating many persistent intermediate files. Only an explicitly authorized full run may persist its validated final representation stage or Drive-based recovery shards.
+
+### Can Notebook 25 resume after a disconnect?
+
+Yes, when compatible shards and a checkpoint manifest are available. Resume validation must confirm the selected model, dataset scope, segment and CLIP-video artifact sets, schema, dimensions, and inference configuration before reusing completed work.
+
+### Why is the frame-level latent archive optional?
+
+The primary downstream interfaces use segment- and video-level representations. Frame-level latents can be large and are not required for the current Notebook 26 or Notebook 27 workflow, so they should be saved only for a defined analysis that needs them.
+
+### Why are test diagnostics disabled in Notebook 25?
+
+Representation generation may cover the test videos because Notebook 27 needs test representations, but labels must not be used to compute test diagnostics during representation development. This separates data preparation from test-set model evaluation.
+
+### Which Notebook 25 artifacts are the essential interface?
+
+The four segment/video latent and semantic representation tables are the primary data products. A concise manifest, configuration or fingerprint record, validation summary, and experiment-stage record are needed to prove compatibility and completion. Optional frame archives, verbose per-record diagnostics, and temporary shards should be retained only when they serve a defined recovery or analysis purpose.
+
 ---
 
 ## Semantic Recognition Evaluation (Notebook 26)
 
 ### What does Notebook 26 do?
 
-[Notebook 26](26_Semantic_Recognition_Evaluation.md) evaluates cached reference and student representations using candidate-answer discrimination, retrieval, teacher agreement, embedding-health, geometry, paired comparisons, and uncertainty estimates.
+[Notebook 26](26_Semantic_Recognition_Evaluation.md) evaluates one experiment's cached student semantic representations against the fixed CLIP video benchmark using candidate-answer discrimination, retrieval, teacher agreement, embedding health, geometry, and paired benchmark diagnostics.
 
-### Why is a matched control still needed in Notebook 26?
+### What happened to the R0, S0, and S1 labels?
 
-Comparing the teacher-guided student only with frozen CLIP does not isolate the effect of semantic distillation. A matched reconstruction-only student is needed to determine whether teacher guidance caused an improvement over the same architecture and data without semantic loss.
+They were removed because they mixed shared benchmarks, experimental models, and future ablations into one condition-label system. Notebook 26 now uses descriptive names: the fixed `clip_video_benchmark` and the selected experiment's `experiment_student_semantic` representation. A reconstruction-only model is registered as its own experiment.
+
+### Is the CLIP benchmark another experiment?
+
+No. It is a shared, fixed reference produced by Notebook 23. Notebook 26 uses it to characterize one experiment's student representation, but the benchmark does not receive an experiment ID and is not treated as a competing trained student.
+
+### Does Notebook 26 compare experiments?
+
+No. It produces validation metrics and within-experiment benchmark diagnostics for one experiment at a time. Notebook 28 is the sole stage responsible for verifying comparability and comparing E001, E002, and later experiments.
+
+### Why does Notebook 26 still compute experiment-minus-benchmark differences?
+
+Paired differences summarize how one experiment behaves relative to the same fixed CLIP benchmark on identical validation examples. They are diagnostic measurements, not the final comparison among experiments and not causal evidence about a training choice.
+
+### Is Notebook 26 candidate top-1 accuracy the final VideoQA result?
+
+No. It is a validation diagnostic based on similarity between cached video representations and five question-answer text candidates. Formal held-out VideoQA evaluation, including the authorized test split and any learned prediction interface, belongs to Notebook 27.
+
+### Why does Notebook 26 withhold test diagnostics?
+
+Notebook 26 is a validation-stage characterization tool. Keeping test labels hidden prevents semantic diagnostics from influencing experiment selection before Notebook 27 performs the frozen downstream evaluation.
 
 ### Does Notebook 26 require a GPU?
 
 Notebook 26 primarily evaluates cached representations and generally does not require the expensive video decoding and model inference used by Notebooks 23–25. A GPU may accelerate some operations, but the notebook should remain feasible on a CPU for ordinary evaluation scopes.
+
+### Must Notebook 26 be rerun after terminology changes?
+
+Not necessarily. Renaming presentation labels does not invalidate already verified numeric results. Persisted artifacts retain their historical schema and checksums; future runs use the corrected descriptive labels. A rerun is needed only when the scientific inputs, scope, calculations, or required artifact interface change.
 
 ---
 
@@ -188,6 +336,22 @@ Notebook 26 primarily evaluates cached representations and generally does not re
 
 Notebook 27 will evaluate representation-based VideoQA using explicitly selected latent or semantic video representations. It is expected to adapt the Part 1 Notebook 07 evaluation approach while enforcing the Part 2 experiment manifests, representation identities, and test-authorization rules.
 
+### Why must Notebook 27 identify latent and semantic representations explicitly?
+
+The 256-dimensional latent and 512-dimensional semantic representation have different meanings and interfaces. Dimension alone should not be used to infer which family is being evaluated; the configuration and manifest must name it directly.
+
+### What is the difference between parameter-free and learned VideoQA evaluation?
+
+Parameter-free evaluation ranks CLIP-compatible question-answer text using similarity to a video representation. A learned prediction head introduces supervised task adaptation. Notebook 27 should report these separately because they answer different scientific questions.
+
+### When may Notebook 27 use the test split?
+
+Only after the experiment configuration, selected model, representation family, and evaluation procedure are frozen and the notebook explicitly authorizes test evaluation. Test results must not feed back into checkpoint or hyperparameter selection.
+
+### Does Notebook 27 evaluate one experiment or all experiments?
+
+One experiment at a time. It writes metrics tied to that experiment's selected model and Notebook 25 representation fingerprints. Notebook 28 later discovers and compares eligible completed experiments.
+
 ---
 
 ## Comparative Analysis (Notebook 28)
@@ -195,3 +359,19 @@ Notebook 27 will evaluate representation-based VideoQA using explicitly selected
 ### What will Notebook 28 do?
 
 Notebook 28 will discover eligible experiment manifests and compare completed experiments, conditions, ablations, uncertainty, runtime, and limitations. It is expected to adapt the comparative role of Part 1 Notebook 08 without treating notebook stages as separate experiments.
+
+### Why are formal comparisons deferred to Notebook 28?
+
+Deferral keeps Notebooks 24–27 focused on producing one internally valid experiment record. Notebook 28 can then apply the same inclusion rules, metric definitions, uncertainty methods, and reporting format across every eligible experiment.
+
+### How will Notebook 28 decide whether experiments are comparable?
+
+It should verify shared dataset scope, split policy, artifact-set identities, representation definitions, metric schemas, test authorization, and relevant configuration fingerprints. Differences that are intentional experimental factors are reported; uncontrolled differences may disqualify a direct comparison.
+
+### What happens when an experiment is incomplete or incompatible?
+
+Notebook 28 should exclude it from the affected comparison and report the reason rather than filling missing values, silently mixing scopes, or treating a partial run as equivalent to a completed experiment.
+
+### Can Notebook 28 make causal claims?
+
+Only when the compared experiments form an appropriate controlled design and differ in the factor being studied. Statistical significance cannot repair confounding caused by different data, architectures, optimization budgets, selection policies, or evaluation scopes.
