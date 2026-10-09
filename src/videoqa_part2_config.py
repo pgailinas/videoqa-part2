@@ -36,7 +36,9 @@
 #      VIDEOQA_PART2_DRIVE_ROOT / "shared".
 #   6. Experiment-specific artifacts live under
 #      VIDEOQA_PART2_DRIVE_ROOT / "experiments" / EXPERIMENT_ID_LABEL.
-#   7. Part 2 configuration does not reference Part 1 Google Drive data.
+#   7. The immutable Part 1 NExT-QA archive is the sole, narrowly scoped
+#      external Google Drive dataset input. It is read only and is never a
+#      Part 2 write destination.
 #
 # Shared CLIP text and video representations are intentionally
 # stored outside individual experiment folders. Prediction and
@@ -138,6 +140,14 @@ PROJECT_ARTIFACTS_LOCAL_ARCHIVE = (
 # Source archive filenames.
 NEXTQA_COMBINED_ARCHIVE_NAME = (
     "NExTVideo_combined.zip"
+)
+
+# Authoritative read-only NExT-QA video source maintained by Part 1. This
+# external dataset input must not be passed through validate_part2_drive_path(),
+# which protects Part 2 persistent write destinations only.
+NEXTQA_COMBINED_DRIVE_ARCHIVE = Path(
+    "/content/drive/MyDrive/VideoQA_Project/"
+    "NExT-QA/releases/NExTVideo_combined.zip"
 )
 
 # ============================================================

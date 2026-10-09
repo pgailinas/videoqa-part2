@@ -74,7 +74,7 @@ The safe defaults make accidental expensive computation and persistent overwrite
 
 ### Where should the original NExT-QA video archive be stored?
 
-The Part 2 copy of `NExTVideo_combined.zip` belongs under `VideoQA_Part2/releases/`. Notebooks may restore videos into temporary local runtime storage, but they should not create another persistent copy inside each shared artifact set or experiment.
+The authoritative archive is the existing immutable Part 1 file at `/content/drive/MyDrive/VideoQA_Project/NExT-QA/releases/NExTVideo_combined.zip`. Part 2 treats it as a narrowly scoped read-only external dataset input and falls back to the configured public Hugging Face archive when the Drive source is unavailable. Restoration copies the source archive into temporary local runtime storage before extraction; Part 2 does not maintain another persistent copy in its shared artifact sets or experiments.
 
 ### Does a successful notebook run imply that every generated file is scientifically necessary?
 

@@ -135,6 +135,8 @@ Shared Part 2 paths, architecture settings, filenames, schemas, validation toler
 src/videoqa_part2_config.py
 ```
 
+The same module defines the authoritative read-only Part 1 NExT-QA archive input at `/content/drive/MyDrive/VideoQA_Project/NExT-QA/releases/NExTVideo_combined.zip`. This is a narrowly scoped dataset dependency, not a Part 2 artifact or write destination. The configured public Hugging Face archive remains the fallback when that Drive source is unavailable.
+
 Notebook Step 0 cells should contain only run-specific controls that may change between executions, such as:
 
 - development versus full-dataset scope;
@@ -168,11 +170,10 @@ The isolated persistent-storage root is organized into versioned shared sets and
 ├── experiments/E001_TotalLossSelection
 ├── experiments/E002_SemanticSelection
 ├── development/legacy_dev100
-├── analysis/notebook_28
-└── releases
+└── analysis/notebook_28
 ```
 
-Part 2 notebooks must not read from or write to the Part 1 `VideoQA_Project` Google Drive directory.
+Part 2 notebooks must never write to the Part 1 `VideoQA_Project` Google Drive directory. Their only authorized dependency beneath that directory is read-only access to the immutable NExT-QA archive named above. Every Part 2 cache, artifact, representation, model, report, manifest, registry, and experiment output remains under the established Part 2 locations.
 
 ## Local Environment
 

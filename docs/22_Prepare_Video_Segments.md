@@ -59,7 +59,7 @@ These values come from the dedicated Part 2 configuration. The generator uses `D
 
 ## 4. Required Inputs
 
-- NExT-QA videos: `NExTVideo_combined.zip`
+- NExT-QA videos: the immutable Part 1 archive at `/content/drive/MyDrive/VideoQA_Project/NExT-QA/releases/NExTVideo_combined.zip`, with the configured public Hugging Face archive as fallback
 - NExT-QA annotations: `train.csv`, `val.csv`, and `test.csv`
 - Run configuration: `src/videoqa_part2_config.py` and Notebook Step 0
 
@@ -86,7 +86,7 @@ The following diagram summarizes the notebook workflow, including the required i
 
 ### 5.2 Dataset Restoration
 
-Initialization first reuses a local cache containing the expected 5,440 MP4 files. For a missing or incomplete cache, it copies `/content/drive/MyDrive/VideoQA_Part2/releases/NExTVideo_combined.zip` when available; otherwise it downloads the combined archive from the configured public Hugging Face source. Videos are extracted into `/content/videoqa-part2/datasets/NExT-QA/videos`. The temporary local archive is deleted afterward; the Drive source archive is retained.
+Initialization first reuses a local cache containing the expected 5,440 MP4 files. For a missing or incomplete cache, it copies the immutable Part 1 archive at `/content/drive/MyDrive/VideoQA_Project/NExT-QA/releases/NExTVideo_combined.zip` into temporary local runtime storage when available; otherwise it downloads the combined archive from the configured public Hugging Face source. Videos are extracted into `/content/videoqa-part2/datasets/NExT-QA/videos`. The temporary local archive is deleted afterward; the read-only Drive source archive is never altered.
 
 ### 5.3 Video Segmentation Strategy
 

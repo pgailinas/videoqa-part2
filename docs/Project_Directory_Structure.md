@@ -7,13 +7,14 @@ nav_order: 1
 
 ## Overview
 
-The VideoQA Part 2 project uses three complementary storage locations:
+The VideoQA Part 2 project uses four complementary storage roles:
 
 1. **GitHub Repository** — version-controlled notebooks, source code, documentation, configuration, and lightweight dataset support files.
 2. **Hugging Face Dataset Repository** — public archives used to restore large tutorial resources.
-3. **Google Drive Project Storage** — persistent shared artifacts, experiment folders, checkpoints, representations, and evaluation results.
+3. **Part 1 Google Drive Dataset Source** — the immutable NExT-QA video archive used only as a read-only external input.
+4. **Part 2 Google Drive Project Storage** — persistent shared artifacts, experiment folders, checkpoints, representations, and evaluation results.
 
-Temporary notebook outputs are written inside the active runtime. Persistent writes are restricted to the Part 2 Google Drive root. Shared upstream artifacts are generated once per exact configuration, stored as versioned artifact sets, and reused by compatible experiments. Every controlled experiment receives one uniquely identified end-to-end folder.
+Temporary notebook outputs are written inside the active runtime. Persistent writes are restricted to the Part 2 Google Drive root. The only authorized Part 1 dependency is read-only access to `/content/drive/MyDrive/VideoQA_Project/NExT-QA/releases/NExTVideo_combined.zip`; the configured public Hugging Face archive remains the fallback. Shared upstream artifacts are generated once per exact configuration, stored as versioned artifact sets, and reused by compatible experiments. Every controlled experiment receives one uniquely identified end-to-end folder.
 
 This document defines the active directory structure. The October 2026 migration inventoried 231 included files, copied them into the canonical structure, and independently verified their sizes and SHA-256 checksums. The pre-migration tree remains a temporary rollback source until configuration and notebook execution checks are complete.
 
@@ -120,8 +121,6 @@ The persistent Part 2 root is:
 
 ```text
 VideoQA_Part2/
-├── releases/
-│   └── NExTVideo_combined.zip
 ├── shared/
 │   ├── shared_artifact_registry.json
 │   ├── notebook_21_clip_text/
@@ -175,7 +174,6 @@ VideoQA_Part2/
 
 | Directory | Purpose |
 |---|---|
-| `releases/` | Optional persistent copy of the NExT-QA restoration archive. |
 | `development/legacy_dev100/` | Verified historical development artifacts retained outside formal experiments. |
 | `shared/` | Versioned Notebook 21–23 artifact sets that may be reused by compatible experiments. |
 | `shared_artifact_registry.json` | Registry of shared artifact-set IDs, producing notebooks, configuration fingerprints, manifests, and status. |
@@ -194,7 +192,7 @@ Notebook 28 is stored outside any single experiment because it discovers and com
 
 | Artifact class | Storage | Reason |
 |---|---|---|
-| NExT-QA archive and support files | `releases/` or runtime dataset cache | Dataset restoration rather than an experimental result |
+| NExT-QA video archive | Read-only Part 1 source or public Hugging Face fallback; temporary runtime copy and extracted cache | External dataset restoration rather than a Part 2 artifact |
 | CLIP question-answer representations | `shared/notebook_21_clip_text/<artifact_set_id>/` | Reused when the model, text template, tokenizer, and annotation configuration match |
 | Segment metadata | `shared/notebook_22_segments/<artifact_set_id>/` | Reused when the dataset version and segmentation policy match |
 | CLIP video teacher representations | `shared/notebook_23_clip_video/<artifact_set_id>/` | Reused when the source segment set, vision model, preprocessing, and frame-sampling policy match |
@@ -323,16 +321,16 @@ Detailed configuration, artifacts, and results remain in each experiment's manif
 
 ## Relationship Between Storage Locations
 
-| GitHub Repository | Hugging Face Dataset Repository | Google Drive Project Storage |
-|---|---|---|
-| Version-controlled notebooks | Public tutorial archives | Shared upstream artifacts |
-| Shared Python modules | NExT-QA video archive | Experiment manifests and registry |
-| Dataset metadata and annotations | Project restoration archive | Checkpoints and selected models |
-| Documentation and diagrams | Anonymous public downloads | Student representations |
-| Configuration and path helpers | Large-file distribution | Semantic and VideoQA results |
-| Source history | — | Cross-experiment analysis |
+| GitHub Repository | Hugging Face Dataset Repository | Part 1 Read-Only Dataset Source | Part 2 Google Drive Storage |
+|---|---|---|---|
+| Version-controlled notebooks | Public tutorial archives | Immutable NExT-QA video archive | Shared upstream artifacts |
+| Shared Python modules | NExT-QA video archive fallback | — | Experiment manifests and registry |
+| Dataset metadata and annotations | Project restoration archive | — | Checkpoints and selected models |
+| Documentation and diagrams | Anonymous public downloads | — | Student representations |
+| Configuration and path helpers | Large-file distribution | — | Semantic and VideoQA results |
+| Source history | — | — | Cross-experiment analysis |
 
-Notebooks connect the three environments. They execute version-controlled code from GitHub, restore public resources from a local cache, Google Drive, or Hugging Face, write temporary outputs locally, and promote only validated artifacts to Google Drive.
+Notebooks connect these storage roles. They execute version-controlled code from GitHub, restore NExT-QA videos from a local cache, the read-only Part 1 archive, or the Hugging Face fallback, write temporary outputs locally, and promote only validated artifacts to Part 2 Google Drive storage.
 
 ## Legacy Artifact Transition
 
@@ -381,7 +379,8 @@ The configuration and Notebooks 21–26 use shared-set and experiment-aware help
 ## Important Rules
 
 - GitHub is authoritative for code and documentation.
-- Google Drive is authoritative for persistent generated artifacts.
+- The Part 1 NExT-QA archive is an immutable, read-only external dataset input.
+- Part 2 Google Drive storage is authoritative for persistent generated artifacts.
 - Hugging Face is used for public large-file distribution.
 - Shared artifact sets and experiment-specific artifacts remain separate.
 - Notebooks 21–23 generate a new shared set only when their exact inputs or configuration change.
