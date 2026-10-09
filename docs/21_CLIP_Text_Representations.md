@@ -34,6 +34,8 @@ NExT-QA annotations provide the only ground-truth labels used by this workflow. 
 
 Notebook 21 constructs the NExT-QA question-answer candidate records, encodes them with the frozen CLIP text encoder, validates the resulting representation dataset, and saves the completed artifacts. It does not process video files, generate video segments, train a model, or produce VideoQA predictions.
 
+The completed text representations are consumed by Notebook 24 for validation-only semantic checkpoint selection, Notebook 26 for semantic recognition evaluation, and Notebook 27 for formal VideoQA evaluation.
+
 The notebook operates under these experimental boundaries:
 
 - NExT-QA annotations are the only ground-truth source.
