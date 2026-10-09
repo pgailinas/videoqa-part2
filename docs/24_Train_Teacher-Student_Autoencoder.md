@@ -27,7 +27,7 @@ For each eight-frame segment, the student:
 
 The training objective combines frame reconstruction with semantic distillation. Notebook 24 retains every epoch model and evaluates each retained checkpoint using validation-only CLIP question-answer representations produced within Part 2. The final student model is selected by candidate-answer discrimination rather than reconstruction loss or teacher cosine similarity alone.
 
-The selected model, validation reports, checkpoint-selection evidence, configuration, fingerprints, figures, and artifact manifest are passed to Notebook 25 for full student-representation generation and validation.
+The minimized handoff passed to Notebook 25 contains the selected model, training history, checkpoint-selection evidence, selected-model reconstruction and teacher-agreement metrics, a training summary, and an artifact manifest. Configuration and compatibility fingerprints are embedded in the selected-model artifact rather than duplicated as standalone outputs.
 
 ## 2. Scope and Dependencies
 
@@ -68,7 +68,7 @@ Part 2 CLIP text representations provide the validation questions and five answe
 
 ### 2.2 Downstream Dependencies
 
-Notebook 25 consumes the selected student model, training configuration, validation evidence, and compatibility fingerprints. It applies the frozen model to the configured dataset scope and produces standardized frame-, segment-, semantic-, and video-level representations.
+Notebook 25 consumes `selected_student_model.pt`; the model artifact contains the architecture, active training configuration, selection result, and compatibility fingerprints needed to restore and validate it. The remaining Notebook 24 reports provide audit and provenance evidence rather than additional model inputs.
 
 Notebooks 26 and 27 consume the validated Notebook 25 representations for semantic-recognition diagnostics and representation-based VideoQA experiments.
 
@@ -189,16 +189,21 @@ Mixed-precision overflow is handled by dynamic gradient scaling. An optimizer up
 
 ## 4. Required Inputs
 
-Notebook 24 requires:
+Notebook 24 uses the minimized input contract shown in the workflow diagram:
 
-- the shared Part 2 configuration module;
-- Notebook 22 standardized segment metadata and its fingerprint;
-- Notebook 23 exact frame assignments, segment-level CLIP teacher representations, validation report, and fingerprints;
-- Part 2 CLIP question-and-answer text representations used for validation-only semantic checkpoint selection;
-- NExT-QA videos referenced by the selected training and validation inventories;
-- a CUDA-capable runtime for training;
-- Google Drive access when persistent checkpoints or artifact promotion are enabled; and
-- explicit promotion authorization for persistent final artifacts.
+| Input group | Required files or controls | Use |
+|---|---|---|
+| NExT-QA videos | `NExTVideo_combined.zip` | Source frames for training and validation |
+| Q-A text | `clip_text_representations.csv` | Validation-only semantic checkpoint selection |
+| Segment metadata | `training_metadata.csv` | Segment identities, splits, boundaries, and video references |
+| CLIP video targets | `clip_video_segment_representations.csv` | Ordered frame assignments and normalized 512-dimensional teacher targets |
+| CLIP video validation | `clip_video_representation_validation.csv` | Upstream coverage, schema, and integrity gate |
+| CLIP video summary | `clip_video_representation_summary.csv` | Upstream representation provenance and run summary |
+| Shared lifecycle | `shared_artifact_manifest.json`, `shared_artifact_registry.json` | Resolve and verify immutable Notebook 21–23 artifact sets |
+| Experiment lifecycle | `experiment_manifest.json`, `experiment_registry.json` | Resume or verify the selected experiment when it already exists |
+| Run configuration | `videoqa_part2_config.py` and Notebook Step 0 | Architecture, optimization, scope, checkpoint, and persistence controls |
+
+A CUDA-capable runtime is required for training. Google Drive access is required only when persistent checkpoints or experiment-stage promotion are enabled.
 
 The Notebook 23 video-level teacher representation is not used to update the student. Test annotations are not required or permitted for checkpoint selection.
 
@@ -223,8 +228,8 @@ The Notebook 23 video-level teacher representation is not used to update the stu
 13. Train through the configured epoch limit, validate after every epoch, retain every epoch model, and save resumable state.
 14. Evaluate every retained checkpoint using the same validation questions and answer candidates, then restore the semantic-selected model.
 15. Evaluate reconstruction and teacher agreement for the selected model and inspect representative best, median, and worst validation segments.
-16. Save and verify the selected model, reports, figures, configuration, fingerprints, and artifact manifest.
-17. Promote eligible full-dataset artifacts to Google Drive.
+16. Save, reload, and verify the seven-file local handoff. Pairing, split-isolation, smoke-test, aggregate-validation, and representative-reconstruction diagnostics remain in memory or notebook display rather than becoming duplicate downstream files.
+17. Promote and verify the completed experiment-training stage only when full training and persistent writes are both enabled.
 18. Apply final completion gates and summarize the Notebook 25 handoff.
 
 ### 5.1 Exact Pairing and Split Isolation
@@ -300,7 +305,7 @@ Notebook 24 cannot declare completion unless all required gates pass:
 12. available resumable checkpoints; and
 13. successful persistent promotion when promotion is required.
 
-Representative visualizations provide qualitative reconstruction evidence only. They do not independently establish semantic correctness or downstream VideoQA utility.
+Representative visualizations remain notebook diagnostics and provide qualitative reconstruction evidence only. They are not part of the downstream artifact contract and do not independently establish semantic correctness or downstream VideoQA utility.
 
 ## 7. Generated Artifacts
 
@@ -313,26 +318,19 @@ Local artifacts are written beneath:
   <experiment>/notebook_24_training/artifacts/
 ```
 
-The verified artifact set contains:
+The verified downstream artifact set contains exactly seven files:
 
 | Artifact | Purpose |
 |---|---|
 | `models/selected_student_model.pt` | Semantic-selected student model and compatibility metadata |
-| `reports/teacher_student_pairing_validation.csv` | Pairing, provenance, frame, source, dimension, and fingerprint checks |
-| `reports/split_isolation_validation.csv` | Training, validation, and test isolation checks |
-| `reports/training_smoke_test_validation.csv` | Forward, backward, update, numerical, and checkpoint smoke-test results |
 | `reports/training_history.csv` | Epoch-level training and validation history |
 | `reports/semantic_checkpoint_selection.csv` | Validation semantic metrics and selection status for every retained epoch |
 | `reports/epoch_checkpoint_inventory.csv` | Retained epoch paths, sizes, and availability checks |
 | `reports/reconstruction_and_teacher_agreement_metrics.csv` | Segment-level validation metrics for the selected model |
-| `reports/validation_metric_summary.csv` | Aggregate reconstruction and teacher-agreement statistics |
-| `reports/selected_model_validation.csv` | Coverage, duplication, split, finiteness, and normalization checks |
-| `reports/representative_reconstruction_metrics.csv` | Metrics for the representative validation segments |
-| `reports/training_configuration.json` | Fingerprinted architecture, objective, optimization, selection, and execution settings |
-| `reports/input_fingerprints.json` | Source, teacher, inventory, split-selection, and configuration fingerprints |
 | `reports/teacher_student_training_summary.csv` | Machine-readable completion and handoff summary |
-| `reports/artifact_manifest.csv` | Artifact relative paths, sizes, and SHA-256 values |
-| `reconstructions/*.png` | Representative original-versus-reconstruction figures |
+| `reports/artifact_manifest.csv` | Names, paths, sizes, and SHA-256 values for the other six handoff files |
+
+Detailed pairing gates, split-isolation checks, smoke-test results, aggregate validation, selected-model checks, resolved configuration, fingerprints, and representative reconstructions are retained in memory, embedded in the model/summary, or displayed in the notebook. They are not duplicated as separate downstream artifacts.
 
 Working checkpoints are stored separately beneath:
 
@@ -350,7 +348,7 @@ Eligible validated artifacts are promoted to:
   <experiment>/notebook_24_training/artifacts/
 ```
 
-Artifact promotion is distinct from working checkpoint storage. It occurs only when full-training mode, explicit persistent-write authorization, local verification, and all required completion conditions permit it. Files are verified by size and SHA-256 checksum before the Notebook 24 stage is marked complete in `experiment_manifest.json`.
+Artifact promotion is distinct from working checkpoint storage. It occurs only when full-training mode, explicit persistent-write authorization, local verification, and all required completion conditions permit it. Files are verified by size and SHA-256 checksum before the Notebook 24 stage is marked complete in `experiment_manifest.json`; `experiment_registry.json` is then updated to reference the verified experiment manifest. These two lifecycle files are conditional updates, not unconditional local outputs.
 
 ### 7.3 Downstream Consumers
 

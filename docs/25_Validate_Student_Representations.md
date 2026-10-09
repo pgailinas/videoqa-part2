@@ -24,7 +24,7 @@ The notebook preserves two representation families:
 - the 256-dimensional internal latent representation used by the autoencoder reconstruction pathway; and
 - the normalized 512-dimensional semantic representation produced by the student projection head in the frozen Contrastive Language–Image Pretraining (CLIP)-compatible space.
 
-It generates both segment-level and video-level representations, verifies their coverage and integrity, computes authorized diagnostic evidence, and saves a fingerprinted artifact set for Notebook 26 semantic-recognition experiments and Notebook 27 representation-based Video Question Answering (VideoQA).
+It generates both segment-level and video-level representations, verifies their coverage and integrity, computes authorized diagnostic evidence, and publishes the minimized seven-file handoff shown in the workflow diagram for Notebook 26 semantic-recognition experiments and Notebook 27 representation-based Video Question Answering (VideoQA).
 
 The internal latent and semantic representations remain separate because they support different experimental questions. Teacher agreement measures imitation of the frozen CLIP target, while reconstruction quality measures retained visual detail. Neither measurement independently establishes semantic correctness.
 
@@ -39,7 +39,7 @@ Notebook 25:
 - verifies compatibility among the model, source data, frame assignments, fingerprints, and active representation configuration;
 - runs the frozen student in inference-only mode on the exact persisted frame assignments;
 - generates segment latent and segment semantic representations;
-- optionally retains ordered frame latents;
+- optionally retains ordered frame latents in internal working storage;
 - aggregates segment representations into deterministic video-level representations;
 - validates schemas, coverage, identities, values, normalization, aggregation, and provenance;
 - computes embedding-health, reconstruction, and authorized teacher-agreement diagnostics;
@@ -77,7 +77,7 @@ The selected model is resolved from the same canonical experiment:
   <experiment>/notebook_24_training/artifacts/models/selected_student_model.pt
 ```
 
-The experiment manifest and Notebook 24 artifact manifest provide the selected epoch, model fingerprint, size, and SHA-256 checksum. Notebook 25 refuses a mismatch.
+The selected-model payload and experiment manifest provide the architecture metadata, selected epoch, model fingerprint, size, and SHA-256 checksum. Notebook 25 refuses a mismatch.
 
 ### 2.3 Downstream Consumers
 
@@ -107,7 +107,7 @@ Step 0 selects the experiment and execution scope:
 | `SOURCE_CLIP_VIDEO_ARTIFACT_SET_ID` | Selects the Notebook 23 shared set. |
 | `RUN_FULL_REPRESENTATION_GENERATION` | Chooses development or complete generation. |
 | `DEVELOPMENT_VIDEO_COUNT_PER_SPLIT` | Sets development videos per split. |
-| `SAVE_FRAME_LATENT_ARCHIVE` | Optionally retains frame-level latent tensors. |
+| `SAVE_FRAME_LATENT_ARCHIVE` | Optionally retains frame-level latent tensors in internal working storage; it does not add a downstream output artifact. |
 | `ENABLE_TEST_DIAGNOSTICS` | Separately authorizes test diagnostics. |
 | `REQUIRE_CUDA` | Requires GPU inference when enabled. |
 | `VERBOSE` | Controls detailed progress output. |
@@ -135,7 +135,7 @@ Stable implementation settings remain centralized in `videoqa_part2_config.py`:
 | Teacher-agreement splits | `train`, `val` |
 | Random seed | 42 |
 
-Deterministic PyTorch and cuDNN behavior, TF32 policy, mixed precision, pinned memory, batching, and worker settings are recorded in each stage configuration artifact.
+Deterministic PyTorch and cuDNN behavior, TF32 policy, mixed precision, pinned memory, batching, and worker settings are recorded in the summary provenance and compatibility fingerprints.
 
 ### 3.1 Representation Families
 
@@ -163,17 +163,19 @@ Promotion occurs only after model compatibility, scope, inference, aggregation, 
 
 ## 4. Required Inputs
 
-- Shared Part 2 configuration from `src/videoqa_part2_config.py`.
-- Run-specific execution controls from Notebook 25 Step 0.
-- Restored NExT-QA source videos.
-- Notebook 22 standardized segment metadata and source fingerprint.
-- Notebook 23 segment representation data containing exact `sampled_frame_indices` and normalized teacher targets.
-- Notebook 23 validation report and summary evidence.
-- Notebook 24 `selected_student_model.pt` or a permitted compatible development checkpoint.
-- Notebook 24 architecture metadata, training configuration, validation evidence, and compatibility fingerprints.
-- A compatible PyTorch runtime; CUDA is used for efficient mixed-precision inference when available and required by the active execution policy.
-- Google Drive access when upstream artifacts or resumable inference shards are stored there.
-- Explicit write authorization for persistent representation promotion.
+The public inputs are intentionally minimized and match the workflow diagram. Shared lifecycle files are listed once even when they establish provenance for more than one upstream artifact family.
+
+| Input group | Required files or resources | Purpose |
+|---|---|---|
+| NExT-QA videos | `NExTVideo_combined.zip` | Restores the source videos used for exact persisted frame decoding. |
+| Segment metadata | `training_metadata.csv` | Supplies segment identities, splits, temporal bounds, and source-video paths. |
+| CLIP video targets | `clip_video_segment_representations.csv`<br>`clip_video_representation_validation.csv`<br>`clip_video_representation_summary.csv` | Supplies exact frame assignments, normalized teacher targets, and validated upstream evidence. |
+| Selected model | `selected_student_model.pt` | Supplies the frozen student weights plus architecture and compatibility metadata. |
+| Shared lifecycle | `shared_artifact_manifest.json`<br>`shared_artifact_registry.json` | Resolves and verifies the Notebook 22 and Notebook 23 shared artifact sets. |
+| Experiment lifecycle | `experiment_manifest.json`<br>`experiment_registry.json` | Resolves the selected Notebook 24 model and records stage status. |
+| Run configuration | `videoqa_part2_config.py` and Notebook Step 0 | Supplies stable settings and run-specific scope, diagnostic, resume, and write controls. |
+
+A compatible PyTorch runtime is required; CUDA is used for efficient mixed-precision inference when available and required by policy. Google Drive access is required only when an upstream artifact set or resumable shard store is located there. Explicit write authorization is required for persistent promotion.
 
 NExT-QA question-answer annotations and Notebook 21 text representations are not required by Notebook 25. They are consumed by later evaluation notebooks.
 
@@ -183,7 +185,7 @@ NExT-QA question-answer annotations and Notebook 21 text representations are not
   <img src="images/workflows/25_Validate_Student_Representations_workflow.png" width="800" alt="Notebook 25 student representation generation and validation workflow">
 </a>
 
-1. **Step 0 — Configure Student Representation Generation:** define run-specific scope, diagnostic, resume, archive, and promotion controls.
+1. **Step 0 — Configure Student Representation Generation:** define run-specific scope, diagnostic, resume, internal frame-latent retention, and promotion controls.
 2. **Step 1 — Initialize Environment and Restore Dataset:** clone the project environment, load shared configuration, mount Google Drive, and restore or verify the NExT-QA video cache.
 3. **Step 2 — Load Notebook 22, Notebook 23, and Notebook 24 Inputs:** load source metadata, teacher artifacts, and the selected student-model payload.
 4. **Step 3 — Define Student Representation Configuration:** resolve the architecture, diagnostic policy, artifact paths, shard paths, and configuration fingerprint.
@@ -196,7 +198,7 @@ NExT-QA question-answer annotations and Notebook 21 text representations are not
 11. **Step 10 — Aggregate Segment Representations to Video Level:** independently aggregate the latent and semantic feature families using their configured rules.
 12. **Step 11 — Validate Representation Coverage, Schemas, and Values:** verify coverage, identities, split membership, ordering, dimensions, finite values, normalization, duplicates, and aggregation reproducibility.
 13. **Step 12 — Compute Embedding-Health and Teacher Diagnostics:** generate embedding-health, reconstruction, and authorized teacher-agreement evidence without exposing unauthorized test metrics.
-14. **Step 13 — Save, Reload, and Verify Local Artifacts:** save the representation and report files, reload them, verify their schemas and fingerprints, and produce the artifact manifest.
+14. **Step 13 — Save, Reload, and Verify Local Artifacts:** save the four representation files, validation report, summary, and artifact manifest; reload them and verify their schemas, provenance, sizes, and fingerprints.
 15. **Step 14 — Promote Eligible Artifacts to Google Drive:** apply dataset-mode, completion-gate, and explicit-write controls before any persistent promotion.
 16. **Step 15 — Apply Completion Gates and Summarize Handoff:** validate final completion and declare Notebook 26 and Notebook 27 readiness.
 
@@ -223,7 +225,7 @@ Shards for a persistent run are stored under:
   <experiment>/notebook_25_representations/shards
 ```
 
-The optional frame-latent archive is controlled by Step 0. Segment latents, segment semantics, permitted reconstruction metrics, and permitted teacher-agreement diagnostics are retained in each compatible resumable shard.
+Optional frame latents are controlled by Step 0 and remain in internal working or resumable-shard storage. They are not part of the minimized downstream handoff. Segment latents, segment semantics, permitted reconstruction metrics, and permitted teacher-agreement diagnostics are retained in each compatible resumable shard.
 
 ### 5.4 Aggregation Rules
 
@@ -285,18 +287,10 @@ Authorized full-scope artifacts are promoted to:
 | `student_video_latent_representations.csv` | One aggregated 256-dimensional internal latent representation per video. | `representations/` |
 | `student_segment_semantic_representations.csv` | One normalized 512-dimensional semantic representation per segment. | `representations/` |
 | `student_video_semantic_representations.csv` | One normalized aggregated 512-dimensional semantic representation per video. | `representations/` |
-| `student_segment_inference_metrics.csv` | Segment reconstruction metrics, diagnostic authorization flags, and permitted teacher agreement. | `reports/` |
-| `student_embedding_health_diagnostics.csv` | Norm, variance, near-zero, and constant-dimension diagnostics. | `reports/` |
-| `student_segment_teacher_agreement.csv` | Authorized segment-level student-to-teacher agreement records. | `reports/` |
-| `student_video_teacher_agreement.csv` | Authorized video-level student-to-teacher agreement records. | `reports/` |
-| `student_teacher_agreement_summary.csv` | Split-level teacher-agreement summary. | `reports/` |
-| `student_reconstruction_diagnostics_summary.csv` | Split-level reconstruction-quality summary. | `reports/` |
-| `student_representation_shard_manifest.csv` | Inference-shard identities, ranges, paths, status, and sizes. | `reports/` |
 | `student_representation_validation.csv` | Machine-readable representation validation results. | `reports/` |
 | `student_representation_summary.csv` | Run scope, counts, dimensions, diagnostics, promotion, and handoff summary. | `reports/` |
-| `student_representation_configuration.json` | Active inference, architecture, aggregation, diagnostic, and storage configuration. | `reports/` |
-| `student_representation_fingerprints.json` | Source, model, inventory, configuration, schema, and output fingerprints. | `reports/` |
-| `student_representation_schema.json` | Canonical metadata and embedding-column schemas for each representation family. | `reports/` |
 | `student_representation_manifest.csv` | Verified paths, sizes, record counts, and SHA-256 checksums for the saved and promoted artifact set. | `reports/` |
 
-The optional `student_frame_latent_representations.pt` archive is present only when explicitly enabled. Every promoted file must match the expected local size and SHA-256 checksum. Notebook 26 consumes the validated semantic artifacts. Notebook 27 consumes an explicitly configured video-level latent or semantic representation and must not infer the representation family solely from dimensionality.
+The public local handoff contains exactly these seven files. Detailed inference metrics, embedding-health measurements, reconstruction evidence, teacher-agreement evidence, configuration, schemas, fingerprints, and shard inventories remain in memory or internal working storage and are summarized or embedded as provenance in the validation, summary, and manifest files. Optional frame latents likewise remain internal rather than becoming an eighth public output.
+
+For an authorized full-dataset run with persistent writes enabled, Notebook 25 also updates `experiment_manifest.json` and `experiment_registry.json`. Those lifecycle files are conditional updates, not additional local representation artifacts. Every promoted file must match the expected local size and SHA-256 checksum. Notebook 26 consumes the validated semantic artifacts. Notebook 27 consumes an explicitly configured video-level latent or semantic representation and must not infer the representation family solely from dimensionality.

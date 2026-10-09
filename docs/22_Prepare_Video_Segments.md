@@ -59,10 +59,9 @@ These values come from the dedicated Part 2 configuration. The generator uses `D
 
 ## 4. Required Inputs
 
-- NExT-QA video dataset
-- NExT-QA question-answer annotations
-- Dedicated Part 2 configuration (`src/videoqa_part2_config.py`)
-- Video segmentation configuration
+- NExT-QA videos: `NExTVideo_combined.zip`
+- NExT-QA annotations: `train.csv`, `val.csv`, and `test.csv`
+- Run configuration: `src/videoqa_part2_config.py` and Notebook Step 0
 
 ## 5. Processing Workflow
 
@@ -80,9 +79,9 @@ The following diagram summarizes the notebook workflow, including the required i
 4. Inspect representative source videos.
 5. Generate standardized video segment metadata.
 6. Validate segment metadata completeness and consistency.
-7. Save segment metadata and summary artifacts.
+7. Save, reload, and verify the local metadata, summary, and any validation-issues report.
 8. Preview representative segment metadata records.
-9. Promote validated artifacts to Part 2 Google Drive when enabled.
+9. Verify an existing immutable shared set or create a newly authorized set for an eligible full run.
 10. Summarize the completed segment metadata preparation workflow.
 
 ### 5.2 Dataset Restoration
@@ -132,30 +131,22 @@ These standardized video segments provide a consistent and reproducible unit of 
 
 Validation requires complete video coverage for the selected scope, unique segment IDs, valid split assignments, ordered temporal and frame boundaries, frame indices within source bounds, and no missing required values. Each segment retains its source split and representative midpoint frame. Motion and scene-change scores remain explicit placeholders. Run-specific counts are maintained in [Results and Insights](Results_and_Insights.md).
 
-### 6.1 Verified Artifact Export
+### 6.1 Serialized Artifact Verification
 
-Validated full-scope artifacts are stored under:
-
-```text
-/content/drive/MyDrive/VideoQA_Part2/shared/notebook_22_segments/<artifact_set_id>/
-```
-
-The exported artifacts are:
-
-- `metadata/training_metadata.csv`
-- `reports/training_data_summary.csv`
-
-No validation issues report was required because the run had zero errors and zero warnings. Temporary local artifacts use the matching experiment directory under `/content/videoqa-part2/outputs/experiments`.
+After writing the local CSV files, the notebook reloads them and verifies the metadata schema, row count, segment IDs, summary schema, summary metric uniqueness, and any validation-issues report. Persistent promotion is not attempted unless these checks pass.
 
 Videos with failed property inspections stop generation. Ambiguous or missing split assignments also stop execution. Downstream model training must use only records with `split == "train"`.
 
 ## 7. Generated Artifacts
 
-Local artifacts are generated under `/content/videoqa-part2/outputs/shared/notebook_22_segments/<artifact_set_id>/`. When authorized, artifacts use these persistent paths:
+Local artifacts are generated under `/content/videoqa-part2/outputs/shared/notebook_22_segments/`.
 
-- `shared/notebook_22_segments/<artifact_set_id>/metadata/training_metadata.csv`
-- `shared/notebook_22_segments/<artifact_set_id>/reports/training_data_summary.csv`
-- `shared/notebook_22_segments/<artifact_set_id>/reports/training_metadata_validation.csv` (only when validation issues are present)
-- `shared/notebook_22_segments/<artifact_set_id>/shared_artifact_manifest.json`
+| Artifact | Purpose | Location |
+|---|---|---|
+| `training_metadata.csv` | Validated segment records for all included dataset splits. | Local `metadata/`; promoted `metadata/` |
+| `training_data_summary.csv` | Segmentation configuration, coverage, and validation summary metrics. | Local `reports/`; promoted `reports/` |
+| `training_metadata_validation.csv` | Validation warnings or errors retained for inspection. | Local `reports/`; promoted `reports/`; only when issues are present |
+| `shared_artifact_manifest.json` | Artifact-set identity, configuration, relative paths, sizes, and checksums. | Promoted artifact-set root only |
+| `shared_artifact_registry.json` | Canonical registration of the completed immutable shared set. | Part 2 shared root for promoted sets only |
 
-Metadata must pass validation before saving or export. Persistent completion verifies file sizes and checksums and registers the immutable set in `shared/shared_artifact_registry.json`. Part 2 notebooks do not use Part 1 experimental artifacts.
+For an authorized full run, the three applicable local CSVs are copied beneath `/content/drive/MyDrive/VideoQA_Part2/shared/notebook_22_segments/<artifact_set_id>/`, checksummed, and represented by the manifest and registry. Development runs retain only the minimized local outputs. Part 2 notebooks do not use Part 1 experimental artifacts.

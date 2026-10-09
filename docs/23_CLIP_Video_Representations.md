@@ -111,12 +111,11 @@ A future enhancement should configure and pin an explicit Hugging Face repositor
 
 ## 4. Required Inputs
 
-- shared Part 2 configuration;
-- validated Notebook 22 segment metadata;
-- NExT-QA source videos referenced by the selected segment records;
-- the selected development or full-dataset execution controls;
-- the pretrained CLIP vision model and matching image processor; and
-- the deterministic sampling, boundary-resolution, and pooling policies.
+- CLIP vision model: `openai/clip-vit-base-patch32` and its matching image processor;
+- NExT-QA videos: `NExTVideo_combined.zip`;
+- segment metadata: `training_metadata.csv`;
+- shared-set provenance: `shared_artifact_manifest.json` and `shared_artifact_registry.json`; and
+- run configuration: `src/videoqa_part2_config.py` and Notebook Step 0.
 
 Question-answer labels and Notebook 21 text embeddings are not required for generation. Split labels are retained for provenance and downstream split enforcement.
 
@@ -142,9 +141,9 @@ Question-answer labels and Notebook 21 text embeddings are not required for gene
 12. Generate normalized frame embeddings in batches, mean-pool the assigned frames into normalized segment embeddings, and checkpoint complete videos in resumable shards.
 13. Mean-pool each video's ordered normalized segment embeddings and normalize the result to create one video-level representation.
 14. Run the complete validation suite and stop before saving if any check fails.
-15. Save the segment representations, video representations, validation report, and summary locally.
+15. Save, reload, and verify the segment representations, video representations, validation report, and summary locally.
 16. Inspect reproducible samples and split-level coverage.
-17. For an explicitly authorized full-dataset run, stage all four artifacts in Google Drive, verify their sizes and SHA-256 checksums, replace the shared artifacts, and verify the promoted set.
+17. For an explicitly authorized full-dataset run, stage all four artifacts in Google Drive, verify their sizes and SHA-256 checksums, and create or verify the immutable shared set.
 18. Report the completed configuration, boundary resolution, checkpoint status, fingerprints, artifact sizes, promotion status, and downstream uses.
 
 ### 5.2 Representation Levels
@@ -216,22 +215,26 @@ Step 8 validates:
 
 Structural validation establishes artifact integrity, not semantic correctness.
 
+After all four retained CSVs are written, Notebook 23 reloads them and verifies their schemas, row counts, segment and video identifiers, numeric embeddings, JSON-serialized provenance lists, validation results, and summary metrics. Persistent promotion requires this serialized-artifact verification to pass.
+
 Run-specific coverage, boundary-resolution counts, generation timing, artifact sizes, and checksums are maintained in [Results and Insights](Results_and_Insights.md). The notebook description retains the validation contract rather than one execution snapshot.
 
 ## 7. Generated Artifacts
 
-Notebook 23 creates four artifacts under the local directory:
+Notebook 23 creates four retained artifacts under the local directory:
 
 ```text
-outputs/shared/notebook_23_clip_video/<artifact_set_id>/representations/
+/content/videoqa-part2/outputs/representations/clip/video/
 ```
 
-| Artifact | Contents |
-|---|---|
-| `clip_video_segment_representations.csv` | One aligned CLIP teacher representation per segment |
-| `clip_video_representations.csv` | One derived CLIP representation per video |
-| `clip_video_representation_validation.csv` | Complete validation results |
-| `clip_video_representation_summary.csv` | Configuration, fingerprints, counts, timing, checkpoint, validation, and artifact summary |
+| Artifact | Purpose | Location |
+|---|---|---|
+| `clip_video_segment_representations.csv` | One aligned CLIP teacher representation per segment. | Local video output; promoted `representations/` |
+| `clip_video_representations.csv` | One derived CLIP representation per video. | Local video output; promoted `representations/` |
+| `clip_video_representation_validation.csv` | Complete structural, numerical, alignment, provenance, and checkpoint validation results. | Local video output; promoted `representations/` |
+| `clip_video_representation_summary.csv` | Configuration, fingerprints, counts, timing, checkpoint, validation, and artifact summary. | Local video output; promoted `representations/` |
+| `shared_artifact_manifest.json` | Artifact-set identity, provenance, relative paths, sizes, and checksums. | Promoted artifact-set root only |
+| `shared_artifact_registry.json` | Canonical registration of the completed immutable shared set. | Part 2 shared root for promoted sets only |
 
 Validated full-dataset artifacts are promoted to the shared persistent directory only when full mode and explicit promotion are both enabled:
 
@@ -239,7 +242,7 @@ Validated full-dataset artifacts are promoted to the shared persistent directory
 /content/drive/MyDrive/VideoQA_Part2/shared/notebook_23_clip_video/<artifact_set_id>/
 ```
 
-Creation uses staging, verifies file sizes and SHA-256 checksums, writes `shared_artifact_manifest.json`, and registers the immutable set in `shared/shared_artifact_registry.json`. A completed set is verified rather than replaced.
+Only the four CSV files are retained for local development runs. Creation uses staging, verifies file sizes and SHA-256 checksums, writes `shared_artifact_manifest.json`, and registers the immutable set in `shared/shared_artifact_registry.json`. These lifecycle files are created or verified only for an explicitly authorized full-run promotion; a completed set is verified rather than replaced.
 
 ### 7.1 Downstream Uses
 

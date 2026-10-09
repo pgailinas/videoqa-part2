@@ -4,7 +4,7 @@ nav_order: 26
 has_toc: false
 ---
 
-# Notebook 26 — Semantic Recognition Evaluation
+# 26 Semantic Recognition Evaluation
 
 <p>
   <strong>Open Notebook in Google Colab ➡️</strong>
@@ -45,7 +45,7 @@ Notebook 26 consumes existing representation artifacts. It does not decode video
 * **Notebook 22** defines the segment inventory used by the video pipelines.
 * **Notebook 23** supplies the fixed CLIP video benchmark representations.
 * **Notebook 24** supplies the selected student model and its training provenance.
-* **Notebook 25** supplies validated segment- and video-level student representations, including student semantic representations.
+* **Notebook 25** supplies the validated video-level student semantic representations and their integrity manifest.
 
 Notebook 26 evaluates the promoted outputs of these notebooks without changing them.
 
@@ -99,15 +99,18 @@ The 256-dimensional internal latent is intentionally excluded from direct CLIP-b
 
 ## 4. Required Inputs
 
-| Input | Producer | Role |
+The public inputs are intentionally minimized and match the workflow diagram. The two shared artifact manifests have the same filename but reside in their respective immutable Notebook 21 and Notebook 23 artifact sets.
+
+| Input group | Required files or resources | Role |
 |---|---|---|
-| Shared Part 2 configuration | Project source | Defines stable paths, schemas, seeds, and artifact locations. |
-| Google Drive mount | Notebook runtime | Provides promoted full-dataset artifacts. |
-| GitHub access token | Colab secrets | Restores the private project repository when required. |
-| CLIP question-answer text representations and summary | Notebook 21 | Supplies normalized representations for each question and answer choice. |
-| CLIP video representations and validation summary | Notebook 23 | Supplies the fixed CLIP video benchmark and its provenance. |
-| Student video semantic representations | Notebook 25 | Supplies the student semantic representation evaluated by this notebook. |
-| Student validation, health, agreement, schema, fingerprints, and manifest artifacts | Notebook 25 | Establishes representation integrity and compatibility. |
+| Q-A text | `clip_text_representations.csv`<br>`shared_artifact_manifest.json` | Supplies normalized representations for each question and answer choice plus Notebook 21 provenance. |
+| CLIP video benchmark | `clip_video_representations.csv`<br>`shared_artifact_manifest.json` | Supplies the fixed CLIP video benchmark plus Notebook 23 provenance. |
+| Student semantic stage | `student_video_semantic_representations.csv`<br>`student_representation_manifest.csv` | Supplies the experiment representation and verifies its size and SHA-256 checksum. |
+| Shared lifecycle | `shared_artifact_registry.json` | Resolves and verifies the Notebook 21 and Notebook 23 shared sets. |
+| Experiment lifecycle | `experiment_manifest.json`<br>`experiment_registry.json` | Confirms the completed Notebook 25 stage and selected experiment. |
+| Run configuration | `videoqa_part2_config.py` and Notebook Step 0 | Supplies stable settings and run-specific evaluation and write controls. |
+
+Google Drive access is required when the promoted upstream artifacts are stored there. A GitHub access token is required only when the private project repository must be restored in Colab. Explicit write authorization is required for persistent promotion.
 
 The notebook verifies file presence, manifest checksums, source-run identity, dimensions, row uniqueness, split labels, finite values, and normalization before computing semantic results.
 
@@ -119,7 +122,7 @@ The notebook verifies file presence, manifest checksums, source-run identity, di
 
 1. Configure the semantic-recognition evaluation run.
 2. Initialize the environment and load shared project configuration.
-3. Locate and validate Notebook 21, Notebook 23, and Notebook 25 artifacts.
+3. Locate and validate the minimized Notebook 21, Notebook 23, and Notebook 25 artifact interface.
 4. Define evaluation settings and output paths.
 5. Verify runtime and source compatibility.
 6. Select a deterministic development subset or the full validation scope.
@@ -130,7 +133,7 @@ The notebook verifies file presence, manifest checksums, source-run identity, di
 11. Evaluate correct-versus-incorrect answer-choice separation for the CLIP benchmark and experiment student representation.
 12. Evaluate correct question-answer text-to-video retrieval for the CLIP benchmark and experiment student representation.
 13. Compute paired within-experiment benchmark diagnostics and bootstrap confidence intervals.
-14. Save, reload, and verify local evaluation artifacts.
+14. Save, reload, and verify the seven-file local evaluation handoff.
 15. Promote eligible verified artifacts to Google Drive when explicitly enabled.
 16. Apply completion gates and summarize the Notebook 27 handoff.
 
@@ -156,7 +159,7 @@ Notebook 26 requires the following gates before completion. Changing execution s
 
 | Validation gate | Requirement |
 |---|---|
-| Source compatibility | Notebook 21, 23, and 25 artifacts and fingerprints agree with the selected run. |
+| Source compatibility | Notebook 21 and 23 manifests match their registry entries; the Notebook 25 stage is complete and its video-semantic artifact matches its integrity manifest. |
 | Evaluation scope | Only the deterministic validation inventory is selected. |
 | Representation alignment | The CLIP benchmark and experiment student representation contain exactly one aligned record per selected video. |
 | Embedding health | Required values are finite, dimensions are correct, and normalized families satisfy tolerance. |
@@ -183,23 +186,19 @@ None of these outcomes alone proves that the student understands video semantics
 
 ## 7. Generated Artifacts
 
-The notebook generates the following local artifacts:
+The notebook generates the following seven local artifacts:
 
 | Artifact | Contents |
 |---|---|
-| `semantic_input_validation.csv` | Source-artifact, manifest, schema, and compatibility checks. |
-| `semantic_embedding_health.csv` | Shape, finite-value, norm, and uniqueness diagnostics. |
-| `teacher_student_alignment_summary.csv` | Direct paired CLIP-benchmark-to-student agreement statistics. |
-| `semantic_geometry_diagnostics.csv` | Pairwise-geometry and nearest-neighbor preservation metrics. |
 | `semantic_candidate_discrimination.csv` | Per-question correct-choice ranking and margin results. |
-| `semantic_candidate_summary.csv` | Aggregated candidate-separation metrics by representation. |
 | `semantic_retrieval_results.csv` | Per-query source-video retrieval results. |
-| `semantic_retrieval_summary.csv` | Aggregated Recall@K and reciprocal-rank metrics. |
-| `semantic_comparison_summary.csv` | Paired experiment-minus-CLIP-benchmark diagnostic differences and bootstrap intervals. The filename is retained as an artifact-interface name; formal cross-experiment comparison remains in Notebook 28. |
-| `semantic_evaluation_validation.csv` | Final completion-gate results. |
+| `semantic_evaluation_metrics.csv` | Consolidated embedding-health, teacher-agreement, geometry-preservation, candidate-summary, retrieval-summary, and paired benchmark diagnostics. |
+| `semantic_evaluation_validation.csv` | Source, manifest, compatibility, scope, representation, reload, and final completion checks. |
 | `semantic_evaluation_summary.csv` | Run scope, metric highlights, readiness, and interpretation status. |
 | `semantic_evaluation_configuration.json` | Reproducible run configuration and metric definitions. |
 | `semantic_evaluation_manifest.csv` | Artifact sizes and SHA-256 checksums. |
+
+The detailed diagnostic data frames remain available during execution, but they are consolidated into `semantic_evaluation_metrics.csv` rather than duplicated as separate public files. The public local handoff therefore contains exactly seven files.
 
 Local artifacts are written beneath:
 
@@ -208,5 +207,7 @@ Local artifacts are written beneath:
 Eligible full-scope artifacts may be promoted to:
 
 `/content/drive/MyDrive/VideoQA_Part2/experiments/<experiment>/notebook_26_semantic_evaluation/reports`
+
+For an authorized full evaluation with persistent writes enabled, Notebook 26 also updates `experiment_manifest.json` and `experiment_registry.json`. These are conditional lifecycle updates, not additional local evaluation artifacts.
 
 Notebook 27 consumes the validated representation families and evaluation provenance for representation-based VideoQA. Notebook 28 compares completed experiments using their registered Notebook 26 and Notebook 27 results.

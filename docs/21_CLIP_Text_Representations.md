@@ -69,10 +69,9 @@ Full-dataset mode processes all NExT-QA train, validation, and test annotations.
 
 ## 4. Required Inputs
 
-- Part 2 project configuration.
-- NExT-QA train, validation, and test annotation files.
-- Pretrained `openai/clip-vit-base-patch32` text encoder.
-- Matching CLIP processor and tokenizer.
+- `src/videoqa_part2_config.py` and the Notebook Step 0 execution controls.
+- NExT-QA `train.csv`, `val.csv`, and `test.csv` question-answer annotations.
+- Pretrained `openai/clip-vit-base-patch32` text model and matching CLIP processor/tokenizer.
 - A private-repository access token stored in Colab Secrets as `GITHUB_TOKEN`.
 - A CUDA-capable GPU when `REQUIRE_CUDA` is enabled.
 - Optional Google Drive access when persistent writes are enabled.
@@ -96,8 +95,8 @@ The following diagram summarizes the Notebook 21 inputs, processing stages, and 
 9. Load the frozen pretrained CLIP text encoder and matching processor.
 10. Generate and normalize the CLIP text representations in batches.
 11. Validate the generated representation dataset.
-12. Save and reload the local representation dataset and summary.
-13. Verify or create the authorized shared artifact set and registry entry.
+12. Save, reload, and verify the local representation dataset and summary.
+13. For an authorized full run, verify or create the immutable shared artifact set and registry entry.
 14. Display representative records and summarize the completed run.
 
 ### 5.1 Question-Answer Candidate Records
@@ -136,22 +135,25 @@ Notebook 21 validates the generated dataset before the completed files are saved
 - duplicate record identifiers; and
 - generated embedding dimensionality.
 
+Before persistent promotion, Notebook 21 reloads both retained local CSV files and verifies the representation columns, row count, record identifiers, embedding columns, and summary records against the validated in-memory results.
+
 Persistent completion additionally requires matching sizes and SHA-256 checksums, a valid `shared_artifact_manifest.json`, exactly one matching entry in `shared_artifact_registry.json`, and containment beneath the canonical Part 2 shared root. Run-specific counts and measurements are maintained in [Results and Insights](Results_and_Insights.md).
 
 ## 7. Generated Artifacts
 
 | Artifact | Purpose | Location |
 |---|---|---|
-| `clip_text_representations.csv` | Retained NExT-QA metadata and one normalized 512-dimensional representation for every question-answer candidate. | `representations/` within the artifact set |
-| `clip_text_representation_summary.csv` | Configuration and high-level validation results for the representation artifact. | `representations/` within the artifact set |
-| `shared_artifact_manifest.json` | Artifact-set identity, provenance, relative paths, sizes, and checksums. | Artifact-set root |
+| `clip_text_representations.csv` | Retained NExT-QA metadata and one normalized 512-dimensional representation for every question-answer candidate. | Local text output; `representations/` when promoted |
+| `clip_text_representation_summary.csv` | Configuration and high-level validation results for the representation artifact. | Local text output; `representations/` when promoted |
+| `shared_artifact_manifest.json` | Artifact-set identity, provenance, relative paths, sizes, and checksums. | Promoted artifact-set root only |
+| `shared_artifact_registry.json` | Canonical registration of the completed immutable shared artifact set. | Part 2 shared root for promoted sets only |
 
 The summary records the dataset mode and included splits, NExT-QA ground-truth source, CLIP model and batch size, representation scope and answer mode, representation and annotation counts, unique video count, answer choices per question, embedding dimensions, and missing embedding values.
 
 Repository-local outputs are written to:
 
 ```text
-/content/videoqa-part2/outputs/shared/notebook_21_clip_text/<artifact_set_id>/representations
+/content/videoqa-part2/outputs/representations/clip/text/
 ```
 
 When Google Drive writes are enabled, persistent outputs are written exclusively to:
@@ -159,6 +161,8 @@ When Google Drive writes are enabled, persistent outputs are written exclusively
 ```text
 /content/drive/MyDrive/VideoQA_Part2/shared/notebook_21_clip_text/<artifact_set_id>/
 ```
+
+Only `clip_text_representations.csv` and `clip_text_representation_summary.csv` are retained for local development runs. The manifest and shared-registry entry are lifecycle outputs created or verified only when a complete run is explicitly authorized for persistent promotion.
 
 The shared registry is `/content/drive/MyDrive/VideoQA_Part2/shared/shared_artifact_registry.json`. Notebook 21 does not read from or write to Part 1 experimental storage. Large generated representation artifacts remain outside Git.
 

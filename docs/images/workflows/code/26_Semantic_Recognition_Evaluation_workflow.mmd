@@ -30,7 +30,7 @@ subgraph PROCESSING["​ "]
 end
 
 subgraph OUTPUTS[" "]
-    R["Evaluation Records and Metrics<br/><br/>semantic_candidate_discrimination.csv<br/>semantic_retrieval_results.csv<br/>semantic_evaluation_matrics.csv<br/>semantic_evaluation_validation.csv"]
+    R["Evaluation Records and Metrics<br/><br/>semantic_candidate_discrimination.csv<br/>semantic_retrieval_results.csv<br/>semantic_evaluation_metrics.csv<br/>semantic_evaluation_validation.csv"]
     S["Summary and Provenance<br/><br/>semantic_evaluation_summary.csv<br/>semantic_evaluation_configuration.json<br/>semantic_evaluation_manifest.csv"]
     T["Experiment Lifecycle Updates<br/><br/>experiment_manifest.json<BR/>experiment_registry.json"]
 end
@@ -76,5 +76,4 @@ class R,S outputNode
 class T jsonNode
 
 linkStyle default stroke:#555555,stroke-width:3px
-
 
