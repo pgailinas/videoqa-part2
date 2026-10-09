@@ -7,39 +7,38 @@ flowchart TD
 %% ==========================================================
 
 subgraph INPUTS[" "]
-    A["Q-A Text<br/><br/>clip_text_representations.csv<br/>shared_artifact_manifest.json"]
-    B["CLIP Video Benchmark<br/><br/>clip_video_representations.csv<br/>shared_artifact_manifest.json"]
-    C["Stage and Registries<br/><br/>student_video_semantic_representations.csv<br/>student_representation_manifest.csv<br/>experiment_manifest.json<br/>experiment_registry.json<br/>shared_artifact_registry.json"]
-    D["Run Configuration<br/><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
+    A["<b>Upstream Artifacts</b><br/>clip_text_representations.csv<br/>clip_video_representations.csv<br/>student_video_semantic_representations.csv"]
+    B["<b>Lifecycle</b><br/>shared_artifact_manifest.json (Notebook 21)<br/>shared_artifact_manifest.json (Notebook 23)<br/>student_representation_manifest.csv<br/>shared_artifact_registry.json<br/>experiment_manifest.json<br/>experiment_registry.json"]
+    C["<b>Controls</b><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
 end
 
 subgraph PROCESSING["​ "]
-    E["Initialize Environment, Resolve Experiment and Load Artifacts"]
-    F["Validate Sources, Manifests and Fingerprint Compatibility"]
-    G["Select Development or Full Validation Scope"]
-    H["Align CLIP Benchmark and Experiment Student Semantic Representations"]
-    I["Validate Embedding Health"]
-    J["Compute Teacher-Student Agreement"]
-    K["Measure Geometry Preservation"]
-    L["Load and Validate CLIP Q-A Text Representations"]
-    M["Compute Candidate-Separation Diagnostics"]
-    N["Compute Text-to-Video Retrieval Diagnostics"]
-    O["Compute Paired Benchmark Diagnostics"]
-    P["Save, Reload & Verify<br/>Local Artifacts"]
-    Q["Persist and Verify<br/>Completed Semantic<br/>Evaluation Stage"]
+    D["Initialize Environment, Resolve Experiment and Load Artifacts"]
+    E["Validate Sources, Manifests and Fingerprint Compatibility"]
+    F["Select Development or Full Validation Scope"]
+    G["Align CLIP Benchmark and Experiment Student Semantic Representations"]
+    H["Validate Embedding Health"]
+    I["Compute Teacher-Student Agreement"]
+    J["Measure Geometry Preservation"]
+    K["Load and Validate CLIP Q-A Text Representations"]
+    L["Compute Candidate-Separation Diagnostics"]
+    M["Compute Text-to-Video Retrieval Diagnostics"]
+    N["Compute Paired Benchmark Diagnostics"]
+    O["Save, Reload & Verify<br/>Local Artifacts"]
+    P["Persist and Verify<br/>Completed Semantic<br/>Evaluation Stage"]
 end
 
 subgraph OUTPUTS[" "]
-    R["Evaluation Records and Metrics<br/><br/>semantic_candidate_discrimination.csv<br/>semantic_retrieval_results.csv<br/>semantic_evaluation_metrics.csv<br/>semantic_evaluation_validation.csv"]
-    S["Summary and Provenance<br/><br/>semantic_evaluation_summary.csv<br/>semantic_evaluation_configuration.json<br/>semantic_evaluation_manifest.csv"]
-    T["Experiment Lifecycle Updates<br/><br/>experiment_manifest.json<BR/>experiment_registry.json"]
+    Q["<b>Pipeline Outputs</b><br/>semantic_candidate_discrimination.csv<br/>semantic_retrieval_results.csv<br/>semantic_evaluation_metrics.csv<br/>semantic_evaluation_summary.csv"]
+    R["<b>Diagnostics</b><br/>semantic_evaluation_validation.csv"]
+    S["<b>Lifecycle</b><br/>semantic_evaluation_configuration.json<br/>semantic_evaluation_manifest.csv<br/>experiment_manifest.json<br/>experiment_registry.json"]
 end
 
-A --> E
-B --> E
-C --> E
-D --> E
+A --> D
+B --> D
+C --> D
 
+D --> E
 E --> F
 F --> G
 G --> H
@@ -50,12 +49,12 @@ K --> L
 L --> M
 M --> N
 N --> O
-O --> P
-P --> R
-P --> S
+O --> Q
+O --> R
 
-P -. "Full Evaluation and Persistent Writes Enabled" .-> Q
-Q --> T
+O --> S
+O -. "Full Evaluation and Persistent Writes Enabled" .-> P
+P --> S
 
 %% ==========================================================
 %% Styling
@@ -70,10 +69,10 @@ classDef processNode fill:#EAFAF1,stroke:#239B56,stroke-width:1.5px,color:#1B263
 classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
 classDef jsonNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 
-class A,B,C,D inputNode
-class E,F,G,H,I,J,K,L,M,N,O,P,Q processNode
-class R,S outputNode
-class T jsonNode
+class A,B,C inputNode
+class D,E,F,G,H,I,J,K,L,M,N,O,P processNode
+class Q,R outputNode
+class S jsonNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 

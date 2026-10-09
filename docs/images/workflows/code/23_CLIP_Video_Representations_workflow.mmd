@@ -7,11 +7,11 @@ flowchart TD
 %% ==========================================================
 
 subgraph INPUTS[" "]
-    A["NExT-QA Videos<br/><br/>NExTVideo_combined.zip"]
-    B["Segment Metadata<br/><br/>training_metadata.csv"]
-    C["Manifests/Registry<br/><br/>shared_artifact_manifest.json<br/>shared_artifact_registry.json"]
-    D["CLIP Vision Model<br/><br/>openai/clip-vit-base-patch32<br/>Matching CLIP processor"]
-    E["Run Configuration<br/><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
+    A["<b>External Assets</b><br/>NExTVideo_combined.zip"]
+    B["<b>Upstream Artifacts</b><br/>training_metadata.csv"]
+    C["<b>Lifecycle</b><br/>shared_artifact_manifest.json<br/>shared_artifact_registry.json"]
+    D["<b>External Assets</b><br/>openai/clip-vit-base-patch32<br/>Matching CLIP processor"]
+    E["<b>Controls</b><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
 end
 
 subgraph PROCESSING["​ "]
@@ -26,9 +26,9 @@ subgraph PROCESSING["​ "]
 end
 
 subgraph OUTPUTS[" "]
-    N["Representations<br/><br/>clip_video_segment_representations.csv<br/>clip_video_representations.csv"]
-    O["Summary and Validation<br/><br/>clip_video_representation_validation.csv<br/>clip_video_representation_summary.csv"]
-    P["Shared Set Lifecycle<br/><br/>shared_artifact_manifest.json<BR/>shared_artifact_registry.json"]
+    N["<b>Pipeline Outputs</b><br/>clip_video_segment_representations.csv<br/>clip_video_representations.csv"]
+    O["<b>Diagnostics</b><br/>clip_video_representation_validation.csv<br/>clip_video_representation_summary.csv"]
+    P["<b>Lifecycle</b><br/>shared_artifact_manifest.json<BR/>shared_artifact_registry.json"]
 end
 
 A --> F

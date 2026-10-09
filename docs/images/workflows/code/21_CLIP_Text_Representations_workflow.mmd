@@ -7,9 +7,9 @@ flowchart TD
 %% ==========================================================
 
 subgraph INPUTS[" "]
-    A["CLIP Text Model<br/><br/>openai/clip-vit-base-patch32<br/>Matching CLIP processor/tokenizer"]
-    B["Q-A Annotations<br/><br/>train.csv, val.csv<br/>test.csv"]
-    C["Run Configuration<br/><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
+    A["<b>External Assets</b><br/>openai/clip-vit-base-patch32<br/>Matching CLIP processor/tokenizer"]
+    B["<b>External Assets</b><br/>NExT-QA train.csv<br/>NExT-QA val.csv<br/>NExT-QA test.csv"]
+    C["<b>Controls</b><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
 end
 
 subgraph PROCESSING["​ "]
@@ -25,9 +25,9 @@ subgraph PROCESSING["​ "]
 end
 
 subgraph OUTPUTS[" "]
-    M["Representations<br/><br/>clip_text_representations.csv"]
-    N["Summary<br/><br/>clip_text_representation_summary.csv"]
-    O["Shared Set Lifecycle<br/><br/>shared_artifact_manifest.json<BR/>shared_artifact_registry.json"]
+    M["<b>Pipeline Outputs</b><br/>clip_text_representations.csv"]
+    N["<b>Diagnostics</b><br/>clip_text_representation_summary.csv"]
+    O["<b>Lifecycle</b><br/>shared_artifact_manifest.json<BR/>shared_artifact_registry.json"]
 end
 
 B --> D

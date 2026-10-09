@@ -7,54 +7,50 @@ flowchart TD
 %% ==========================================================
 
 subgraph INPUTS[" "]
-    A["NExT-QA Videos<br/><br/>NExTVideo_combined.zip"]
-    B["Q-A Text<br/><br/>clip_text_representations.csv"]
-    C["Segment Metadata<br/><br/>training_metadata.csv"]
-    D["CLIP Video Targets<br/><br/>clip_video_segment_representations.csv<br/>clip_video_representation_validation.csv<br/>clip_video_representation_summary.csv"]
-    E["Manifests/Registries<br/><br/>shared_artifact_manifest.json<br/>shared_artifact_registry.json<br/>experiment_manifest.json<br/>experiment_registry.json"]
-    F["Run Configuration<br/><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
+    A["<b>External Assets</b><br/>NExTVideo_combined.zip"]
+    B["<b>Upstream Artifacts</b><br/>clip_text_representations.csv<br/>training_metadata.csv<br/>clip_video_segment_representations.csv<br/>clip_video_representation_validation.csv<br/>clip_video_representation_summary.csv"]
+    C["<b>Lifecycle</b><br/>shared_artifact_manifest.json<br/>shared_artifact_registry.json<br/>experiment_manifest.json<br/>experiment_registry.json"]
+    D["<b>Controls</b><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
 end
 
 subgraph PROCESSING["​ "]
-    G["Initialize Environment,<br/>Resolve Experiment and<br/>Load Artifacts"]
-    H["Validate Training Pairs<br/>(Test Held Out)"]
-    I["Define Autoencoder &<br/>512-D CLIP Head"]
-    J["Smoke Test, Train & Validate Student<br/>Reconstruction #177; CLIP Alignment"]
-    K["Resumable and Every-Epoch<br/>Training Checkpoints"]
-    L["Evaluate Retained Epochs<br/>Using Validation Samanttic<br/>Criteria"]
-    M["Restore Selected Checkpoint<br/>and Validate Reconstruction<br/>and CLIP Alignment"]
-    N["Save, Reload and Verify<br/>Local Artifacts"]
-    O["Persist and Verify Completed<br/>Experiment Training Stage"]
+    E["Initialize Environment,<br/>Resolve Experiment and<br/>Load Artifacts"]
+    F["Validate Training Pairs<br/>(Test Held Out)"]
+    G["Define Autoencoder &<br/>512-D CLIP Head"]
+    H["Smoke Test, Train & Validate Student<br/>Reconstruction #177; CLIP Alignment"]
+    I["Resumable and Every-Epoch<br/>Training Checkpoints"]
+    J["Evaluate Retained Epochs<br/>Using Validation Semantic<br/>Criteria"]
+    K["Restore Selected Checkpoint<br/>and Validate Reconstruction<br/>and CLIP Alignment"]
+    L["Save, Reload and Verify<br/>Local Artifacts"]
+    M["Persist and Verify Completed<br/>Experiment Training Stage"]
 end
 
 subgraph OUTPUTS[" "]
-    P["Training Artifacts<br/><br/>selected_student_model.pt<br/>training_history.csv<br/>semantic_checkpoint_selection.csv<br/>epoch_checkpoint_inventory.csv"]
-    Q["Summary and Provenance<br/><br/>reconstruction_and_teacher_agreement_metrics.csv<br/>teacher_student_training_summary.csv<br/>artifact_manifest.csv"]
-    R["Experiment Lifecycle Updates<br/><br/>experiment_manifest.json<BR/>experiment_registry.json"]
+    N["<b>Pipeline Outputs</b><br/>selected_student_model.pt"]
+    O["<b>Diagnostics</b><br/>training_history.csv<br/>semantic_checkpoint_selection.csv<br/>epoch_checkpoint_inventory.csv<br/>reconstruction_and_teacher_agreement_metrics.csv<br/>teacher_student_training_summary.csv"]
+    P["<b>Lifecycle</b><br/>artifact_manifest.csv<br/>experiment_manifest.json<BR/>experiment_registry.json"]
 end
 
-A --> G
-B --> G
-C --> G
-D --> G
-E --> G
+A --> E
+B --> E
+C --> E
+D --> E
+
+E --> F
 F --> G
-
 G --> H
-H --> I
-I --> J
 
-J -. "Save Periodically" .-> K
-K -. "Restore Compatible Checkpoint" .-> J
+H -. "Save Periodically" .-> I
+I -. "Restore Compatible Checkpoint" .-> H
 
-J --> L
-L --> M
-M --> N
-N --> P
-N --> Q
-O --> R
+H --> J
+J --> K
+K --> L
+L --> O
+L --> N
+M --> P
 
-N -. "Full Training and Persistent Writes Enabled" .-> O
+L -. "Full Training and Persistent Writes Enabled" .-> M
 
 %% ==========================================================
 %% Styling
@@ -69,10 +65,10 @@ classDef processNode fill:#EAFAF1,stroke:#239B56,stroke-width:1.5px,color:#1B263
 classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
 classDef jsonNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 
-class A,B,C,D,E,F inputNode
-class G,H,I,J,K,L,M,N,O processNode
-class P,Q outputNode
-class R jsonNode
+class A,B,C,D inputNode
+class E,F,G,H,I,J,K,L,M processNode
+class N,O outputNode
+class P jsonNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 

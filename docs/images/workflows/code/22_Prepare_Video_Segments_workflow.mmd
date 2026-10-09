@@ -3,13 +3,13 @@ flowchart TD
 
 %% ==========================================================
 %% VideoQA Workflow Diagram
-%% Notebook 02 — Prepare Video Segments
+%% Notebook 22 — Prepare Video Segments
 %% ==========================================================
 
 subgraph INPUTS[" "]
-    A["NExT-QA Videos<br/><br/>NExTVideo_combined.zip"]
-    B["Q-A Annotations<br/><br/>train.csv, val.csv<br/>test.csv"]
-    C["Run Configuration<br/><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
+    A["<b>External Assets</b><br/>NExTVideo_combined.zip"]
+    B["<b>External Assets</b><br/>NExT-QA train.csv<br/>NExT-QA val.csv<br/>NExT-QA test.csv"]
+    C["<b>Controls</b><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
 end
 
 subgraph PROCESSING["​ "]
@@ -24,9 +24,9 @@ subgraph PROCESSING["​ "]
 end
 
 subgraph OUTPUTS[" "]
-    L["Metadata and Summary<br/><br/>training_metadata.csv<br/>training_data_summary.csv"]
-    M["Validation Issues<br/><br/>training_metadata_validation.csv<br/>(When Issues Are Present)"]
-    N["Shared Set Lifecycle<br/><br/>shared_artifact_manifest.json<BR/>shared_artifact_registry.json"]
+    L["<b>Pipeline Outputs</b><br/>training_metadata.csv"]
+    M["<b>Diagnostics</b><br/>training_data_summary.csv<br/>training_metadata_validation.csv<br/>(When Issues Are Present)"]
+    N["<b>Lifecycle</b><br/>shared_artifact_manifest.json<BR/>shared_artifact_registry.json"]
 end
 
 A --> D
