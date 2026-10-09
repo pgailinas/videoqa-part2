@@ -26,9 +26,8 @@ subgraph PROCESSING["​ "]
 end
 
 subgraph OUTPUTS[" "]
-    N["<b>Pipeline Outputs</b><br/>clip_video_segment_representations.csv<br/>clip_video_representations.csv"]
-    O["<b>Diagnostics</b><br/>clip_video_representation_validation.csv<br/>clip_video_representation_summary.csv"]
-    P["<b>Lifecycle</b><br/>shared_artifact_manifest.json<BR/>shared_artifact_registry.json"]
+    N["<b>Pipeline Outputs</b><br/>clip_video_segment_representations.csv<br/>clip_video_representations.csv<br/>clip_video_representation_validation.csv<br/>clip_video_representation_summary.csv"]
+    O["<b>Lifecycle</b><br/>shared_artifact_manifest.json<BR/>shared_artifact_registry.json"]
 end
 
 A --> F
@@ -50,7 +49,7 @@ L -. "Full Dataset and Persistent Writes Enabled" .-> M
 
 L --> N
 L --> O
-M --> P
+M --> O
 
 %% ==========================================================
 %% Styling
@@ -67,8 +66,8 @@ classDef jsonNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 
 class A,B,C,D,E inputNode
 class F,G,H,I,J,K,L,M processNode
-class N,O outputNode
-class P jsonNode
+class N outputNode
+class O jsonNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 
