@@ -113,6 +113,10 @@ The notebook verifies file presence, manifest checksums, source-run identity, di
 
 ## 5. Processing Workflow
 
+<a href="images/workflows/26_Semantic_Recognition_Evaluation_workflow.png" target="_blank">
+  <img src="images/workflows/26_Semantic_Recognition_Evaluation_workflow.png" width="800" alt="Notebook 26 semantic recognition evaluation workflow">
+</a>
+
 1. Configure the semantic-recognition evaluation run.
 2. Initialize the environment and load shared project configuration.
 3. Locate and validate Notebook 21, Notebook 23, and Notebook 25 artifacts.
