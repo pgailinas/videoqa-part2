@@ -6,11 +6,11 @@ has_toc: false
 
 # Results and Insights
 
-> **Results status:** Interim. Shared artifact sets from Notebooks 21–23 are complete. Experiment `E002_SemanticSelection` selected epoch 10 using validation-only semantic criteria and has now generated, validated, persisted, and verified its full Notebook 25 representation corpus. Notebook 26 semantic evaluation, Notebook 27 VideoQA evaluation, and Notebook 28 comparative analysis remain pending for E002.
+> **Results status:** Interim. Shared artifact sets from Notebooks 21–23 are complete. Experiment `E001_SemanticSelection` completed Notebook 24 and selected epoch 10 using validation-only semantic criteria. Its full-dataset Notebook 25 representation stage is registered but remains pending. Notebook 26 semantic evaluation, Notebook 27 VideoQA evaluation, and Notebook 28 comparative analysis also remain pending for E001.
 
 This page consolidates retained execution evidence for the Part 2 teacher-guided student representation pipeline. The project investigates whether a compact video autoencoder can acquire CLIP-compatible semantic information from unlabeled NExT-QA video while retaining useful visual information.
 
-The current evidence establishes that the data, teacher-representation, student-training, checkpoint-retention, and semantic-selection workflows operate successfully. It also shows that loss-based selection and downstream semantic selection favor different student checkpoints. It does not yet establish that the newly selected student improves final VideoQA performance.
+The current evidence establishes that the data, teacher-representation, student-training, checkpoint-retention, and semantic-selection workflows operate successfully. It also shows that loss-based selection and downstream semantic selection favor different student checkpoints. Full-dataset student representation generation and downstream evaluation have not yet been verified for the current experiment, so the evidence does not yet establish that the newly selected student improves final VideoQA performance.
 
 ---
 
@@ -21,13 +21,13 @@ The current evidence establishes that the data, teacher-representation, student-
 | 21 | CLIP text representations | Full dataset complete | Retained input |
 | 22 | Video segment preparation | Full dataset complete | Retained input |
 | 23 | CLIP video teacher representations | Full dataset complete | Retained input |
-| 24 | Teacher-student autoencoder training | E002 full 20-epoch semantic-selection stage complete | Selected epoch-10 model |
-| 25 | Student representation generation and validation | E002 full epoch-10 representation stage complete | Retained input for Notebooks 26 and 27 |
-| 26 | Semantic recognition evaluation | Development evaluation complete for the earlier model | Ready to evaluate E002 |
-| 27 | Representation-based VideoQA | Pending | E002 Notebook 25 handoff ready |
+| 24 | Teacher-student autoencoder training | E001 full 20-epoch semantic-selection stage complete | Selected epoch-10 model |
+| 25 | Student representation generation and validation | E001 full-dataset stage pending | Execute and verify the registered stage |
+| 26 | Semantic recognition evaluation | Development evaluation complete for the earlier model | Requires completed E001 Notebook 25 handoff |
+| 27 | Representation-based VideoQA | Pending | Requires completed E001 Notebook 25 handoff |
 | 28 | Comparative analysis | Pending | Requires completed controlled experiments |
 
-The E002 Notebook 24 epoch-10 model is the authoritative checkpoint for that experiment, and the completed E002 Notebook 25 stage is its authoritative representation corpus. The earlier epoch-2 corpus remains valid historical evidence for its originating experiment and must remain separately identified.
+The E001 Notebook 24 epoch-10 model is the authoritative checkpoint for this experiment. The experiment manifest records `notebook_25_representations` as `pending`, so no Notebook 25 representation corpus is yet authoritative for E001. Any earlier epoch-2 corpus remains historical evidence for its originating run and must remain separately identified.
 
 ---
 
@@ -224,32 +224,20 @@ These visualizations are qualitative checks. They show reconstruction behavior a
 
 ---
 
-## Student Representation Validation Status
+## Student Representation Generation Status
 
-Notebook 25 completed full-dataset representation generation for `E002_SemanticSelection` using the semantic-selected epoch-10 model. The stage generated and validated:
+Notebook 25 is registered as the next stage of `E001_SemanticSelection`, but the authoritative experiment manifest currently records `notebook_25_representations` as `pending`. No full-dataset Notebook 25 completion report, artifact manifest, or promoted representation corpus has therefore been retained for E001 yet.
 
-| Representation | Records | Dimension | Normalized |
+The configured run is intended to restore the semantic-selected epoch-10 model and generate the following complete representation interfaces:
+
+| Representation | Expected records | Dimension | Normalized |
 |---|---:|---:|---:|
 | Segment latent | 41,231 | 256 | No |
 | Segment semantic | 41,231 | 512 | Yes |
 | Video latent | 5,440 | 256 | No |
 | Video semantic | 5,440 | 512 | Yes |
 
-All 41,231 segments and 5,440 videos were represented. The 256-dimensional latent and 512-dimensional semantic interfaces remain separate feature families, and the semantic representations passed normalization, schema, count, integrity, and reload verification.
-
-### E002 Teacher-Agreement Diagnostics
-
-Teacher-agreement diagnostics were authorized for the training and validation splits only. Test representations were generated, but test diagnostics were withheld for downstream evaluation.
-
-| Split | Videos | Segments | Mean segment teacher cosine | Mean video teacher cosine |
-|---|---:|---:|---:|---:|
-| Train | 3,870 | 30,157 | 0.935791 | 0.955148 |
-| Validation | 570 | 4,196 | 0.768492 | 0.822440 |
-| Test | 1,000 | 6,878 | Withheld | Withheld |
-
-The validation video teacher cosine of 0.822440 agrees with the epoch-10 checkpoint result retained by Notebook 24. The lower validation agreement relative to training remains consistent with the generalization gap observed during training. Teacher agreement measures imitation of frozen CLIP and does not independently establish semantic correctness.
-
-Notebook 25 saved 17 local artifacts and verified every required representation, report, fingerprint, schema, and manifest artifact. Full-dataset persistence was authorized, all artifacts were copied and checksum-verified, and the E002 representation stage was recorded as `created_and_verified`. The optional frame-latent archive was disabled. Both Notebook 26 and Notebook 27 handoff gates passed.
+The full-dataset configuration enables resumable Google Drive shards and persistent promotion, disables the optional frame-latent archive, and withholds test diagnostics. These are execution settings rather than retained results. Counts, normalization, teacher agreement, artifact checksums, promotion status, and Notebook 26–27 handoff readiness must be reported only after Notebook 25 completes its validation and manifest-update gates.
 
 ---
 
@@ -259,7 +247,7 @@ The retained evidence supports the following findings:
 
 - The complete NExT-QA inventory can be converted into deterministic, provenance-preserving segment records.
 - Frozen CLIP teacher targets can be generated once and reused without executing or fine-tuning CLIP during student training.
-- Exact frame assignments remain consistent across teacher generation, student training, and student inference.
+- Exact frame assignments remained consistent across teacher generation and student training; Notebook 25 must verify their reuse during student inference.
 - The full student can be trained reproducibly with persistent, compatible checkpointing.
 - A model-only checkpoint can be retained and validated for every epoch.
 - Validation semantic criteria can select a different and more semantically discriminative checkpoint than validation total loss.
@@ -267,8 +255,7 @@ The retained evidence supports the following findings:
 - Direct teacher cosine similarity and candidate-answer discrimination are related but not interchangeable objectives.
 - The epoch-10 student reconstructs validation frames well while producing finite, normalized semantic outputs.
 - The complete selected-model artifact set was verified and promoted successfully.
-- The epoch-10 model generated a complete, validated E002 corpus containing 41,231 segment and 5,440 video representations.
-- The E002 Notebook 25 artifacts were persisted, checksum-verified, and registered as a completed experiment stage.
+- The epoch-10 model is the verified Notebook 24 handoff for the pending E001 Notebook 25 representation stage.
 
 Together, these results demonstrate successful optimization and measurable transfer of CLIP-compatible information into the student. They also demonstrate that the model-selection criterion materially affects which student is retained.
 
@@ -297,10 +284,10 @@ Teacher agreement remains an imitation metric. A student can imitate a teacher w
 | Improve semantic recognition over a reconstruction-only student | **Open** | Matched reconstruction-only training and controlled Notebook 26 evaluation |
 | Preserve useful spatial and temporal information | **Partially supported** | Reconstruction supports retained visual detail; order-sensitive evaluation remains pending |
 | Support text-based interpretation in a CLIP-compatible space | **Supported at checkpoint-selection level** | Independent matched evaluation and stronger candidate separation remain required |
-| Improve or maintain downstream VideoQA performance | **Open** | Notebook 27 evaluation using the verified E002 epoch-10 representations |
-| Remain feasible in a Colab-first workflow | **Supported through full representation generation** | Updated downstream runtime and cost reporting remain required |
+| Improve or maintain downstream VideoQA performance | **Open** | Complete Notebook 25, then run Notebook 27 using the verified E001 epoch-10 representations |
+| Remain feasible in a Colab-first workflow | **Supported through full training** | Full representation-generation and downstream runtime reporting remain required |
 
-The main research question remains open. The student reconstructs video frames, imitates CLIP targets, displays measurable validation candidate discrimination, and now has a complete epoch-10 representation corpus. Final semantic and VideoQA usefulness still require downstream evaluation in Notebooks 26 and 27.
+The main research question remains open. The student reconstructs video frames, imitates CLIP targets, and displays measurable validation candidate discrimination. The epoch-10 representation corpus must still be generated and verified before final semantic and VideoQA usefulness can be evaluated in Notebooks 26 and 27.
 
 ---
 
@@ -333,17 +320,18 @@ Important engineering observations include:
 
 The current evidence supports a qualified interim answer. The student retained enough visual information to reconstruct held-out frames and learned a normalized semantic output with substantial agreement to the frozen CLIP teacher. Validation candidate-answer accuracy improved from early epochs through epoch 10, demonstrating that checkpoint choice based on semantic behavior can outperform loss-only selection for the intended downstream interface.
 
-The improvement remains modest, average answer margin remains negative, and the epoch-10 model has not yet been evaluated through Notebooks 26 and 27. The evidence therefore supports successful acquisition and full-corpus generation of some CLIP-compatible information, but not yet successful final semantic recognition or VideoQA transfer.
+The improvement remains modest, average answer margin remains negative, and the epoch-10 model has not yet completed representation generation or evaluation through Notebooks 25–27. The evidence therefore supports acquisition of some CLIP-compatible information, but not yet a verified full representation corpus, successful final semantic recognition, or VideoQA transfer.
 
 ---
 
 ## Next Experimental Milestones
 
-1. **Repeat semantic evaluation.** Run Notebook 26 against the completed E002 representations and compare the student with the frozen CLIP reference under the same scope.
-2. **Establish the matched reconstruction-only control.** Train and evaluate the corresponding no-semantic-loss condition to isolate the contribution of teacher guidance.
-3. **Evaluate downstream VideoQA.** Run Notebook 27 using explicitly identified latent and semantic representation families.
-4. **Investigate the semantic gap.** If performance remains substantially below the reference, evaluate alternative loss weighting, contrastive or ranking objectives, negative sampling, and sequence-aware architectures.
-5. **Finalize the analysis.** Use Notebook 28 to consolidate controlled comparisons, uncertainty, compute cost, limitations, and conclusions.
+1. **Generate and validate student representations.** Complete Notebook 25 for `E001_SemanticSelection`, verify all artifacts and checksums, and update the experiment manifest.
+2. **Repeat semantic evaluation.** Run Notebook 26 against the verified E001 representations and compare the student with the frozen CLIP reference under the same scope.
+3. **Establish the matched reconstruction-only control.** Train and evaluate the corresponding no-semantic-loss condition to isolate the contribution of teacher guidance.
+4. **Evaluate downstream VideoQA.** Run Notebook 27 using explicitly identified latent and semantic representation families.
+5. **Investigate the semantic gap.** If performance remains substantially below the reference, evaluate alternative loss weighting, contrastive or ranking objectives, negative sampling, and sequence-aware architectures.
+6. **Finalize the analysis.** Use Notebook 28 to consolidate controlled comparisons, uncertainty, compute cost, limitations, and conclusions.
 
 ---
 
@@ -355,8 +343,8 @@ The improvement remains modest, average answer margin remains negative, and the 
 - Training teacher cosine continued to increase while validation teacher cosine and validation loss worsened, indicating overfitting.
 - Higher direct teacher cosine did not guarantee better candidate-answer discrimination.
 - Reconstruction quality continued to improve modestly even as semantic generalization plateaued.
-- Every representation artifact must remain tied to the exact selected-model fingerprint; the historical epoch-2 and current epoch-10 corpora remain distinct experiment evidence.
-- The most important next evidence is controlled Notebook 26 and Notebook 27 evaluation using the verified E002 corpus.
+- Every representation artifact must remain tied to the exact selected-model fingerprint; historical epoch-2 outputs and the pending epoch-10 corpus must remain distinct experiment evidence.
+- The most important next evidence is a verified E001 Notebook 25 corpus, followed by controlled Notebook 26 and Notebook 27 evaluation.
 
 ---
 
