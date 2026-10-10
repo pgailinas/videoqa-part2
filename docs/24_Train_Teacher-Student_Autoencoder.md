@@ -228,7 +228,7 @@ The Notebook 23 video-level teacher representation is not used to update the stu
 13. Train through the configured epoch limit, validate after every epoch, retain every epoch model, and save resumable state.
 14. Evaluate every retained checkpoint using the same validation questions and answer candidates, then restore the semantic-selected model.
 15. Evaluate reconstruction and teacher agreement for the selected model and inspect representative best, median, and worst validation segments.
-16. Save, reload, and verify the seven-file local handoff. Pairing, split-isolation, smoke-test, aggregate-validation, and representative-reconstruction diagnostics remain in memory or notebook display rather than becoming duplicate downstream files.
+16. Save, reload, and verify the five-file local handoff. Pairing, split-isolation, smoke-test, checkpoint-inventory, per-segment validation, aggregate-validation, and representative-reconstruction diagnostics remain in memory or notebook display rather than becoming duplicate downstream files.
 17. Promote and verify the completed experiment-training stage only when full training and persistent writes are both enabled.
 18. Apply final completion gates and summarize the Notebook 25 handoff.
 
@@ -318,19 +318,17 @@ Local artifacts are written beneath:
   <experiment>/notebook_24_training/artifacts/
 ```
 
-The verified downstream artifact set contains exactly seven files:
+The verified downstream artifact set contains exactly five files:
 
 | Artifact | Purpose |
 |---|---|
 | `models/selected_student_model.pt` | Semantic-selected student model and compatibility metadata |
 | `reports/training_history.csv` | Epoch-level training and validation history |
 | `reports/semantic_checkpoint_selection.csv` | Validation semantic metrics and selection status for every retained epoch |
-| `reports/epoch_checkpoint_inventory.csv` | Retained epoch paths, sizes, and availability checks |
-| `reports/reconstruction_and_teacher_agreement_metrics.csv` | Segment-level validation metrics for the selected model |
 | `reports/teacher_student_training_summary.csv` | Machine-readable completion and handoff summary |
-| `reports/artifact_manifest.csv` | Names, paths, sizes, and SHA-256 values for the other six handoff files |
+| `reports/artifact_manifest.csv` | Names, paths, sizes, and SHA-256 values for the other four handoff files |
 
-Detailed pairing gates, split-isolation checks, smoke-test results, aggregate validation, selected-model checks, resolved configuration, fingerprints, and representative reconstructions are retained in memory, embedded in the model/summary, or displayed in the notebook. They are not duplicated as separate downstream artifacts.
+Detailed pairing gates, split-isolation checks, smoke-test results, checkpoint inventory, per-segment selected-model metrics, aggregate validation, selected-model checks, resolved configuration, fingerprints, and representative reconstructions are retained in memory, embedded in the model/summary, or displayed in the notebook. They are not duplicated as separate downstream artifacts.
 
 Working checkpoints are stored separately beneath:
 
