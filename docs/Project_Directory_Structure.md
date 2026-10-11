@@ -97,7 +97,7 @@ The cloned repository uses `/content/videoqa-part2` in Google Colab. Local outpu
     │   └── notebook_23_clip_video/
     │       └── set_001/
     ├── experiments/
-    │   └── E002_SemanticSelection/
+    │   └── E001_SemanticSelection/
     │       ├── experiment_manifest.json
     │       ├── notebook_24_training/
     │       ├── notebook_25_representations/
@@ -140,7 +140,7 @@ VideoQA_Part2/
 │           └── reports/
 ├── experiments/
 │   ├── experiment_registry.json
-│   └── E002_SemanticSelection/
+│   └── E001_SemanticSelection/
 │       ├── experiment_manifest.json
 │       ├── notebook_24_training/
 │       │   ├── checkpoints/
@@ -294,10 +294,10 @@ It provides the discovery interface for Notebook 28 and contains only concise ex
   "schema_version": 1,
   "experiments": [
     {
-      "experiment_id": "E002",
+      "experiment_id": "E001",
       "short_label": "SemanticSelection",
       "category": "model_selection",
-      "path": "E002_SemanticSelection",
+      "path": "E001_SemanticSelection",
       "status": "running"
     }
   ]
@@ -353,7 +353,7 @@ The completed migration used the following controlled procedure:
 6. verify file counts, sizes, and SHA-256 checksums; and
 7. retain the rollback location until canonical copies and all downstream references have been validated.
 
-Canonical copies have passed independent count, size, and checksum verification. The legacy path examples above are historical only and must not be used by active notebook path helpers. The next Notebook 25 run writes to its experiment stage and must not overwrite or relabel a historical representation corpus.
+Canonical copies have passed independent count, size, and checksum verification. The legacy path examples above are historical only and must not be used by active notebook path helpers. Notebook 25 writes each retained representation corpus to its own experiment stage and must not overwrite or relabel a historical representation corpus.
 
 ## Project Configuration
 
@@ -374,7 +374,7 @@ The configuration module should provide helpers that resolve:
 - shared Notebook 21–23 registry, set manifests, and versioned artifact paths; and
 - global Notebook 28 analysis paths.
 
-The configuration and Notebooks 21–26 use shared-set and experiment-aware helpers. Read-only storage preflight checks validate routing and reject active legacy paths before expensive execution begins.
+The configuration and Notebooks 21–27 use shared-set and experiment-aware helpers. Read-only storage preflight checks validate routing and reject active legacy paths before expensive execution begins.
 
 ## Important Rules
 

@@ -42,11 +42,11 @@ An experiment is one uniquely identified end-to-end scientific condition spannin
 
 ### What is the experiment naming convention?
 
-Experiments use `E###_ShortLabel`, such as `E002_SemanticSelection`. Parameters, hardware, lineage, checksums, status, and results belong in `experiment_manifest.json`, not in the folder name. See the [Experiment Naming Standard](Experiment_Naming_Standard.md).
+Experiments use `E###_ShortLabel`, such as the retained `E001_SemanticSelection` experiment. Parameters, hardware, lineage, checksums, status, and results belong in `experiment_manifest.json`, not in the folder name. See the [Experiment Naming Standard](Experiment_Naming_Standard.md).
 
-### What is the difference between E001 and E002?
+### Do experiment IDs determine the selection rule?
 
-Both originate from the same teacher-guided training trajectory. E001 retains the checkpoint selected by validation total loss, while E002 retains the checkpoint selected by validation candidate-answer accuracy with mean reciprocal rank as the tie-breaker. Their different identities preserve the different scientific selection rules.
+No. Experiment IDs are assigned sequentially and do not inherently encode a model, checkpoint, or selection rule. The short label, experiment registry, and experiment manifest define the scientific condition. The retained `E001_SemanticSelection` experiment selects its checkpoint by validation candidate-answer accuracy with mean reciprocal rank as the tie-breaker.
 
 ### What is the difference between a shared artifact set and an experiment stage?
 
@@ -114,7 +114,7 @@ Persistent writes require explicit authorization and a validated full-dataset ru
 
 ### Where can I find the latest conclusions?
 
-See [Results and Insights](Results_and_Insights.md). Interpretations remain interim until the required controlled Notebook 26, Notebook 27, and Notebook 28 evaluations are complete.
+See [Results and Insights](Results_and_Insights.md). Interpretations remain interim until matched control experiments, their controlled Notebook 26 and Notebook 27 evaluations, and Notebook 28 comparative analysis are complete.
 
 ---
 
@@ -218,15 +218,15 @@ Training loss and downstream semantic usefulness can favor different epochs. Ret
 
 ### How is the Notebook 24 model selected?
 
-Training control monitors validation total loss, while the retained E002 model is selected using validation candidate top-1 accuracy with candidate mean reciprocal rank as a tie-breaker. Test annotations are excluded from selection.
+Training control monitors validation total loss, while the retained semantic-selection model is selected using validation candidate top-1 accuracy with candidate mean reciprocal rank as a tie-breaker. Test annotations are excluded from selection.
 
 ### Why can two experiments use checkpoints from the same training trajectory?
 
 Checkpoint selection is itself a scientific decision. Two experiments may share training history and retained epoch checkpoints yet preserve different selected models because they apply different validation-only selection rules. Each experiment records the rule and selected-model fingerprint explicitly.
 
-### Are E001 and E002 separate training trajectories?
+### Can two experiment IDs share a training trajectory?
 
-They represent separate experiment identities because their model-selection criteria differ. Provenance checks determine whether particular checkpoints are byte-for-byte or tensor-for-tensor equivalent; names alone are never used to assume equivalence.
+Yes. Separate experiment identities may reference the same training trajectory when their retained scientific conditions, such as model-selection criteria, differ. Provenance checks determine whether particular checkpoints are byte-for-byte or tensor-for-tensor equivalent; names alone are never used to assume equivalence.
 
 ### What is the difference between an epoch checkpoint and `selected_student_model.pt`?
 
@@ -306,7 +306,7 @@ No. It is a shared, fixed reference produced by Notebook 23. Notebook 26 uses it
 
 ### Does Notebook 26 compare experiments?
 
-No. It produces validation metrics and within-experiment benchmark diagnostics for one experiment at a time. Notebook 28 is the sole stage responsible for verifying comparability and comparing E001, E002, and later experiments.
+No. It produces validation metrics and within-experiment benchmark diagnostics for one experiment at a time. Notebook 28 is the sole stage responsible for verifying comparability and comparing eligible registered experiments.
 
 ### Why does Notebook 26 still compute experiment-minus-benchmark differences?
 
@@ -332,9 +332,9 @@ Not necessarily. Renaming presentation labels does not invalidate already verifi
 
 ## Representation-Based VideoQA (Notebook 27)
 
-### What will Notebook 27 do?
+### What does Notebook 27 do?
 
-Notebook 27 will evaluate representation-based VideoQA using explicitly selected latent or semantic video representations. It is expected to adapt the Part 1 Notebook 07 evaluation approach while enforcing the Part 2 experiment manifests, representation identities, and test-authorization rules.
+[Notebook 27](27_Representation_VideoQA.md) evaluates representation-based VideoQA using an explicitly selected latent or semantic video representation. It adapts the Part 1 Notebook 07 evaluation approach while enforcing Part 2 experiment manifests, representation identities, validation-only method selection, frozen test prediction, and test-authorization rules.
 
 ### Why must Notebook 27 identify latent and semantic representations explicitly?
 
@@ -342,7 +342,7 @@ The 256-dimensional latent and 512-dimensional semantic representation have diff
 
 ### What is the difference between parameter-free and learned VideoQA evaluation?
 
-Parameter-free evaluation ranks CLIP-compatible question-answer text using similarity to a video representation. A learned prediction head introduces supervised task adaptation. Notebook 27 should report these separately because they answer different scientific questions.
+Parameter-free evaluation ranks CLIP-compatible question-answer text using similarity to a video representation. A learned prediction head introduces supervised task adaptation. Notebook 27 reports these separately because they answer different scientific questions.
 
 ### When may Notebook 27 use the test split?
 

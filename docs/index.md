@@ -121,7 +121,7 @@ The project preserves the official NExT-QA video-level splits:
 - Validation data supports model development and controlled selection.
 - Test data remains reserved until experimental decisions are frozen.
 
-Parameter-free CLIP-text cosine similarity is the primary shared-space VideoQA evaluation. Any learned QA prediction head will be reported separately as supervised task adaptation. Notebook 27 will explicitly identify whether it consumes the 256-dimensional internal latent representation or the 512-dimensional semantic representation rather than inferring representation type from dimensionality alone.
+Parameter-free CLIP-text cosine similarity is the primary shared-space VideoQA evaluation. Any learned QA prediction head is reported separately as supervised task adaptation. Notebook 27 explicitly identifies whether it consumes the 256-dimensional internal latent representation or the 512-dimensional semantic representation rather than inferring representation type from dimensionality alone.
 
 ### Temporal Evaluation
 

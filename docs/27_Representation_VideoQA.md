@@ -13,7 +13,7 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** In progress. The notebook implements the complete representation-based VideoQA workflow and passes static notebook-format and Python-syntax validation; a retained full-dataset execution is still required for completion evidence.
+> **Implementation status:** Complete. The notebook completed a retained full-dataset execution with validation-only method selection, frozen test prediction, verified local artifacts, persistent promotion, and a checksum-verified experiment-stage handoff. Execution outcomes are maintained in [Results and Insights](Results_and_Insights.md).
 
 ## 1. Purpose
 
