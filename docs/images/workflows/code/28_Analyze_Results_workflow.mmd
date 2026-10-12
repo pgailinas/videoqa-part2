@@ -7,34 +7,32 @@ flowchart TD
 %% ==========================================================
 
 subgraph INPUTS[" "]
-    A["<b>External Assets</b><br/>NExT-QA val.csv<br/>NExT-QA test.csv"]
+    A["<b>External Assets</b><br/>NExT-QA test.csv"]
     B["<b>Notebook 26 Reports (per experiment)</b><br/>semantic_evaluation_metrics.csv<br/>semantic_evaluation_summary.csv<br/>semantic_evaluation_validation.csv"]
     C["<b>Notebook 27 Reports (per experiment)</b><br/>representation_videoqa_predictions.csv<br/>representation_videoqa_metrics.csv<br/>representation_videoqa_summary.csv<br/>representation_videoqa_validation.csv"]
-    D["<b>Registries</b><br/>shared_artifact_registry.json<br/>experiment_registry.json"]
-    E["<b>Per-Experiment Lifecycle</b><br/>experiment_manifest.json<br/>semantic_evaluation_{configuration,manifest}.csv/json<br/>representation_videoqa_{configuration,manifest}.csv/json"]
+    D["<b>Registries</b><br/>experiment_registry.json"]
+    E["<b>Per-Experiment Lifecycle</b><br/>experiment_manifest.json<br/>semantic_evaluation_configuration.json<br/>semantic_evaluation_manifest.csv<br/>representation_videoqa_configuration.json<br/>representation_videoqa_manifest.csv"]
     F["<b>Controls</b><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
 end
 
 subgraph PROCESSING["​ "]
     G["Initialize Environment, Load Configuration, and Discover Experiments"]
-    H["Validate Completion, Manifests, and Eligibility"]
-    I["Build Comparable Experiment Cohorts"]
-    J["Combine Notebook 26-27 Artifacts"]
-    K["Attach Metadata and Validate Evaluation Records"]
-    L["Compute Overall and Question-Type Metrics by Experiment"]
-    M["Compute Paired Effects and Uncertainty"]
-    N["Analyze Errors and Prediction Agreement"]
-    O["Relate Semantic Diagnostics, VideoQA Outcomes, and Cost"]
-    P["Rank Experiments Within Cohorts and Generate Results"]
-    Q["Save and Verify Local Analysis Artifacts"]
-    R["Persist and Verify Notebook 28 Analysis"]
+    H["Validate Experiment Handoffs and Eligibility"]
+    I["For Each Eligible Experiment"]
+    J["Reconstruct and Validate Held-Out Evaluation Records"]
+    K["Evaluate Retained Supervised and Parameter-Free Predictions"]
+    L["Compute Per-Method Metrics, Bootstrap Intervals, Question-Type Results, and Choice Distributions"]
+    M["Analyze Prediction Errors"]
+    N["Compute Optional Paired Method Comparison"]
+    O["Generate Experiment-Specific Presentation Figures"]
+    P["Save, Reload, and Verify Local Experiment Analysis"]
+    Q["Persist or Verify Completed Notebook 28 Stage"]
 end
 
 subgraph OUTPUTS[" "]
-    S["<b>Comparison Metrics</b><br/>experiment_comparison_metrics.csv<br/>question_type_comparison.csv<br/>paired_experiment_comparisons.csv<br/>prediction_error_analysis.csv"]
-    T["<b>Ranking and Summary</b><br/>runtime_artifact_costs.csv<br/>experiment_ranking.csv<br/>comparative_analysis_summary.csv<br/>selected_experiment.json"]
-    U["<b>Diagnostics</b><br/>experiment_inclusion.csv<br/>comparability_validation.csv<br/>analysis_validation.csv"]
-    V["<b>Lifecycle</b><br/>analysis_configuration.json<br/>analysis_manifest.json"]
+    R["<b>Analysis Tables</b><br/>evaluation_predictions.csv<br/>evaluation_metrics.csv<br/>question_type_metrics.csv<br/>prediction_choice_distribution.csv<br/>prediction_error_analysis.csv<br/>method_comparison.csv<br/>analysis_summary.csv"]
+    S["<b>Diagnostics</b><br/>analysis_validation.csv"]
+    T["<b>Lifecycle</b><br/>analysis_configuration.json<br/>analysis_manifest.json<br/>experiment_manifest.json<br/>experiment_registry.json"]
 end
 
 A --> G
@@ -53,13 +51,11 @@ L --> M
 M --> N
 N --> O
 O --> P
-P --> Q
-Q --> S
-Q --> T
+P --> R
+P --> S
 
-Q --> U
-Q -. "Full Analysis and Persistent Writes Enabled" .-> R
-R --> V
+P -. "Full Analysis and Persistent Writes Enabled" .-> Q
+Q --> T
 
 
 
@@ -77,9 +73,9 @@ classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
 classDef jsonNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 
 class A,B,C,D,E,F inputNode
-class G,H,I,J,K,L,M,N,O,P,Q,R processNode
-class S,T,U outputNode
-class V jsonNode
+class G,H,I,J,K,L,M,N,O,P,Q processNode
+class R,S outputNode
+class T jsonNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 
