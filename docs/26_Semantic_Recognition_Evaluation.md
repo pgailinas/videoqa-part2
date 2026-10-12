@@ -59,7 +59,7 @@ Development mode selects a deterministic validation-video subset for rapid verif
 
 Notebook 26 measures how closely the selected experiment's student representation imitates the fixed CLIP video benchmark and preserves useful structure from the CLIP space. The paired benchmark diagnostics are computed within one experiment and should not be interpreted as a contest between experiments or as evidence that a particular training choice caused an improvement.
 
-Each experiment runs independently through Notebooks 24–27. Notebook 28 combines the registered results from completed experiments, verifies that their evaluation scopes are comparable, and performs the formal cross-experiment analysis. A reconstruction-only model, alternative selection rule, or other ablation must therefore be registered as its own experiment rather than introduced as an additional Notebook 26 condition.
+Each student experiment runs independently through Notebooks 24–27. The reserved E000 frozen-CLIP baseline does not require student training, representation generation, or Notebook 26 and therefore records those stages as `not_applicable`. Notebook 28 reads the registered results from all eligible completed experiments, verifies compatible evaluation scopes, and performs the formal cross-experiment analysis. A reconstruction-only model, alternative selection rule, or other ablation must be registered as its own experiment rather than introduced as an additional Notebook 26 condition.
 
 ## 3. Configuration
 
@@ -67,7 +67,7 @@ Step 0 contains only run-specific controls. Stable paths, artifact names, dimens
 
 | Configuration item | Default value | Purpose |
 |---|---:|---|
-| `EXPERIMENT_NAME` | `E002_SemanticSelection` | Selects the experiment whose completed Notebook 25 stage is evaluated. |
+| `EXPERIMENT_NAME` | `E001_SemanticSelection` | Selects the experiment whose completed Notebook 25 stage is evaluated. |
 | `SOURCE_CLIP_TEXT_ARTIFACT_SET_ID` | `set_001` | Selects the compatible Notebook 21 text set. |
 | `SOURCE_CLIP_VIDEO_ARTIFACT_SET_ID` | `set_001` | Selects the compatible Notebook 23 video-reference set. |
 | `RUN_FULL_SEMANTIC_EVALUATION` | `False` | Chooses development-subset or complete validation evaluation. |
@@ -210,4 +210,4 @@ Eligible full-scope artifacts may be promoted to:
 
 For an authorized full evaluation with persistent writes enabled, Notebook 26 also updates `experiment_manifest.json` and `experiment_registry.json`. These are conditional lifecycle updates, not additional local evaluation artifacts.
 
-Notebook 27 consumes the validated representation families and evaluation provenance for representation-based VideoQA. Notebook 28 compares completed experiments using their registered Notebook 26 and Notebook 27 results.
+Notebook 27 consumes the validated student representation families and evaluation provenance for representation-based VideoQA. Notebook 28 compares eligible experiments using applicable Notebook 26 evidence and their registered Notebook 27 results without writing new artifacts or lifecycle state.

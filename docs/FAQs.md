@@ -94,7 +94,7 @@ Development mode uses deterministic subsets for inexpensive debugging and valida
 
 ### Can the notebooks be run out of order?
 
-Normally, no. Notebooks 21–23 create the shared inputs. Each experiment then follows `24 → 25 → 26 → 27`, and Notebook 28 compares eligible completed experiments. A later notebook may be run independently only when all required upstream artifact sets, experiment stages, manifests, and fingerprints are already present and compatible.
+Normally, no. Notebooks 21–23 create the shared inputs. Student experiments follow `24 → 25 → 26 → 27`. The reserved E000 frozen-CLIP baseline begins at Notebook 27 because it uses shared CLIP artifacts directly. Notebook 28 can then examine all eligible completed experiments. A later producing notebook may run independently only when all applicable upstream artifacts, manifests, and fingerprints are present and compatible.
 
 ### Are preflight cells still required?
 
@@ -114,7 +114,7 @@ Persistent writes require explicit authorization and a validated full-dataset ru
 
 ### Where can I find the latest conclusions?
 
-See [Results and Insights](Results_and_Insights.md). Interpretations remain interim until matched control experiments, their controlled Notebook 26 and Notebook 27 evaluations, and Notebook 28 comparative analysis are complete.
+See [Results and Insights](Results_and_Insights.md). The matched E000-versus-E001 Notebook 28 comparison is complete; reconstruction-only, student-latent, and other causal controls remain future work.
 
 ---
 
@@ -306,7 +306,7 @@ No. It is a shared, fixed reference produced by Notebook 23. Notebook 26 uses it
 
 ### Does Notebook 26 compare experiments?
 
-No. It produces validation metrics and within-experiment benchmark diagnostics for one experiment at a time. Notebook 28 is the sole stage responsible for verifying comparability and comparing eligible registered experiments.
+No. It produces validation metrics and within-experiment benchmark diagnostics for one student experiment at a time. Notebook 28 is the sole notebook responsible for verifying comparability and comparing eligible registered experiments.
 
 ### Why does Notebook 26 still compute experiment-minus-benchmark differences?
 
@@ -350,27 +350,31 @@ Only after the experiment configuration, selected model, representation family, 
 
 ### Does Notebook 27 evaluate one experiment or all experiments?
 
-One experiment at a time. It writes metrics tied to that experiment's selected model and Notebook 25 representation fingerprints. Notebook 28 later discovers and compares eligible completed experiments.
+One experiment at a time. Student runs write metrics tied to Notebook 25 representation fingerprints. The reserved E000 run instead creates the frozen-CLIP experiment directly from shared Notebook 21 and 23 artifacts. Notebook 28 later discovers and compares both forms of eligible completed experiment.
 
 ---
 
 ## Comparative Analysis (Notebook 28)
 
-### What will Notebook 28 do?
+### What does Notebook 28 do?
 
-Notebook 28 will discover eligible experiment manifests and compare completed experiments, conditions, ablations, uncertainty, runtime, and limitations. It is expected to adapt the comparative role of Part 1 Notebook 08 without treating notebook stages as separate experiments.
+Notebook 28 discovers every eligible registered experiment by default, reconstructs the held-out evaluation records, reports per-method metrics and uncertainty, compares retained methods within each experiment, and performs paired comparisons across experiments within the same method family. It adapts the comparative role of Part 1 Notebook 08 without treating notebook stages as experiments.
+
+### Does Notebook 28 write results or update experiment lifecycle state?
+
+No. Notebook 28 is a read-only examination. It reads the canonical Notebook 26 and 27 handoffs, presents tables and figures in the notebook, and performs no Google Drive writes, artifact creation, manifest changes, or registry changes. Exporting the rendered notebook to HTML or PDF is a separate manual presentation action.
 
 ### Why are formal comparisons deferred to Notebook 28?
 
 Deferral keeps Notebooks 24–27 focused on producing one internally valid experiment record. Notebook 28 can then apply the same inclusion rules, metric definitions, uncertainty methods, and reporting format across every eligible experiment.
 
-### How will Notebook 28 decide whether experiments are comparable?
+### How does Notebook 28 decide whether experiments are comparable?
 
-It should verify shared dataset scope, split policy, artifact-set identities, representation definitions, metric schemas, test authorization, and relevant configuration fingerprints. Differences that are intentional experimental factors are reported; uncontrolled differences may disqualify a direct comparison.
+It verifies experiment identity, registry hashes, applicable Notebook 26 state, completed Notebook 27 state, required files, configuration identity, manifests, validation gates, and full held-out coverage. Differences that are intentional experimental factors are reported; incompatible records are excluded.
 
 ### What happens when an experiment is incomplete or incompatible?
 
-Notebook 28 should exclude it from the affected comparison and report the reason rather than filling missing values, silently mixing scopes, or treating a partial run as equivalent to a completed experiment.
+Notebook 28 excludes it from the affected comparison and reports the reason rather than filling missing values, silently mixing scopes, or treating a partial run as equivalent to a completed experiment. An explicitly included but ineligible experiment causes a failure so the requested scope cannot be silently changed.
 
 ### Can Notebook 28 make causal claims?
 

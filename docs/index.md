@@ -76,23 +76,25 @@ Part 2 uses a single ordered workflow:
 | **24 – Train Teacher-Student Autoencoder** | Train every configured epoch, retain checkpoints, and select the student using the experiment's validation criterion. |
 | **25 – Validate Student Representations** | Generate, aggregate, validate, fingerprint, and save student representations for one experiment. |
 | **26 – Semantic Recognition Evaluation** | Generate semantic benchmark diagnostics for one experiment. |
-| **27 – Representation VideoQA** | Generate held-out NExT-QA metrics for one experiment. |
-| **28 – Analyze Results** | Compare completed experiments, ablations, question categories, temporal diagnostics, uncertainty, and compute cost. |
+| **27 – Representation VideoQA** | Generate and persist held-out NExT-QA results for one student experiment or the reserved E000 frozen-CLIP baseline. |
+| **28 – Analyze Results** | Read, validate, and compare every eligible registered experiment without writing artifacts or lifecycle state. |
 
 The execution order is:
 
 ```text
-21 → 22 → 23 → experiment-specific [24 → 25 → 26 → 27] → 28
+21 → 22 → 23 → student [24 → 25 → 26 → 27] ┐
+                 CLIP baseline [27] ─────────┴→ 28 (read-only)
 ```
 
 Each notebook is designed to remain independently runnable. Shared configuration, standardized schemas, provenance fingerprints, validation gates, resumable checkpoints, and artifact manifests preserve compatibility between notebook boundaries.
 
 ## Experiment Design
 
-The experimental program treats each trained and evaluated variant as a separately registered experiment. The shared CLIP representations are a fixed benchmark rather than a numbered experimental condition.
+The experimental program treats each retained condition as a separately registered experiment. `E000_CLIPBaseline` is the reserved frozen-CLIP reference, while trained student conditions use sequential positive experiment IDs.
 
 | Experiment type | Purpose |
 |---|---|
+| Frozen-CLIP baseline (`E000`) | Establish the matched reference under the identical Part 2 VideoQA protocol. |
 | Total-loss checkpoint selection | Select a trained student using validation total loss. |
 | Semantic checkpoint selection | Select a trained student using validation semantic criteria. |
 | Reconstruction-only student | Establish a matched student experiment without semantic teacher loss. |
@@ -111,7 +113,7 @@ Evaluation distinguishes teacher agreement from independent correctness.
 
 Notebook 26 evaluates one experiment using validation candidate separation, retrieval, teacher agreement, and embedding-health diagnostics against the fixed CLIP video benchmark. It does not perform the formal comparison among experiments.
 
-Notebook 28 compares registered experiments after verifying that their inputs, scopes, and evaluation policies are compatible. Causal interpretation requires appropriately controlled experiments that differ only in the factor being studied.
+Notebook 28 discovers all eligible registered experiments by default, verifies their handoffs and held-out scopes, and presents per-method and paired cross-experiment comparisons in memory. It creates no files and changes no manifests or registries. Causal interpretation still requires appropriately controlled experiments that differ only in the factor being studied.
 
 ### VideoQA Evaluation
 

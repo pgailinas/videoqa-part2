@@ -97,13 +97,15 @@ The cloned repository uses `/content/videoqa-part2` in Google Colab. Local outpu
     │   └── notebook_23_clip_video/
     │       └── set_001/
     ├── experiments/
+    │   ├── E000_CLIPBaseline/
+    │   │   ├── experiment_manifest.json
+    │   │   └── notebook_27_videoqa/
     │   └── E001_SemanticSelection/
     │       ├── experiment_manifest.json
     │       ├── notebook_24_training/
     │       ├── notebook_25_representations/
     │       ├── notebook_26_semantic_evaluation/
-    │       ├── notebook_27_videoqa/
-    │       └── notebook_28_analysis/
+    │       └── notebook_27_videoqa/
 ```
 
 Local artifacts may be deleted when the runtime ends. A notebook must verify all files before promotion to Google Drive.
@@ -139,6 +141,12 @@ VideoQA_Part2/
 │           └── reports/
 ├── experiments/
 │   ├── experiment_registry.json
+│   ├── E000_CLIPBaseline/
+│   │   ├── experiment_manifest.json
+│   │   └── notebook_27_videoqa/
+│   │       ├── predictions/
+│   │       ├── models/
+│   │       └── reports/
 │   └── E001_SemanticSelection/
 │       ├── experiment_manifest.json
 │       ├── notebook_24_training/
@@ -156,15 +164,10 @@ VideoQA_Part2/
 │       │   └── reports/
 │       ├── notebook_26_semantic_evaluation/
 │       │   └── reports/
-│       ├── notebook_27_videoqa/
-│       │   ├── predictions/
-│       │   ├── models/
-│       │   └── reports/
-│       └── notebook_28_analysis/
-│           ├── reports/
-│           ├── figures/
-│           ├── analysis_configuration.json
-│           └── analysis_manifest.json
+│       └── notebook_27_videoqa/
+│           ├── predictions/
+│           ├── models/
+│           └── reports/
 └── development/
 │   └── legacy_dev100/
 ```
@@ -183,9 +186,8 @@ VideoQA_Part2/
 | `notebook_25_representations/` | Model-specific representation shards, finalized representations, schemas, validation reports, and manifest. |
 | `notebook_26_semantic_evaluation/` | Semantic-discrimination, retrieval, teacher-agreement, embedding-health, and comparison reports. |
 | `notebook_27_videoqa/` | VideoQA predictions, learned task models when applicable, validation reports, and summaries. |
-| `notebook_28_analysis/` | Per-experiment prediction tables, method metrics, uncertainty, errors, figures, validation, and analysis manifest. |
 
-Notebook 28 discovers eligible experiment manifests but writes and finalizes one independent analysis stage inside each experiment folder. It does not require or rank a multi-experiment cohort.
+Notebook 28 has no persistent output directory. It discovers eligible experiment manifests, reads the canonical Notebook 26 and 27 handoffs, and presents comparisons without writing files or finalizing lifecycle state. Any historical `notebook_28_analysis/` directories were produced by an earlier implementation and are ignored.
 
 ## Shared and Experiment-Specific Artifacts
 
@@ -199,7 +201,6 @@ Notebook 28 discovers eligible experiment manifests but writes and finalizes one
 | Student representations | `experiments/<experiment>/notebook_25_representations/` | Must remain tied to the exact selected-model fingerprint |
 | Semantic evaluation | `experiments/<experiment>/notebook_26_semantic_evaluation/` | Measures one experiment's representations |
 | VideoQA outputs | `experiments/<experiment>/notebook_27_videoqa/` | Measures one experiment under the configured task protocol |
-| Per-experiment results analysis | `experiments/<experiment>/notebook_28_analysis/` | Evaluates retained methods and records the final analysis for one experiment |
 
 Shared artifacts remain immutable and fingerprinted. An experiment manifest records the exact shared artifact-set IDs and manifest checksums it consumes.
 
@@ -293,11 +294,18 @@ It provides the discovery interface for Notebook 28 and contains only concise ex
   "schema_version": 1,
   "experiments": [
     {
+      "experiment_id": "E000",
+      "short_label": "CLIPBaseline",
+      "category": "baseline",
+      "path": "E000_CLIPBaseline",
+      "status": "complete"
+    },
+    {
       "experiment_id": "E001",
       "short_label": "SemanticSelection",
-      "category": "model_selection",
+      "category": "loss_selection",
       "path": "E001_SemanticSelection",
-      "status": "running"
+      "status": "complete"
     }
   ]
 }
@@ -316,7 +324,7 @@ Detailed configuration, artifacts, and results remain in each experiment's manif
 | **25** | Student latent and semantic representations at segment and video levels | Experiment | Notebooks 26 and 27 |
 | **26** | Semantic discrimination, retrieval, geometry, and teacher-agreement reports | Experiment | Notebook 28 |
 | **27** | VideoQA predictions, metrics, and optional task-model artifacts | Experiment | Notebook 28 |
-| **28** | Per-experiment metrics, paired method analysis, errors, figures, and verified analysis manifest | Experiment | Project report and matched-condition interpretation |
+| **28** | Read-only per-method metrics, paired comparisons, errors, and presentation figures | None; displayed in the notebook | Project report and matched-condition interpretation |
 
 ## Relationship Between Storage Locations
 
@@ -327,7 +335,7 @@ Detailed configuration, artifacts, and results remain in each experiment's manif
 | Dataset metadata and annotations | Project restoration archive | — | Checkpoints and selected models |
 | Documentation and diagrams | Anonymous public downloads | — | Student representations |
 | Configuration and path helpers | Large-file distribution | — | Semantic and VideoQA results |
-| Source history | — | — | Per-experiment analysis results |
+| Source history | — | — | — |
 
 Notebooks connect these storage roles. They execute version-controlled code from GitHub, restore NExT-QA videos from a local cache, the read-only Part 1 archive, or the Hugging Face fallback, write temporary outputs locally, and promote only validated artifacts to Part 2 Google Drive storage.
 
@@ -368,10 +376,9 @@ The configuration module should provide helpers that resolve:
 
 - the experiment registry and experiment manifest;
 - local and persistent experiment roots;
-- Notebook 24–28 stage directories;
+- Notebook 24–27 producing-stage directories;
 - checkpoint, model, representation, report, and manifest paths;
-- shared Notebook 21–23 registry, set manifests, and versioned artifact paths; and
-- experiment-specific Notebook 28 analysis paths.
+- shared Notebook 21–23 registry, set manifests, and versioned artifact paths.
 
 The configuration and Notebooks 21–28 use shared-set and experiment-aware helpers. Read-only storage preflight checks validate routing and reject active legacy paths before expensive execution begins.
 
@@ -390,5 +397,5 @@ The configuration and Notebooks 21–28 use shared-set and experiment-aware help
 - Completed persistent artifacts are immutable.
 - Every promoted artifact is recorded with a relative path, size, and SHA-256 checksum.
 - Representation and evaluation artifacts must identify the exact selected-model fingerprint that produced them.
-- Notebook 28 discovers experiments through the registry and validates each manifest before producing an independent experiment analysis.
+- Notebook 28 discovers experiments through the registry, validates each applicable handoff, and performs its comparison without persistent writes.
 - Legacy artifacts are inventoried and mapped before any migration or deletion.

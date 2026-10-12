@@ -1001,25 +1001,6 @@ def get_development_artifact_paths(
     }
 
 
-def get_analysis_paths(experiment_name: str) -> dict:
-    """Return experiment-specific Notebook 28 analysis paths."""
-    paths = get_experiment_paths(experiment_name)
-    drive_dir = paths["experiment_drive_dir"] / "notebook_28_analysis"
-    local_dir = paths["experiment_local_dir"] / "notebook_28_analysis"
-    return {
-        **paths,
-        "drive_dir": drive_dir,
-        "drive_reports_dir": drive_dir / "reports",
-        "drive_figures_dir": drive_dir / "figures",
-        "drive_configuration_path": drive_dir / "analysis_configuration.json",
-        "drive_manifest_path": drive_dir / "analysis_manifest.json",
-        "local_dir": local_dir,
-        "local_reports_dir": local_dir / "reports",
-        "local_figures_dir": local_dir / "figures",
-        "local_configuration_path": local_dir / "analysis_configuration.json",
-        "local_manifest_path": local_dir / "analysis_manifest.json",
-    }
-
 VIDEOQA_PREDICTIONS_FILENAME = "predictions.csv"
 VIDEOQA_VALIDATION_FILENAME = "validation.csv"
 VIDEOQA_SUMMARY_FILENAME = "summary.csv"
