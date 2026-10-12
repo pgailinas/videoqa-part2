@@ -8,7 +8,7 @@ flowchart TD
 
 subgraph INPUTS[" "]
     A["<b>External Assets</b><br/>NExT-QA test.csv"]
-    B["<b>Notebook 26 Reports (per experiment)</b><br/>semantic_evaluation_metrics.csv<br/>semantic_evaluation_summary.csv<br/>semantic_evaluation_validation.csv"]
+    B["<b>Notebook 26 Reports (per applicable experiment)</b><br/>semantic_evaluation_metrics.csv<br/>semantic_evaluation_summary.csv<br/>semantic_evaluation_validation.csv"]
     C["<b>Notebook 27 Reports (per experiment)</b><br/>representation_videoqa_predictions.csv<br/>representation_videoqa_metrics.csv<br/>representation_videoqa_summary.csv<br/>representation_videoqa_validation.csv"]
     D["<b>Registries</b><br/>experiment_registry.json"]
     E["<b>Per-Experiment Lifecycle</b><br/>experiment_manifest.json<br/>semantic_evaluation_configuration.json<br/>semantic_evaluation_manifest.csv<br/>representation_videoqa_configuration.json<br/>representation_videoqa_manifest.csv"]
@@ -23,16 +23,15 @@ subgraph PROCESSING["​ "]
     K["Evaluate Retained Supervised and Parameter-Free Predictions"]
     L["Compute Per-Method Metrics, Bootstrap Intervals, Question-Type Results, and Choice Distributions"]
     M["Analyze Prediction Errors"]
-    N["Compute Optional Paired Method Comparison"]
-    O["Generate Experiment-Specific Presentation Figures"]
-    P["Save, Reload, and Verify Local Experiment Analysis"]
-    Q["Persist or Verify Completed Notebook 28 Stage"]
+    N["Compute Within-Experiment Paired Method Comparisons"]
+    O["Rank Experiments Within Method Families"]
+    P["Compute Cross-Experiment Paired Comparisons"]
+    Q["Generate Comparative Presentation Figures"]
+    R["Present Comparative Results and Summarize Read-Only Analysis"]
 end
 
 subgraph OUTPUTS[" "]
-    R["<b>Analysis Tables</b><br/>evaluation_predictions.csv<br/>evaluation_metrics.csv<br/>question_type_metrics.csv<br/>prediction_choice_distribution.csv<br/>prediction_error_analysis.csv<br/>method_comparison.csv<br/>analysis_summary.csv"]
-    S["<b>Diagnostics</b><br/>analysis_validation.csv"]
-    T["<b>Lifecycle</b><br/>analysis_configuration.json<br/>analysis_manifest.json<br/>experiment_manifest.json<br/>experiment_registry.json"]
+    S["<b>Presented Results -- Notebook Session Only</b>"]
 end
 
 A --> G
@@ -51,13 +50,9 @@ L --> M
 M --> N
 N --> O
 O --> P
-P --> R
-P --> S
-
-P -. "Full Analysis and Persistent Writes Enabled" .-> Q
-Q --> T
-
-
+P --> Q
+Q --> R
+R --> S
 
 %% ==========================================================
 %% Styling
@@ -70,12 +65,10 @@ style OUTPUTS fill:#FCF3CF,stroke:#B7950B,stroke-width:2px
 classDef inputNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 classDef processNode fill:#EAFAF1,stroke:#239B56,stroke-width:1.5px,color:#1B2631
 classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
-classDef jsonNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 
 class A,B,C,D,E,F inputNode
-class G,H,I,J,K,L,M,N,O,P,Q processNode
-class R,S outputNode
-class T jsonNode
+class G,H,I,J,K,L,M,N,O,P,Q,R processNode
+class S outputNode
 
 linkStyle default stroke:#555555,stroke-width:3px
 

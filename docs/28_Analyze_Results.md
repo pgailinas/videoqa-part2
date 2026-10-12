@@ -13,130 +13,108 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. A full E001 analysis evaluated 8,564 held-out test questions for two retained prediction methods, verified 14 local artifacts, and verified the completed persistent experiment stage.
+> **Implementation status:** Complete. The read-only notebook discovered and validated both registered experiments, examined four retained methods over 8,564 held-out questions, and completed two paired cross-experiment comparisons without writing artifacts or updating lifecycle state.
 
 ## 1. Purpose
 
-Notebook 28 evaluates every eligible completed Part 2 experiment independently. It validates the Notebook 26 semantic-evaluation and Notebook 27 held-out VideoQA handoffs, reconstructs the canonical NExT-QA test records, evaluates every retained Notebook 27 prediction method, computes uncertainty and error analyses, generates experiment-specific figures, and records a verified analysis stage inside each experiment folder.
+Notebook 28 is the read-only examination layer for completed Part 2 experiments. It discovers every eligible experiment in `experiment_registry.json`, verifies its persisted Notebook 26 and Notebook 27 evidence, reconstructs the complete held-out NExT-QA results, evaluates every retained prediction method, and compares all compatible experiments on identical test questions.
 
-The notebook does not require multiple experiments, rank experiments, or select a winning experiment. When one experiment retains both validation-selected supervised predictions and parameter-free predictions, Notebook 28 reports their paired within-experiment comparison.
+The notebook presents per-experiment metrics, within-experiment method comparisons, cross-experiment paired effects, rankings, error summaries, and comparative figures. It does not train models, generate predictions, select an experiment, create analysis files, or modify experiment manifests and registries.
 
 ## 2. Scope and Dependencies
 
-Notebook 28 consumes completed persisted evidence. It does not train models, regenerate representations, or rerun VideoQA inference.
+Notebooks 21–27 generate and persist canonical project data. Notebook 28 consumes that immutable evidence and renders a reproducible examination in the active notebook session.
 
-Notebook 26 supplies the semantic-evaluation completion evidence and retained diagnostic metrics. Notebook 27 supplies frozen held-out predictions, metrics, method-selection provenance, and the Notebook 28 readiness signal. The experiment registry establishes canonical discovery, while each experiment manifest records immutable upstream inputs and stage completion.
+Notebook 26 supplies semantic-evaluation evidence for student experiments. The registered frozen-CLIP baseline explicitly marks Notebook 26 as not applicable because CLIP is the reference representation rather than a student representation requiring teacher-agreement evaluation. Notebook 27 supplies the frozen held-out predictions, metrics, method-selection provenance, validation report, and readiness signal required for every experiment.
 
-The notebook is responsible for:
+Notebook 28 is responsible for:
 
-- applying explicit experiment inclusion and exclusion rules;
-- validating experiment identity, completion state, required files, validation gates, sizes, and SHA-256 checksums;
-- reconstructing and validating the complete held-out test inventory independently for each experiment;
-- evaluating every retained prediction method on an identical per-experiment question scope;
-- computing overall accuracy, bootstrap intervals, question-type results, choice distributions, paired method effects, and error patterns;
-- generating experiment-specific evaluation figures;
-- saving, reloading, hashing, and verifying each local analysis stage; and
-- conditionally persisting and registering each eligible full analysis.
+- applying optional experiment inclusion and exclusion filters;
+- discovering all registered experiments when the inclusion list is empty;
+- validating experiment identity, lifecycle state, artifact manifests, checksums, and required upstream validation gates;
+- reconstructing the complete held-out test inventory for every eligible experiment;
+- computing per-method accuracy, bootstrap intervals, question-type results, choice distributions, and error summaries;
+- comparing supervised and parameter-free methods within each experiment;
+- ranking experiments within matching method families;
+- computing paired effects, uncertainty, agreement, and exact McNemar results for every compatible experiment pair; and
+- displaying comparative tables and figures without writing files.
 
-Notebook 28 does not make causal claims from teacher agreement or choose an experiment for later use. Cross-experiment comparisons, when required by the research design, must use separately matched conditions and are not part of this notebook's completion criteria.
+Notebook 28 does not persist a `notebook_28_analysis` stage. Existing Notebook 28 directories created by earlier implementations are historical artifacts and are neither required nor modified by the current notebook.
 
 ## 3. Configuration
 
-Step 0 contains the run-specific controls. Canonical repository, dataset, registry, and experiment paths are supplied by `videoqa_part2_config.py`.
+Step 0 contains only read-only discovery and uncertainty controls. Canonical paths are resolved through `videoqa_part2_config.py`.
 
 | Setting | Default | Purpose |
 |---|---:|---|
-| `INCLUDE_EXPERIMENTS` | `()` | Uses every registered experiment when empty or restricts discovery to exact canonical names. |
-| `EXCLUDE_EXPERIMENTS` | `()` | Removes specified registered experiments before eligibility validation. |
-| `RUN_FULL_ANALYSIS` | `False` | Chooses a deterministic development subset or the complete held-out test scope. |
-| `DEVELOPMENT_QUESTION_COUNT` | `500` | Limits each experiment's deterministic development question inventory. |
-| `BOOTSTRAP_REPLICATES` | `2000` | Sets the accuracy and paired-difference bootstrap replicate count. |
-| `CONFIDENCE_LEVEL` | `0.95` | Sets the percentile interval confidence level. |
-| `RANDOM_SEED` | `42` | Controls deterministic subsetting and bootstrap sampling. |
-| `VERBOSE` | `True` | Enables detailed validation output. |
-| `ENABLE_GOOGLE_DRIVE_WRITES` | `False` | Separately authorizes persistent promotion of eligible full analyses. |
+| `INCLUDE_EXPERIMENTS` | `()` | Discovers every registered experiment when empty or restricts examination to exact canonical names. |
+| `EXCLUDE_EXPERIMENTS` | `()` | Removes named experiments before eligibility validation. |
+| `BOOTSTRAP_REPLICATES` | `2000` | Sets the replicate count for accuracy and paired-difference intervals. |
+| `CONFIDENCE_LEVEL` | `0.95` | Sets the percentile confidence level. |
+| `RANDOM_SEED` | `42` | Controls deterministic bootstrap resampling. |
+| `VERBOSE` | `True` | Enables detailed validation and presentation output. |
 
-### 3.1 Development Mode
-
-Development mode selects a deterministic held-out subset independently for each experiment. It exercises metric, figure, artifact, and validation paths but remains local.
-
-### 3.2 Full-Analysis Mode
-
-Full-analysis mode evaluates every held-out test annotation available to each eligible experiment. Persistent promotion additionally requires explicit write authorization and verified local artifacts. If an identical completed stage already exists, the notebook verifies and reuses it without overwriting immutable artifacts.
+Notebook 28 always examines complete persisted held-out results. It has no development-scope control and no Google Drive write authorization control.
 
 ## 4. Required Inputs
 
 - NExT-QA `test.csv` for held-out labels, video identities, and question types.
-- For each candidate experiment, `semantic_evaluation_metrics.csv`, `semantic_evaluation_summary.csv`, and `semantic_evaluation_validation.csv` from Notebook 26.
-- For each candidate experiment, `representation_videoqa_predictions.csv`, `representation_videoqa_metrics.csv`, `representation_videoqa_summary.csv`, and `representation_videoqa_validation.csv` from Notebook 27.
-- Each experiment's `semantic_evaluation_configuration.json`, `semantic_evaluation_manifest.csv`, `representation_videoqa_configuration.json`, `representation_videoqa_manifest.csv`, and `experiment_manifest.json`.
-- `experiment_registry.json` for canonical experiment discovery and identity validation.
+- For every eligible experiment, `representation_videoqa_predictions.csv`, `representation_videoqa_metrics.csv`, `representation_videoqa_summary.csv`, `representation_videoqa_validation.csv`, `representation_videoqa_configuration.json`, and `representation_videoqa_manifest.csv` from Notebook 27.
+- For student experiments, `semantic_evaluation_metrics.csv`, `semantic_evaluation_summary.csv`, `semantic_evaluation_validation.csv`, `semantic_evaluation_configuration.json`, and `semantic_evaluation_manifest.csv` from Notebook 26.
+- Each experiment's `experiment_manifest.json`.
+- `experiment_registry.json` for canonical discovery and identity validation.
 - `videoqa_part2_config.py` for canonical path resolution.
 - A Colab runtime with NumPy, pandas, Matplotlib, Google Drive access, and a `GITHUB_TOKEN` Colab secret that can read the private Part 2 repository.
 
-No GPU is required because Notebook 28 analyzes retained predictions and does not train or execute a neural model.
+No GPU is required. Notebook 28 analyzes retained tabular results and does not execute a neural model.
 
 ## 5. Processing Workflow
 
 <a href="images/workflows/28_Analyze_Results_workflow.png" target="_blank">
-  <img src="images/workflows/28_Analyze_Results_workflow.png" width="800" alt="Notebook 28 per-experiment analysis workflow">
+  <img src="images/workflows/28_Analyze_Results_workflow.png" width="800" alt="Notebook 28 read-only all-experiment comparison workflow">
 </a>
 
-1. Configure experiment inclusion, development or full scope, uncertainty, and persistent-write authorization.
-2. Initialize the Colab environment, load canonical configuration and the experiment registry, and discover selected experiments.
-3. Validate experiment identity, completed Notebook 26 and 27 stages, required files, summaries, required validation gates, and artifact manifests.
-4. Load NExT-QA test metadata, reconstruct canonical annotation identifiers, and validate exact held-out coverage independently for every experiment.
-5. Reshape the validation-selected supervised predictions and any retained parameter-free predictions into a method-aware evaluation table.
-6. Compute overall accuracy, bootstrap confidence intervals, question-type performance, and choice distributions for each retained method.
-7. Analyze method-specific errors and, when two compatible methods exist, compute their paired difference, bootstrap interval, agreement, and exact McNemar result.
-8. Generate experiment-specific accuracy, question-type, and choice-distribution figures.
-9. Save, reload, hash, and verify every local experiment analysis artifact.
-10. Persist and register each eligible full experiment analysis when Google Drive writes are enabled, or verify and reuse an identical completed stage.
+1. Configure optional experiment filters and nonparametric uncertainty controls.
+2. Initialize the Colab environment, load the canonical configuration and experiment registry, and discover registered experiments.
+3. Validate experiment identity, registry-manifest agreement, required lifecycle states, upstream artifacts, full-scope summaries, validation gates, sizes, and SHA-256 checksums.
+4. Load NExT-QA test metadata, reconstruct canonical annotation identifiers, and require exact held-out coverage for every eligible experiment.
+5. Reshape each experiment's validation-selected supervised predictions and retained parameter-free predictions into method-aware evaluation records.
+6. Compute complete held-out accuracy, bootstrap confidence intervals, question-type performance, choice distributions, and error summaries.
+7. Compute paired supervised-versus-parameter-free effects within each experiment.
+8. Rank experiments within each method family and compute paired comparisons for every compatible experiment pair.
+9. Display comparative accuracy and question-type figures in the notebook session.
+10. Summarize discovered experiments, eligible experiments, evaluated methods, experiment pairs, and paired comparisons while confirming that no persistent writes or lifecycle updates occurred.
 
 ## 6. Validation
 
 | Gate | Requirement |
 |---|---|
-| Registry identity | Every analyzed experiment must have one unique registry entry whose ID, path, manifest SHA-256, and experiment manifest agree. |
-| Upstream completion | Both `notebook_26_semantic_evaluation` and `notebook_27_videoqa` must be complete. |
-| Full upstream scope | Notebook 26 and Notebook 27 summaries must report completed full executions, and Notebook 27 must report Notebook 28 readiness. |
-| Artifact integrity | Every consumed report and configuration must match the size and SHA-256 recorded by its upstream manifest. |
-| Required upstream gates | Required Notebook 26 and Notebook 27 validation rows must all pass. |
-| Evaluation records | Predictions must provide unique, in-range choices with exact annotation and video coverage for the expected held-out test records. |
-| Method scope | Every retained method within an experiment must use the identical annotation inventory. |
-| Finite metrics | Overall accuracies and bootstrap interval bounds must be finite. |
-| Test isolation | Notebook 28 evaluates only frozen Notebook 27 test predictions; it does not perform model or method selection. |
-| Artifact reload | Every generated CSV and JSON file must reload with its expected record count or payload. |
-| Manifest verification | Every local and promoted artifact must match its recorded size and SHA-256 in `analysis_manifest.json`. |
-| Immutable rerun | A completed matching persistent stage must be checksum-verified and reused; it must not be overwritten. |
+| Registry identity | Every analyzed experiment has one registry entry whose ID, path, manifest SHA-256, and experiment manifest agree. |
+| Notebook 26 lifecycle | Student experiments require a completed full Notebook 26 stage; the registered CLIP baseline requires an explicit `not_applicable` state. |
+| Notebook 27 lifecycle | Every experiment requires a completed full Notebook 27 stage and a positive Notebook 28 readiness signal. |
+| Artifact integrity | Every consumed report and configuration matches the size and SHA-256 recorded by its upstream manifest. |
+| Required upstream gates | Required Notebook 26 and Notebook 27 validation rows pass. |
+| Evaluation records | Predictions provide unique in-range choices with exact annotation and video coverage for all 8,564 held-out questions. |
+| Method scope | Retained methods within an experiment use the identical annotation inventory. |
+| Pairing scope | Cross-experiment comparisons require identical annotations, labels, and method families. |
+| Finite metrics | Accuracies and confidence-interval bounds are finite. |
+| Test isolation | Notebook 28 evaluates only frozen Notebook 27 predictions and performs no model or method selection. |
+| Read-only boundary | No analysis artifact, experiment manifest, or registry is written or updated. |
 
-Changing execution results belong in `Results_and_Insights.md`. Accuracy indicates performance under the retained protocol; it does not by itself establish why one representation or method performed better.
+Ineligible automatically discovered experiments are reported and excluded. An explicitly included ineligible experiment stops execution rather than being silently omitted. Statistical significance does not establish causality when experiments differ in uncontrolled ways.
+
+Changing results and interpretation are maintained in [Results and Insights](Results_and_Insights.md).
 
 ## 7. Generated Artifacts
 
-| Artifact | Purpose | Location |
-|---|---|---|
-| `evaluation_predictions.csv` | Method-aware held-out predictions, labels, question types, and correctness. | Experiment Notebook 28 `reports` directory. |
-| `evaluation_metrics.csv` | Overall method counts, accuracy, and bootstrap confidence intervals. | Experiment Notebook 28 `reports` directory. |
-| `question_type_metrics.csv` | Per-method counts, errors, and accuracy by NExT-QA question type. | Experiment Notebook 28 `reports` directory. |
-| `prediction_choice_distribution.csv` | Per-method predicted-answer-choice counts. | Experiment Notebook 28 `reports` directory. |
-| `prediction_error_analysis.csv` | Per-method question-type and answer-choice confusion counts. | Experiment Notebook 28 `reports` directory. |
-| `method_comparison.csv` | Optional paired supervised-versus-parameter-free effects, uncertainty, agreement, and McNemar result. | Experiment Notebook 28 `reports` directory. |
-| `analysis_summary.csv` | Completion state, method and question counts, highest observed method, and upstream metric inventory. | Experiment Notebook 28 `reports` directory. |
-| `analysis_validation.csv` | Required input, scope, metric, isolation, and selection-boundary gates. | Experiment Notebook 28 `reports` directory. |
-| `generated_figures.csv` | Inventory of generated experiment-specific figures. | Experiment Notebook 28 `reports` directory. |
-| `method_accuracy.png` | Overall held-out accuracy by retained method. | Experiment Notebook 28 `figures` directory. |
-| `question_type_accuracy.png` | Held-out question-type accuracy by retained method. | Experiment Notebook 28 `figures` directory. |
-| `prediction_choice_distribution.png` | Predicted-answer-choice distribution by retained method. | Experiment Notebook 28 `figures` directory. |
-| `analysis_configuration.json` | Reproducible analysis controls, upstream configuration identities, and configuration SHA-256. | Experiment Notebook 28 stage directory. |
-| `analysis_manifest.json` | Completion state and size/SHA-256 inventory for all generated analysis artifacts. | Experiment Notebook 28 stage directory. |
+Notebook 28 generates no persistent artifacts. Its results are rendered in the active notebook session as:
 
-Local artifacts are written beneath:
+- experiment eligibility and validation tables;
+- per-experiment method metrics and rankings;
+- question-type metrics and prediction-choice distributions;
+- prediction-error summaries;
+- within-experiment paired comparisons;
+- cross-experiment paired comparisons; and
+- comparative accuracy and question-type figures.
 
-`/content/videoqa-part2/outputs/experiments/<experiment>/notebook_28_analysis`
-
-An eligible authorized full analysis is promoted to:
-
-`/content/drive/MyDrive/VideoQA_Part2/experiments/<experiment>/notebook_28_analysis`
-
-The completed stage is recorded as `notebook_28_analysis` in that experiment's manifest, and the experiment registry hash and completion status are updated atomically.
+If a presentation snapshot is required, the executed notebook may be exported manually as HTML or PDF. Such an export is presentation material rather than a canonical experiment artifact.

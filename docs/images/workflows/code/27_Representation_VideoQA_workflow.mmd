@@ -14,19 +14,16 @@ subgraph INPUTS[" "]
 end
 
 subgraph PROCESSING["​ "]
-    E["Initialize Environment, Resolve Experiment and Load Artifacts"]
-    F["Validate Sources, Manifests and Fingerprint Compatibility"]
+    E["Initialize Environment, Resolve or Register Experiment and Load Artifacts"]
+    F["Validate Applicable Sources, Lifecycle States, Manifests and Fingerprints"]
     G["Select Development or Full VideoQA Scope"]
     H["Align Train, Validation and Test QA Records with Representations"]
     I["Validate Representation Families, Dimensions and Split Coverage"]
     J["Construct Candidate-Level<br/>Representation Datasets"]
     K["Build Grouped Five-Choice<br/>QA Samples"]
-    
-    L["Generate Parameter-Free Test Predictions"]
-    
+    L["Generate Parameter-Free Validation and Test Predictions"]
     M["Train on Training Split and Select Method on Validation Split"]
     N["Freeze Method and Generate Test Predictions"]
-    
     O["Validate Predictions, Test Isolation and Coverage"]
     P["Compute VideoQA Metrics, Question-Type Results and Uncertainty"]
     Q["Save, Reload & Verify<br/>Local Artifacts"]
