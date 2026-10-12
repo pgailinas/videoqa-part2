@@ -1,6 +1,6 @@
 # Experiment Naming Standard
 
-An experiment is one uniquely identified, end-to-end Part 2 pipeline covering Notebooks 24–27. Notebooks 21–23 provide versioned shared inputs; Notebook 28 compares completed experiments. Compatible checkpoint resumes and Colab reconnections continue the same experiment.
+An experiment is one uniquely identified, end-to-end Part 2 pipeline covering Notebooks 24–28. Notebooks 21–23 provide versioned shared inputs; Notebook 28 records the final per-experiment results analysis. Compatible checkpoint resumes and Colab reconnections continue the same experiment.
 
 | Element | Format | Example |
 |---|---|---|
@@ -16,7 +16,7 @@ Examples: `E001_TotalLossSelection`, `E002_SemanticSelection`, `E003_Reconstruct
 - Assign IDs sequentially from `experiment_registry.json`.
 - Never reuse, renumber, or alter an assigned experiment ID.
 - Do not create separate run IDs.
-- Use the same experiment ID across Notebooks 24–27 and all experiment artifact paths.
+- Use the same experiment ID across Notebooks 24–28 and all experiment artifact paths.
 - Continue the same experiment for compatible checkpoint resumes.
 - Assign a new experiment ID when a scientific condition changes or an execution is retained independently.
 - Keep labels short, stable, readable, and independent of status or results.
@@ -45,13 +45,11 @@ experiments/
     ├── notebook_24_training/
     ├── notebook_25_representations/
     ├── notebook_26_semantic_evaluation/
-    └── notebook_27_videoqa/
-
-analysis/
-└── notebook_28/
+    ├── notebook_27_videoqa/
+    └── notebook_28_analysis/
 ```
 
-Each notebook writes only within its experiment-stage directory. Completed artifacts are immutable. Notebook 28 remains global because it discovers and compares all eligible experiment manifests.
+Each notebook writes only within its experiment-stage directory. Completed artifacts are immutable. Notebook 28 may discover several eligible manifests in one run, but it validates, analyzes, persists, and finalizes each experiment independently.
 
 ## Experiment Manifest
 
@@ -79,10 +77,11 @@ Create `experiment_manifest.json` when the experiment is registered and update i
     "notebook_24_training": {"status": "complete", "artifact_manifest": "notebook_24_training/artifacts/artifact_manifest.csv"},
     "notebook_25_representations": {"status": "pending"},
     "notebook_26_semantic_evaluation": {"status": "pending"},
-    "notebook_27_videoqa": {"status": "pending"}
+    "notebook_27_videoqa": {"status": "pending"},
+    "notebook_28_analysis": {"status": "pending"}
   },
   "legacy_artifacts": []
 }
 ```
 
-Each stage records its status, configuration fingerprint, upstream fingerprints, artifact-manifest path, and completion summary. Notebook 28 uses the registry and manifests to validate compatibility before comparison.
+Each stage records its status, configuration fingerprint, upstream fingerprints, artifact-manifest path, and completion summary. Notebook 28 uses the registry and manifests to validate eligibility before producing each experiment's independent analysis stage.

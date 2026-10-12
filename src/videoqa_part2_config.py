@@ -113,11 +113,6 @@ DEVELOPMENT_DRIVE_DIR = (
     )
 )
 
-# Persistent cross-experiment Notebook 28 analysis root.
-ANALYSIS_DRIVE_DIR = validate_part2_drive_path(
-    VIDEOQA_PART2_DRIVE_ROOT / "analysis" / "notebook_28"
-)
-
 # Backward-compatible name retained for imports. New code should use
 # SHARED_ARTIFACTS_DRIVE_DIR and an explicit artifact-set helper.
 SHARED_REPRESENTATIONS_DRIVE_DIR = SHARED_ARTIFACTS_DRIVE_DIR
@@ -1006,19 +1001,23 @@ def get_development_artifact_paths(
     }
 
 
-def get_analysis_paths() -> dict:
-    """Return global Notebook 28 cross-experiment analysis paths."""
-    local_dir = OUTPUTS_DIR / "analysis" / "notebook_28"
+def get_analysis_paths(experiment_name: str) -> dict:
+    """Return experiment-specific Notebook 28 analysis paths."""
+    paths = get_experiment_paths(experiment_name)
+    drive_dir = paths["experiment_drive_dir"] / "notebook_28_analysis"
+    local_dir = paths["experiment_local_dir"] / "notebook_28_analysis"
     return {
-        "drive_dir": ANALYSIS_DRIVE_DIR,
-        "drive_reports_dir": ANALYSIS_DRIVE_DIR / "reports",
-        "drive_figures_dir": ANALYSIS_DRIVE_DIR / "figures",
-        "drive_manifest_path": (
-            ANALYSIS_DRIVE_DIR / "analysis_manifest.json"
-        ),
+        **paths,
+        "drive_dir": drive_dir,
+        "drive_reports_dir": drive_dir / "reports",
+        "drive_figures_dir": drive_dir / "figures",
+        "drive_configuration_path": drive_dir / "analysis_configuration.json",
+        "drive_manifest_path": drive_dir / "analysis_manifest.json",
         "local_dir": local_dir,
         "local_reports_dir": local_dir / "reports",
         "local_figures_dir": local_dir / "figures",
+        "local_configuration_path": local_dir / "analysis_configuration.json",
+        "local_manifest_path": local_dir / "analysis_manifest.json",
     }
 
 VIDEOQA_PREDICTIONS_FILENAME = "predictions.csv"
