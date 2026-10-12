@@ -6,20 +6,62 @@ has_toc: false
 
 # Results and Insights
 
-> **Results status:** The shared Notebooks 21–23 pipeline, the `E001_SemanticSelection` student pipeline through Notebook 27, and the matched `E000_CLIPBaseline` Notebook 27 evaluation are complete. Notebook 28 successfully performed a read-only comparison of both eligible experiments across four retained method results. Reconstruction-only and student-latent controls remain pending.
+> **Results status:** The shared Notebooks 21–23 pipeline, the `E001_SemanticSelection` student pipeline through Notebook 27, and the matched `E000_CLIPBaseline` Notebook 27 evaluation are complete. Notebook 28 successfully performed a read-only comparison of both eligible experiments across four retained method results. Student-latent, total-loss-selection, and reconstruction-only conditions remain planned.
 
 This page consolidates retained evidence for the Part 2 teacher-guided student representation pipeline. The central result is now clear: the student transfers useful information to the VideoQA task, but it does not match frozen CLIP under the same 8,564-question test protocol.
 
 ---
 
-## Current Experiment Inventory
+## Experimental Program and Scientific Value
 
-| Experiment | Representation | Applicable producing stages | Status |
+No individual experiment proves the research hypothesis in isolation. Each condition addresses a specific question, and the strongest conclusions come from matched comparisons in which only one intended factor changes.
+
+### Completed and Planned Experiments
+
+| ID and experiment | Status | Question being tested | Comparison and evidence provided | Why it is useful |
+|---|---|---|---|---|
+| `E000_CLIPBaseline` | Complete | How well does frozen CLIP perform under the exact Part 2 VideoQA protocol? | Provides the matched reference for every representation evaluated on the same 8,564 held-out questions. | Replaces the differently scoped Part 1 score and quantifies the student-to-teacher gap. |
+| `E001_SemanticSelection` | Complete | Can the epoch-10 teacher-guided student semantic representation support recognition and VideoQA? | Establishes the performance of the implemented student semantic interface relative to E000. | Supplies the primary student result and demonstrates measurable transfer, even though it does not reach CLIP. |
+| `E002_StudentLatent` | Planned | Does E001's unconstrained 256-dimensional internal latent retain useful VideoQA information? | Comparison with E001 separates information retained internally from information exposed by the 512-dimensional semantic head. | Reveals whether the semantic projection improves task alignment or discards useful information. |
+| `E003_TotalLossSelection` | Planned | Does semantic checkpoint selection improve downstream performance over loss-based selection? | Comparison of the retained epoch-2 and epoch-10 checkpoints holds the original training run, architecture, data, and optimization fixed. | Tests whether semantic checkpoint selection has practical downstream value rather than only improving validation diagnostics. |
+| `E004_ReconstructionOnly` | Planned | Does CLIP teacher supervision improve the student over reconstruction alone? | A matched no-semantic-loss student provides the principal control for comparison with E001. | Required before E001's semantic behavior can be attributed to teacher guidance rather than architecture, data, or reconstruction training. |
+
+E000 and E001 are registered and complete. E002–E004 are planned canonical conditions; their identifiers become immutable when their manifests and registry entries are created. E002 and E003 are derived experiments and must record verified lineage to the exact E001 representation artifacts or checkpoint they reuse.
+
+For E000, Notebooks 24–26 are intentionally `not_applicable`; the baseline consumes the immutable shared Notebook 21 and 23 artifacts directly. Notebook 28 is not a producing stage for any experiment. It reads all eligible registered results and changes no files, manifests, or registry records.
+
+### Interpretation Enabled by the Planned Comparisons
+
+| Comparison | Isolated question | Possible interpretation |
+|---|---|---|
+| E000 versus E001 | Frozen teacher versus compressed student semantic representation | Measures how much matched VideoQA capability is lost during student learning and compression. |
+| E001 versus E002 | Semantic head versus internal latent from the same selected student | Identifies which student interface retains more task-relevant information. |
+| E001 versus E003 | Semantic checkpoint selection versus total-loss selection | Measures the downstream value of the checkpoint-selection rule. |
+| E001 versus E004 | Teacher-guided training versus reconstruction-only training | Estimates the contribution of semantic distillation under the matched control design. |
+| E000 versus E004 | Frozen teacher versus reconstruction-only student | Provides context for how much capability arises without teacher guidance. |
+
+These comparisons answer different questions. For example, E001 outperforming E004 would support the value of teacher guidance, but it would not show that the student matches CLIP. E002 outperforming E001 would indicate that the internal latent is useful, but it would not establish that the semantic head learned a better CLIP-compatible space.
+
+### Potential Future Experiments
+
+Potential experiments use `P###` proposal identifiers so they can be discussed without prematurely consuming canonical experiment IDs. A proposal receives the next available `E###` identifier only when its condition and controls are finalized.
+
+| Proposal | Potential experiment | What it would test | Why it could matter |
 |---|---|---|---|
-| `E000_CLIPBaseline` | Frozen CLIP video representation | Notebook 27 | Complete and persisted |
-| `E001_SemanticSelection` | Epoch-10 student semantic representation | Notebooks 24–27 | Complete and persisted |
+| `P001` | Semantic-only student | Remove reconstruction loss while retaining semantic supervision. | Determines whether reconstruction regularizes semantic learning or competes with it. |
+| `P002` | Semantic-loss weight sweep | Vary the reconstruction-to-semantic loss balance. | Tests whether the current weighting caused part of the CLIP performance gap. |
+| `P003` | Contrastive or ranking objective | Optimize candidate separation rather than cosine imitation alone. | Directly targets the weak answer margin observed during validation. |
+| `P004` | Hard-negative training | Emphasize the most confusable incorrect answers. | May improve fine-grained discrimination without requiring a larger model. |
+| `P005` | Sequence-aware temporal encoder | Replace independent frame encoding and mean pooling with an order-sensitive model. | Tests whether temporal reasoning is limited by the current architecture. |
+| `P006` | Frame-order diagnostics | Evaluate original, reversed, and shuffled frame sequences. | Measures order sensitivity before claiming temporal understanding. |
+| `P007` | Increased student capacity | Increase latent width, encoder depth, or semantic-head capacity. | Separates limitations caused by compression from limitations caused by the learning objective. |
+| `P008` | Alternative temporal pooling | Compare mean pooling with attention, recurrent, or learned pooling. | Tests whether aggregation, rather than frame encoding, is the bottleneck. |
+| `P009` | Segment and frame-sampling study | Change temporal coverage, segment duration, or sampling density. | Determines whether important evidence is lost before representation learning. |
+| `P010` | Alternative teacher or ensemble | Replace or combine the frozen CLIP teacher. | Determines whether the findings are specific to one teacher representation. |
+| `P011` | Cross-dataset evaluation | Evaluate retained representations on another video dataset. | Tests whether observed capability generalizes beyond NExT-QA. |
+| `P012` | Compute-efficiency comparison | Compare accuracy, runtime, storage, and inference cost with frozen CLIP. | Establishes whether the student offers a practical efficiency benefit despite lower accuracy. |
 
-For E000, Notebooks 24–26 are intentionally `not_applicable`; the baseline consumes the immutable shared Notebook 21 and 23 artifacts directly. Notebook 28 is not a producing stage for either experiment. It reads all eligible registered results and changes no files, manifests, or registry records.
+The near-term controlled program is E002, E003, and E004. The proposal inventory preserves the broader research path even if time or compute prevents those experiments from being executed.
 
 ---
 
@@ -211,9 +253,11 @@ However, the matched frozen-CLIP baseline reaches 0.467539 with the same supervi
 
 ## Next Experimental Milestones
 
-1. **Run the student-latent condition.** Determine how much useful VideoQA information exists in the unconstrained 256-dimensional latent.
-2. **Establish the reconstruction-only control.** Isolate the contribution of semantic teacher guidance.
-3. **Investigate the semantic gap.** Evaluate ranking or contrastive losses, hard negatives, loss weighting, and stronger temporal aggregation.
-4. **Add order-sensitive evaluation when the model supports it.** Mean pooling cannot represent frame order.
+1. **Implement derived-experiment lineage.** Allow E002 and E003 to reference verified E001 representations or checkpoints without copying or relabeling their source evidence.
+2. **Run `E002_StudentLatent`.** Determine how much useful VideoQA information exists in the unconstrained 256-dimensional latent.
+3. **Run `E003_TotalLossSelection`.** Determine whether semantic checkpoint selection improves final VideoQA relative to the epoch-2 loss-selected checkpoint.
+4. **Run `E004_ReconstructionOnly`.** Isolate the contribution of semantic teacher guidance through a matched no-semantic-loss control.
+5. **Rerun Notebook 28.** Compare every eligible completed experiment using the same read-only analysis.
+6. **Prioritize later proposals from the resulting evidence.** Ranking objectives, hard negatives, loss weighting, model capacity, and temporal aggregation should be pursued only after the controlled comparisons identify the most likely limitation.
 
 All retained follow-up conditions should receive distinct experiment identities and use the same Notebook 27 protocol so Notebook 28 can compare them without special cases.

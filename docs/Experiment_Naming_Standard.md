@@ -25,6 +25,39 @@ An experiment is one uniquely identified scientific condition with its own canon
 - Never overwrite another experiment's artifacts.
 - Treat Notebook 28 as read-only analysis: it discovers eligible experiments but does not create experiment directories, artifacts, stages, or registry updates.
 
+## Experiment Program Inventory
+
+The inventory distinguishes assigned experiment IDs from planned conditions and longer-term proposals. An `E###` identifier denotes a retained or specifically planned experimental condition. A `P###` identifier is a planning reference only; it does not reserve an experiment ID or create a registry entry.
+
+| ID | Canonical name | Condition and scientific value | Required execution | Status |
+|---|---|---|---|---|
+| `E000` | `E000_CLIPBaseline` | Establishes the matched frozen-CLIP reference under the exact Part 2 VideoQA protocol. This is the benchmark required to measure the student-to-teacher performance gap. | Notebook 27 | Complete |
+| `E001` | `E001_SemanticSelection` | Evaluates the epoch-10 teacher-guided student semantic representation. This establishes whether the implemented student transfers useful CLIP-compatible information to held-out VideoQA. | Notebooks 24–27 | Complete |
+| `E002` | `E002_StudentLatent` | Evaluates E001's unconstrained 256-dimensional internal video latent. Comparison with E001 separates information retained internally from information exposed by the CLIP-compatible semantic head. | Notebook 27 using verified E001 Notebook 25 lineage | Planned |
+| `E003` | `E003_TotalLossSelection` | Evaluates the retained epoch-2 checkpoint selected by minimum validation total loss. Comparison with E001 isolates the downstream value of semantic checkpoint selection while holding the original training run fixed. | Notebooks 25–27 using verified E001 Notebook 24 lineage | Planned |
+| `E004` | `E004_ReconstructionOnly` | Trains a matched student with semantic teacher loss disabled. Comparison with E001 is the principal control for determining whether teacher guidance improves the student over reconstruction alone. | Notebooks 24–27 | Planned |
+
+The planned names become immutable only when their manifests and registry entries are created. Derived experiments such as E002 and E003 must record their source experiment, source stage, source artifact or checkpoint fingerprint, and the exact factor changed. They must not copy upstream artifacts in a way that obscures their lineage.
+
+### Future Proposal Identifiers
+
+| Proposal | Potential condition | Scientific purpose |
+|---|---|---|
+| `P001` | Semantic-only student | Tests whether reconstruction regularizes semantic learning or constrains it. |
+| `P002` | Semantic-loss weight sweep | Determines whether the present reconstruction-to-semantic balance contributes to the teacher-performance gap. |
+| `P003` | Contrastive or ranking objective | Tests whether direct candidate separation is more effective than cosine imitation alone. |
+| `P004` | Hard-negative training | Tests whether emphasizing difficult incorrect answers improves the negative answer margin. |
+| `P005` | Sequence-aware temporal encoder | Tests whether an order-sensitive architecture improves temporal and causal VideoQA. |
+| `P006` | Frame-order diagnostics | Measures behavior under original, reversed, and shuffled frame order. |
+| `P007` | Increased student capacity | Tests whether compression or limited capacity is the principal source of the CLIP gap. |
+| `P008` | Alternative temporal pooling | Compares mean pooling with attention, recurrent, or learned pooling while holding the frame encoder fixed. |
+| `P009` | Segment and frame-sampling study | Tests whether temporal coverage or sampling density limits representation quality. |
+| `P010` | Alternative teacher or ensemble | Determines whether the findings are specific to the selected CLIP teacher. |
+| `P011` | Cross-dataset evaluation | Tests whether the learned representations generalize beyond NExT-QA. |
+| `P012` | Compute-efficiency comparison | Quantifies accuracy, runtime, storage, and inference cost relative to frozen CLIP. |
+
+Proposal identifiers may be reordered, combined, or retired without affecting the experiment registry. When a proposal is approved for retained execution, it receives the next available `E###` identifier rather than reusing its `P###` number.
+
 ## Shared Artifact-Set Names
 
 Reusable outputs from Notebooks 21–23 use sequential IDs scoped to their producing notebook:
