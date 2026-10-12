@@ -6,7 +6,7 @@ has_toc: false
 
 # Results and Insights
 
-> **Results status:** The shared Notebooks 21–23 pipeline, the `E001_SemanticSelection` student pipeline through Notebook 27, and the matched `E000_CLIPBaseline` Notebook 27 evaluation are complete. Notebook 28 successfully performed a read-only comparison of both eligible experiments across four retained method results. Student-latent, total-loss-selection, and reconstruction-only conditions remain planned.
+> **Results status:** The shared Notebooks 21–23 pipeline, the `E001_SemanticSelection` student pipeline through Notebook 27, and the matched `E000_CLIPBaseline` Notebook 27 evaluation are complete. Notebook 28 successfully performed a read-only comparison of both eligible experiments across four retained method results. Student-latent and total-loss-selection conditions are planned; the reconstruction-only condition is reserved as an optional matched replication.
 
 This page consolidates retained evidence for the Part 2 teacher-guided student representation pipeline. The central result is now clear: the student transfers useful information to the VideoQA task, but it does not match frozen CLIP under the same 8,564-question test protocol.
 
@@ -24,9 +24,9 @@ No individual experiment proves the research hypothesis in isolation. Each condi
 | `E001_SemanticSelection` | Complete | Can the epoch-10 teacher-guided student semantic representation support recognition and VideoQA? | Establishes the performance of the implemented student semantic interface relative to E000. | Supplies the primary student result and demonstrates measurable transfer, even though it does not reach CLIP. |
 | `E002_StudentLatent` | Planned | Does E001's unconstrained 256-dimensional internal latent retain useful VideoQA information? | Comparison with E001 separates information retained internally from information exposed by the 512-dimensional semantic head. | Reveals whether the semantic projection improves task alignment or discards useful information. |
 | `E003_TotalLossSelection` | Planned | Does semantic checkpoint selection improve downstream performance over loss-based selection? | Comparison of the retained epoch-2 and epoch-10 checkpoints holds the original training run, architecture, data, and optimization fixed. | Tests whether semantic checkpoint selection has practical downstream value rather than only improving validation diagnostics. |
-| `E004_ReconstructionOnly` | Planned | Does CLIP teacher supervision improve the student over reconstruction alone? | A matched no-semantic-loss student provides the principal control for comparison with E001. | Required before E001's semantic behavior can be attributed to teacher guidance rather than architecture, data, or reconstruction training. |
+| `E004_ReconstructionOnly` | Conditional | Does CLIP teacher supervision improve the student over reconstruction alone under the exact Part 2 protocol? | A matched no-semantic-loss student would provide the strongest causal control for comparison with E001. | Needed only if the project intends to make a matched causal claim about the contribution of teacher guidance. |
 
-E000 and E001 are registered and complete. E002–E004 are planned canonical conditions; their identifiers become immutable when their manifests and registry entries are created. E002 and E003 are derived experiments and must record verified lineage to the exact E001 representation artifacts or checkpoint they reuse.
+E000 and E001 are registered and complete. E002 and E003 are planned canonical conditions, while E004 is reserved for conditional execution. Their identifiers become immutable when their manifests and registry entries are created. E002 and E003 are derived experiments and must record verified lineage to the exact E001 representation artifacts or checkpoint they reuse.
 
 For E000, Notebooks 24–26 are intentionally `not_applicable`; the baseline consumes the immutable shared Notebook 21 and 23 artifacts directly. Notebook 28 is not a producing stage for any experiment. It reads all eligible registered results and changes no files, manifests, or registry records.
 
@@ -41,6 +41,20 @@ For E000, Notebooks 24–26 are intentionally `not_applicable`; the baseline con
 | E000 versus E004 | Frozen teacher versus reconstruction-only student | Provides context for how much capability arises without teacher guidance. |
 
 These comparisons answer different questions. For example, E001 outperforming E004 would support the value of teacher guidance, but it would not show that the student matches CLIP. E002 outperforming E001 would indicate that the internal latent is useful, but it would not establish that the semantic head learned a better CLIP-compatible space.
+
+### Historical Part 1 Reference Results
+
+Part 2 is self-contained while using completed Part 1 findings as documented prior evidence. This avoids repeating earlier experiments solely to rediscover their broad outcome.
+
+| Part 1 condition | Evaluation scope | Accuracy |
+|---|---|---:|
+| Autoencoder only, 6-second segments and stride 4, MLP | Development 100 | 23.12% |
+| Autoencoder only, 6-second segments and stride 4, MLP | Development 500 | 21.78% |
+| Hybrid CLIP plus autoencoder, bilinear | Development 500 | 31.29% |
+| Frozen CLIP, bilinear | Full Part 1 evaluation | 46.42% |
+| Qwen2-VL baseline | Development 100 | 79.84% |
+
+The reconstruction-only and hybrid results show that the earlier autoencoder conditions were substantially below the strongest Part 1 CLIP result. They support treating another reconstruction-only run as lower priority. They do not replace a matched E004 control: the Part 1 scopes, sampling, representations, and evaluation procedures differ from E001, so they cannot isolate the causal contribution of Part 2 teacher guidance.
 
 ### Potential Future Experiments
 
@@ -61,7 +75,7 @@ Potential experiments use `P###` proposal identifiers so they can be discussed w
 | `P011` | Cross-dataset evaluation | Evaluate retained representations on another video dataset. | Tests whether observed capability generalizes beyond NExT-QA. |
 | `P012` | Compute-efficiency comparison | Compare accuracy, runtime, storage, and inference cost with frozen CLIP. | Establishes whether the student offers a practical efficiency benefit despite lower accuracy. |
 
-The near-term controlled program is E002, E003, and E004. The proposal inventory preserves the broader research path even if time or compute prevents those experiments from being executed.
+The near-term controlled program is E002 and E003, followed by the highest-value optimization proposals. E004 is conditional on the need for a matched causal teacher-guidance claim. The proposal inventory preserves the broader research path even if time or compute prevents those experiments from being executed.
 
 ---
 
@@ -206,7 +220,7 @@ The evidence supports four main conclusions:
 3. Task supervision helps both frozen CLIP and the student, with a larger absolute gain for the student.
 4. Compression and student training caused a large downstream performance loss. The present student does not maintain frozen-CLIP VideoQA performance.
 
-Teacher agreement remains an imitation metric, not independent truth. Reconstruction quality measures retained visual detail rather than semantic correctness. These results also do not isolate whether the semantic teacher loss improves over a matched reconstruction-only student.
+Teacher agreement remains an imitation metric, not independent truth. Reconstruction quality measures retained visual detail rather than semantic correctness. Part 1 supplies historical reconstruction-only evidence, but the current results do not isolate the effect of semantic teacher loss under a matched Part 2 control.
 
 ---
 
@@ -214,10 +228,10 @@ Teacher agreement remains an imitation metric, not independent truth. Reconstruc
 
 | Research objective | Current status | Evidence still required |
 |---|---|---|
-| Improve semantic recognition over a reconstruction-only student | **Open** | Matched reconstruction-only experiment |
+| Improve semantic recognition over a reconstruction-only student | **Suggested by historical evidence; matched Part 2 test open** | Part 1 autoencoder results provide context; E004 is needed only for a matched causal estimate |
 | Preserve useful spatial and temporal information | **Partially supported** | Reconstruction is strong; order-sensitive evaluation remains pending |
 | Support text-based interpretation in a CLIP-compatible space | **Supported, with a large teacher gap** | Stronger semantic separation and representation variants |
-| Improve or maintain downstream VideoQA performance | **Not achieved relative to frozen CLIP** | Student latent and reconstruction-only controls; improved objectives or architecture |
+| Improve or maintain downstream VideoQA performance | **Not achieved relative to frozen CLIP** | Student latent evaluation and improved objectives or architecture; optional matched reconstruction-only control |
 | Remain feasible in a Colab-first workflow | **Supported** | Additional controlled-run costs remain to be measured |
 
 ---
@@ -256,8 +270,8 @@ However, the matched frozen-CLIP baseline reaches 0.467539 with the same supervi
 1. **Implement derived-experiment lineage.** Allow E002 and E003 to reference verified E001 representations or checkpoints without copying or relabeling their source evidence.
 2. **Run `E002_StudentLatent`.** Determine how much useful VideoQA information exists in the unconstrained 256-dimensional latent.
 3. **Run `E003_TotalLossSelection`.** Determine whether semantic checkpoint selection improves final VideoQA relative to the epoch-2 loss-selected checkpoint.
-4. **Run `E004_ReconstructionOnly`.** Isolate the contribution of semantic teacher guidance through a matched no-semantic-loss control.
-5. **Rerun Notebook 28.** Compare every eligible completed experiment using the same read-only analysis.
-6. **Prioritize later proposals from the resulting evidence.** Ranking objectives, hard negatives, loss weighting, model capacity, and temporal aggregation should be pursued only after the controlled comparisons identify the most likely limitation.
+4. **Begin the highest-value optimization experiments.** Prioritize sampling, loss weighting, temporal aggregation, and sequence-aware architectures using one-factor changes.
+5. **Run `E004_ReconstructionOnly` only if required.** Use it when a matched causal estimate of teacher guidance is necessary; otherwise retain the Part 1 reconstruction-only results as historical evidence.
+6. **Rerun Notebook 28 after each retained experiment.** Compare every eligible completed experiment using the same read-only analysis.
 
 All retained follow-up conditions should receive distinct experiment identities and use the same Notebook 27 protocol so Notebook 28 can compare them without special cases.

@@ -166,7 +166,7 @@ The project reports or plans to report:
 
 Part 1 remains a completed and unchanged historical project. Part 2 retains selected utilities, dataset access, representation conventions, and evaluation code while introducing a new research question, student architecture, supervision strategy, workflow, and experimental program.
 
-Part 1 results provide useful context but are not automatically matched controls for Part 2. Differences in representation construction, training objectives, artifact interfaces, data scope, and evaluation conditions must be considered before making cross-project comparisons.
+Part 1 results are valid historical evidence and may be cited to avoid unnecessary repetition of completed experiments. They are not automatically matched controls for Part 2. Differences in representation construction, training objectives, artifact interfaces, data scope, and evaluation conditions must be stated before making cross-project comparisons or causal claims.
 
 [View the completed Part 1 repository](https://github.com/pgailinas/video-question-answering)
 

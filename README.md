@@ -91,7 +91,7 @@ The full representation stage completed its required validation and promotion ga
 
 Notebook 27 completed the same full train, validation, and test scope for E001 student-semantic and E000 frozen-CLIP representations. Both selected the `interaction` method on validation data, froze test predictions, verified their artifacts, and persisted their completed experiment stages. Notebook 28 then compared all four retained method results in memory. Exact metrics and uncertainty are maintained in [Results and Insights](docs/Results_and_Insights.md).
 
-Teacher agreement remains an imitation metric rather than independent semantic ground truth. A matched reconstruction-only student and matched representation-family evaluations remain necessary before attributing downstream capability to CLIP distillation.
+Teacher agreement remains an imitation metric rather than independent semantic ground truth. Part 1 reconstruction-only results provide historical context, while a matched Part 2 reconstruction-only student is necessary only for a causal claim that attributes downstream capability specifically to CLIP distillation. Matched representation-family evaluations remain necessary for direct Part 2 comparisons.
 
 ## Repository Layout
 
@@ -196,7 +196,7 @@ The full notebooks expect the configured NExT-QA videos and generated upstream a
 
 ## Experimental Controls
 
-Each retained scientific condition receives one immutable experiment identity. `E000_CLIPBaseline` is reserved for the frozen-CLIP reference; trained conditions use sequential positive IDs such as `E001_SemanticSelection`. A separately registered reconstruction-only experiment is still required to isolate the effect of semantic distillation.
+Each retained scientific condition receives one immutable experiment identity. `E000_CLIPBaseline` is reserved for the frozen-CLIP reference; trained conditions use sequential positive IDs such as `E001_SemanticSelection`. Part 1 reconstruction-only results provide historical evidence. A separately registered reconstruction-only Part 2 experiment is required only if the project needs a matched causal estimate of semantic distillation under the exact E001 protocol.
 
 Optional reconstruction ablations, sampling comparisons, temporal objectives, alternate architectures, and VAE variants must each receive a new experiment identity when retained independently.
 
@@ -214,7 +214,7 @@ Optional reconstruction ablations, sampling comparisons, temporal objectives, al
 
 Part 1 remains a completed and unchanged historical project. Part 2 carries forward selected dataset access, configuration, representation, and evaluation patterns while introducing a new research question, student model, teacher-guided objective, artifact pipeline, and controlled experimental program.
 
-Part 1 artifacts are not automatically matched controls for Part 2.
+Part 1 results may be cited as historical evidence so Part 2 does not repeat completed experiments unnecessarily. They are not automatically matched controls: differences in data scope, sampling, representations, training, and evaluation must be stated, and causal Part 2 claims require matched Part 2 evidence.
 
 [View the completed Part 1 repository](https://github.com/pgailinas/video-question-answering)
 

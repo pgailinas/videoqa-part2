@@ -22,7 +22,7 @@ The student is trained without using NExT-QA question-answer labels as training 
 
 ### Is Part 2 a standalone project?
 
-Yes. Part 1 provides historical context and selected design precedents, but Part 2 recreates or verifies its required data and artifacts locally. Part 1 results are not silently treated as Part 2 evidence.
+Yes. Part 2 recreates or verifies its required data and artifacts locally. Completed Part 1 results may be explicitly cited as historical evidence to avoid unnecessary repetition, provided their configuration, scope, and comparability limits are stated. They are not silently treated as matched Part 2 controls.
 
 ### What are the teacher and student models?
 
@@ -114,7 +114,7 @@ Persistent writes require explicit authorization and a validated full-dataset ru
 
 ### Where can I find the latest conclusions?
 
-See [Results and Insights](Results_and_Insights.md). The matched E000-versus-E001 Notebook 28 comparison is complete; reconstruction-only, student-latent, and other causal controls remain future work.
+See [Results and Insights](Results_and_Insights.md). The matched E000-versus-E001 Notebook 28 comparison is complete. Student-latent and checkpoint-selection comparisons remain planned; a matched reconstruction-only Part 2 control is conditional because Part 1 already supplies historical reconstruction-only evidence.
 
 ---
 

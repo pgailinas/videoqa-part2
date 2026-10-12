@@ -35,9 +35,9 @@ The inventory distinguishes assigned experiment IDs from planned conditions and 
 | `E001` | `E001_SemanticSelection` | Evaluates the epoch-10 teacher-guided student semantic representation. This establishes whether the implemented student transfers useful CLIP-compatible information to held-out VideoQA. | Notebooks 24–27 | Complete |
 | `E002` | `E002_StudentLatent` | Evaluates E001's unconstrained 256-dimensional internal video latent. Comparison with E001 separates information retained internally from information exposed by the CLIP-compatible semantic head. | Notebook 27 using verified E001 Notebook 25 lineage | Planned |
 | `E003` | `E003_TotalLossSelection` | Evaluates the retained epoch-2 checkpoint selected by minimum validation total loss. Comparison with E001 isolates the downstream value of semantic checkpoint selection while holding the original training run fixed. | Notebooks 25–27 using verified E001 Notebook 24 lineage | Planned |
-| `E004` | `E004_ReconstructionOnly` | Trains a matched student with semantic teacher loss disabled. Comparison with E001 is the principal control for determining whether teacher guidance improves the student over reconstruction alone. | Notebooks 24–27 | Planned |
+| `E004` | `E004_ReconstructionOnly` | Reserved matched student with semantic teacher loss disabled. Run only if a causal estimate of teacher guidance is required under the exact Part 2 protocol; Part 1 reconstruction-only results otherwise provide historical evidence. | Notebooks 24–27 | Conditional |
 
-The planned names become immutable only when their manifests and registry entries are created. Derived experiments such as E002 and E003 must record their source experiment, source stage, source artifact or checkpoint fingerprint, and the exact factor changed. They must not copy upstream artifacts in a way that obscures their lineage.
+The planned or conditional names become immutable only when their manifests and registry entries are created. Derived experiments such as E002 and E003 must record their source experiment, source stage, source artifact or checkpoint fingerprint, and the exact factor changed. They must not copy upstream artifacts in a way that obscures their lineage.
 
 ### Future Proposal Identifiers
 

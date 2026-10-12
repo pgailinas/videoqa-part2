@@ -11,13 +11,30 @@ This is a working planning document. It does not assign experiment identities or
 
 Student targets are 42.1% for 90% CLIP retention, 44.4% for 95% retention, and 46.75% for parity with the matched CLIP reference.
 
+## Historical Part 1 Evidence
+
+Part 2 is stand-alone, but it does not repeat completed Part 1 experiments without a specific need. The following retained Part 1 results provide historical evidence rather than matched Part 2 controls:
+
+| Part 1 condition | Evaluation scope | Accuracy |
+|---|---|---:|
+| Autoencoder only, 6-second segments and stride 4, MLP | Development 100 | 23.12% |
+| Autoencoder only, 6-second segments and stride 4, MLP | Development 500 | 21.78% |
+| Hybrid CLIP plus autoencoder, bilinear | Development 500 | 31.29% |
+| Frozen CLIP, bilinear | Full Part 1 evaluation | 46.42% |
+| Qwen2-VL baseline | Development 100 | 79.84% |
+
+These results justify prioritizing improvements over repeating an unmatched reconstruction-only run. They may be cited as prior evidence, but differences in evaluation scope, representation construction, and implementation prevent causal comparison with E001.
+
 ## Committed Next Experiments
 
 1. `E002_StudentLatent` — evaluate E001's internal 256-dimensional latent.
 2. `E003_TotalLossSelection` — evaluate the retained epoch-2 checkpoint selected by validation total loss.
-3. `E004_ReconstructionOnly` — train a matched student without semantic teacher loss.
 
-These experiments complete the principal representation, checkpoint-selection, and teacher-guidance controls before optimization experiments begin.
+These experiments complete the immediately useful representation and checkpoint-selection comparisons before optimization experiments begin.
+
+## Conditional Matched Replication
+
+`E004_ReconstructionOnly` remains reserved but is not required for the initial Part 2 program. Part 1 already establishes that reconstruction-only autoencoder representations performed poorly under its earlier development evaluations. Run E004 only if Part 2 needs a matched causal estimate of teacher guidance under the exact E001 architecture, data, training, and held-out evaluation protocol. Its meaningful downstream comparison should use the internal student latent because a semantic head trained with zero semantic-loss weight is not a learned semantic representation.
 
 ## Proposed Optimization Sequence
 
