@@ -4,7 +4,7 @@ This repository contains the second phase of an ECE 551 Video Question Answering
 
 ## Project Status
 
-The shared full-dataset pipeline through Notebook 23 is implemented and validated. `E001_SemanticSelection` completed the student pipeline through Notebook 27, and the matched `E000_CLIPBaseline` completed Notebook 27 directly from the shared CLIP artifacts. Notebook 28 now discovers and compares all eligible registered experiments without writing artifacts or changing lifecycle state.
+The shared full-dataset pipeline through Notebook 23 is implemented and validated. `E001_SemanticSelection` completed the student pipeline through Notebook 27, the matched `E000_CLIPBaseline` completed Notebook 27 directly from shared CLIP artifacts, and `E002_StudentLatent` completed Notebook 27 through verified reuse of E001's Notebook 25 latent representation. Notebook 28 discovers and compares all eligible registered experiments without writing artifacts or changing lifecycle state.
 
 | Notebook | Purpose | Status |
 |---|---|---|
@@ -14,10 +14,10 @@ The shared full-dataset pipeline through Notebook 23 is implemented and validate
 | **24 — Train Teacher-Student Autoencoder** | Train and select the teacher-guided student model. | Full dataset complete |
 | **25 — Validate Student Representations** | Generate, aggregate, validate, and promote student representations. | E001 full dataset complete and persisted |
 | **26 — Semantic Recognition Evaluation** | Compare semantic discrimination, retrieval, agreement, and embedding quality. | E001 full evaluation complete and persisted |
-| **27 — Representation VideoQA** | Evaluate frozen representations on NExT-QA. | E000 and E001 full evaluations complete and persisted |
-| **28 — Analyze Results** | Read and compare all eligible completed experiment results. | Read-only two-experiment comparison complete |
+| **27 — Representation VideoQA** | Evaluate frozen representations on NExT-QA. | E000, E001, and E002 full evaluations complete and persisted |
+| **28 — Analyze Results** | Read and compare all eligible completed experiment results. | Read-only three-experiment comparison complete |
 
-The current results demonstrate successful student training, held-out reconstruction, CLIP-target imitation, complete student representation generation, semantic evaluation, and held-out VideoQA transfer for E001. Under the identical 8,564-question protocol, frozen CLIP outperformed the E001 student semantic representation by 11.30 percentage points with supervised `interaction` scoring and by 16.78 points with parameter-free cosine scoring.
+The current results demonstrate successful student training, held-out reconstruction, CLIP-target imitation, complete student representation generation, semantic evaluation, and held-out VideoQA transfer. Under the identical 8,564-question protocol, frozen CLIP reached 46.75%, the E001 student semantic representation reached 35.45%, and the E002 internal latent reached 34.28% with their validation-selected supervised methods. The semantic interface exceeded the latent by 1.17 percentage points, while both remained substantially below frozen CLIP.
 
 ## Research Question
 
@@ -89,7 +89,7 @@ Notebook 25 applied the selected epoch-10 model to the complete dataset and pers
 
 The full representation stage completed its required validation and promotion gates. Test representations were generated, but test diagnostics were intentionally withheld until the authorized Notebook 27 evaluation.
 
-Notebook 27 completed the same full train, validation, and test scope for E001 student-semantic and E000 frozen-CLIP representations. Both selected the `interaction` method on validation data, froze test predictions, verified their artifacts, and persisted their completed experiment stages. Notebook 28 then compared all four retained method results in memory. Exact metrics and uncertainty are maintained in [Results and Insights](docs/Results_and_Insights.md).
+Notebook 27 completed the same full train, validation, and test scope for E000 frozen-CLIP, E001 student-semantic, and E002 student-latent representations. E000 and E001 selected `interaction`; E002 selected `fusion_mlp`. Each method was selected on validation data before test prediction, and every completed stage passed artifact and lifecycle validation. Notebook 28 then compared all five compatible retained method results in memory. Exact metrics and uncertainty are maintained in [Results and Insights](docs/Results_and_Insights.md).
 
 Teacher agreement remains an imitation metric rather than independent semantic ground truth. Part 1 reconstruction-only results provide historical context, while a matched Part 2 reconstruction-only student is necessary only for a causal claim that attributes downstream capability specifically to CLIP distillation. Matched representation-family evaluations remain necessary for direct Part 2 comparisons.
 
@@ -115,6 +115,7 @@ Large videos, model weights, checkpoints, generated representations, and other r
 
 ```text
 21 → 22 → 23 → student [24 → 25 → 26 → 27] ┐
+        derived representation [27] ─────────┤
                  CLIP baseline [27] ─────────┴→ 28 (read-only)
 ```
 
@@ -175,6 +176,7 @@ The isolated persistent-storage root is organized into versioned shared sets and
 ├── shared/notebook_23_clip_video/set_001
 ├── experiments/E000_CLIPBaseline
 ├── experiments/E001_SemanticSelection
+├── experiments/E002_StudentLatent
 ├── experiments/<future_experiment>
 └── development/legacy_dev100
 ```
@@ -196,7 +198,7 @@ The full notebooks expect the configured NExT-QA videos and generated upstream a
 
 ## Experimental Controls
 
-Each retained scientific condition receives one immutable experiment identity. `E000_CLIPBaseline` is reserved for the frozen-CLIP reference; trained conditions use sequential positive IDs such as `E001_SemanticSelection`. Part 1 reconstruction-only results provide historical evidence. A separately registered reconstruction-only Part 2 experiment is required only if the project needs a matched causal estimate of semantic distillation under the exact E001 protocol.
+Each retained scientific condition receives one immutable experiment identity. `E000_CLIPBaseline` is reserved for the frozen-CLIP reference; trained or derived conditions use sequential positive IDs such as `E001_SemanticSelection` and `E002_StudentLatent`. A derived experiment records the exact source experiment, stage, artifact fingerprint, and changed factor rather than copying or relabeling its upstream evidence. Part 1 reconstruction-only results provide historical evidence. A separately registered reconstruction-only Part 2 experiment is required only if the project needs a matched causal estimate of semantic distillation under the exact E001 protocol.
 
 Optional reconstruction ablations, sampling comparisons, temporal objectives, alternate architectures, and VAE variants must each receive a new experiment identity when retained independently.
 

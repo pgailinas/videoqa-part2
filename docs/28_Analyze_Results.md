@@ -13,7 +13,7 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. The read-only notebook discovered and validated both registered experiments, examined four retained methods over 8,564 held-out questions, and completed two paired cross-experiment comparisons without writing artifacts or updating lifecycle state.
+> **Implementation status:** Complete. The read-only notebook validates conventional, baseline, and derived experiments, reconstructs complete held-out results, and performs compatible within- and cross-experiment comparisons without writing artifacts or updating lifecycle state. Execution outcomes are maintained in [Results and Insights](Results_and_Insights.md).
 
 ## 1. Purpose
 
@@ -25,13 +25,13 @@ The notebook presents per-experiment metrics, within-experiment method compariso
 
 Notebooks 21–27 generate and persist canonical project data. Notebook 28 consumes that immutable evidence and renders a reproducible examination in the active notebook session.
 
-Notebook 26 supplies semantic-evaluation evidence for student experiments. The registered frozen-CLIP baseline explicitly marks Notebook 26 as not applicable because CLIP is the reference representation rather than a student representation requiring teacher-agreement evaluation. Notebook 27 supplies the frozen held-out predictions, metrics, method-selection provenance, validation report, and readiness signal required for every experiment.
+Notebook 26 supplies semantic-evaluation evidence for experiments that evaluate a student semantic representation. The registered frozen-CLIP baseline and derived latent-only experiments explicitly mark Notebook 26 as not applicable because neither claims a student semantic interface requiring teacher-agreement evaluation. Notebook 27 supplies the frozen held-out predictions, metrics, method-selection provenance, validation report, and readiness signal required for every experiment.
 
 Notebook 28 is responsible for:
 
 - applying optional experiment inclusion and exclusion filters;
 - discovering all registered experiments when the inclusion list is empty;
-- validating experiment identity, lifecycle state, artifact manifests, checksums, and required upstream validation gates;
+- validating experiment identity, lifecycle state, representation-family applicability, derived-source lineage, artifact manifests, checksums, and required upstream validation gates;
 - reconstructing the complete held-out test inventory for every eligible experiment;
 - computing per-method accuracy, bootstrap intervals, question-type results, choice distributions, and error summaries;
 - comparing supervised and parameter-free methods within each experiment;
@@ -60,7 +60,7 @@ Notebook 28 always examines complete persisted held-out results. It has no devel
 
 - NExT-QA `test.csv` for held-out labels, video identities, and question types.
 - For every eligible experiment, `representation_videoqa_predictions.csv`, `representation_videoqa_metrics.csv`, `representation_videoqa_summary.csv`, `representation_videoqa_validation.csv`, `representation_videoqa_configuration.json`, and `representation_videoqa_manifest.csv` from Notebook 27.
-- For student experiments, `semantic_evaluation_metrics.csv`, `semantic_evaluation_summary.csv`, `semantic_evaluation_validation.csv`, `semantic_evaluation_configuration.json`, and `semantic_evaluation_manifest.csv` from Notebook 26.
+- For applicable student-semantic experiments, `semantic_evaluation_metrics.csv`, `semantic_evaluation_summary.csv`, `semantic_evaluation_validation.csv`, `semantic_evaluation_configuration.json`, and `semantic_evaluation_manifest.csv` from Notebook 26.
 - Each experiment's `experiment_manifest.json`.
 - `experiment_registry.json` for canonical discovery and identity validation.
 - `videoqa_part2_config.py` for canonical path resolution.
@@ -76,7 +76,7 @@ No GPU is required. Notebook 28 analyzes retained tabular results and does not e
 
 1. Configure optional experiment filters and nonparametric uncertainty controls.
 2. Initialize the Colab environment, load the canonical configuration and experiment registry, and discover registered experiments.
-3. Validate experiment identity, registry-manifest agreement, required lifecycle states, upstream artifacts, full-scope summaries, validation gates, sizes, and SHA-256 checksums.
+3. Validate experiment identity, registry-manifest agreement, representation-family applicability, derived-source lineage, required lifecycle states, upstream artifacts, full-scope summaries, validation gates, sizes, and SHA-256 checksums.
 4. Load NExT-QA test metadata, reconstruct canonical annotation identifiers, and require exact held-out coverage for every eligible experiment.
 5. Reshape each experiment's validation-selected supervised predictions and retained parameter-free predictions into method-aware evaluation records.
 6. Compute complete held-out accuracy, bootstrap confidence intervals, question-type performance, choice distributions, and error summaries.
@@ -90,7 +90,8 @@ No GPU is required. Notebook 28 analyzes retained tabular results and does not e
 | Gate | Requirement |
 |---|---|
 | Registry identity | Every analyzed experiment has one registry entry whose ID, path, manifest SHA-256, and experiment manifest agree. |
-| Notebook 26 lifecycle | Student experiments require a completed full Notebook 26 stage; the registered CLIP baseline requires an explicit `not_applicable` state. |
+| Representation lineage | Every representation family is recognized; derived experiments verify their registered source experiment, source stage, source artifact checksum, configuration identity, and shared inputs. |
+| Notebook 26 lifecycle | Student-semantic experiments require a completed full Notebook 26 stage; the CLIP baseline and latent-only derived experiments require an explicit `not_applicable` state. |
 | Notebook 27 lifecycle | Every experiment requires a completed full Notebook 27 stage and a positive Notebook 28 readiness signal. |
 | Artifact integrity | Every consumed report and configuration matches the size and SHA-256 recorded by its upstream manifest. |
 | Required upstream gates | Required Notebook 26 and Notebook 27 validation rows pass. |

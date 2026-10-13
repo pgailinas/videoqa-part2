@@ -76,13 +76,14 @@ Part 2 uses a single ordered workflow:
 | **24 – Train Teacher-Student Autoencoder** | Train every configured epoch, retain checkpoints, and select the student using the experiment's validation criterion. |
 | **25 – Validate Student Representations** | Generate, aggregate, validate, fingerprint, and save student representations for one experiment. |
 | **26 – Semantic Recognition Evaluation** | Generate semantic benchmark diagnostics for one experiment. |
-| **27 – Representation VideoQA** | Generate and persist held-out NExT-QA results for one student experiment or the reserved E000 frozen-CLIP baseline. |
+| **27 – Representation VideoQA** | Generate and persist held-out NExT-QA results for an existing student experiment, a lineage-verified derived representation experiment, or the reserved E000 frozen-CLIP baseline. |
 | **28 – Analyze Results** | Read, validate, and compare every eligible registered experiment without writing artifacts or lifecycle state. |
 
 The execution order is:
 
 ```text
 21 → 22 → 23 → student [24 → 25 → 26 → 27] ┐
+        derived representation [27] ─────────┤
                  CLIP baseline [27] ─────────┴→ 28 (read-only)
 ```
 
@@ -90,11 +91,12 @@ Each notebook is designed to remain independently runnable. Shared configuration
 
 ## Experiment Design
 
-The experimental program treats each retained condition as a separately registered experiment. `E000_CLIPBaseline` is the reserved frozen-CLIP reference, while trained student conditions use sequential positive experiment IDs.
+The experimental program treats each retained condition as a separately registered experiment. `E000_CLIPBaseline` is the reserved frozen-CLIP reference, while trained and derived student conditions use sequential positive experiment IDs. Derived conditions preserve verified lineage to immutable source artifacts rather than duplicating them.
 
 | Experiment type | Purpose |
 |---|---|
 | Frozen-CLIP baseline (`E000`) | Establish the matched reference under the identical Part 2 VideoQA protocol. |
+| Student-latent evaluation (`E002`) | Measure task information retained in E001's internal latent independently of its semantic projection interface. |
 | Total-loss checkpoint selection | Select a trained student using validation total loss. |
 | Semantic checkpoint selection | Select a trained student using validation semantic criteria. |
 | Reconstruction-only student | Establish a matched student experiment without semantic teacher loss. |

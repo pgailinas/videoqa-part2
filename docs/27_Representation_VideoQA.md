@@ -13,15 +13,16 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. Full retained runs are available for `E000_CLIPBaseline` using frozen CLIP video representations and `E001_SemanticSelection` using student semantic representations. Both used validation-only learned-method selection, frozen held-out test prediction, verified artifacts, and canonical persistence.
+> **Implementation status:** Complete. The notebook supports frozen-CLIP, existing student-semantic, and derived student-latent experiments with validation-only learned-method selection, frozen held-out test prediction, verified source lineage, and canonical persistence. Execution outcomes are maintained in [Results and Insights](Results_and_Insights.md).
 
 ## 1. Purpose
 
-Notebook 27 is the canonical producer of representation-based VideoQA results. It aligns NExT-QA records with immutable CLIP text representations and a selected video representation family, evaluates parameter-free cosine scoring, trains and selects a supervised prediction method on validation data, freezes the selected method, and evaluates the held-out test split.
+Notebook 27 is the canonical producer of representation-based VideoQA results. It aligns NExT-QA records with immutable CLIP text representations and a selected video representation family, evaluates parameter-free cosine scoring when dimensions match, trains and selects a supervised prediction method on validation data, freezes the selected method, and evaluates the held-out test split.
 
-The notebook supports two experiment paths:
+The notebook supports three experiment paths:
 
-- an existing student experiment whose upstream Notebook 25 and 26 stages are validated; or
+- an existing student-semantic experiment whose upstream Notebook 25 and 26 stages are validated;
+- creation of a derived student-latent experiment from a verified immutable Notebook 25 artifact owned by its source experiment; or
 - creation of the reserved `E000_CLIPBaseline` experiment directly from shared Notebook 21 and 23 CLIP artifacts.
 
 Notebook 28 subsequently reads these retained results without changing them.
@@ -42,7 +43,7 @@ Notebook 27 is responsible for:
 - saving, reloading, hashing, and conditionally persisting canonical artifacts; and
 - recording the immutable `notebook_27_videoqa` stage.
 
-For a student representation family, the notebook consumes the completed Notebook 25 representation stage and validates the Notebook 26 lifecycle handoff. For the frozen-CLIP baseline, Notebooks 24–26 are marked `not_applicable`, and the experiment is created and completed by Notebook 27 from shared artifacts.
+For an existing student-semantic representation, the notebook consumes the completed Notebook 25 representation stage and validates the Notebook 26 lifecycle handoff. A derived student-latent experiment validates its source experiment, completed source Notebook 25 stage, exact latent artifact fingerprint, source configuration identity, and shared-input agreement; its own Notebooks 24–26 stages are `not_applicable`. For the frozen-CLIP baseline, Notebooks 24–26 are also `not_applicable`, and the experiment is created and completed by Notebook 27 from shared artifacts.
 
 The notebook does not regenerate embeddings, retrain the teacher-guided student, or perform cross-experiment analysis.
 
@@ -52,9 +53,10 @@ All run-specific controls are defined in Step 0. Stable paths, filenames, suppor
 
 | Setting | Purpose |
 |---|---|
-| `EXPERIMENT_NAME` | Selects an existing experiment or the reserved `E000_CLIPBaseline`. |
-| `EXPERIMENT_CATEGORY` / `EXPERIMENT_OBJECTIVE` | Define identity metadata when creating the baseline. |
-| `CREATE_NEW_EXPERIMENT` | Authorizes creation of a new canonical experiment; used for E000's first run. |
+| `EXPERIMENT_NAME` | Selects an existing experiment or names an explicitly authorized new baseline or derived experiment. |
+| `EXPERIMENT_CATEGORY` / `EXPERIMENT_OBJECTIVE` | Define identity metadata when creating an experiment. |
+| `CREATE_NEW_EXPERIMENT` | Authorizes registration of a new canonical experiment. |
+| `SOURCE_EXPERIMENT_NAME` | Identifies the immutable source experiment for a derived representation evaluation. |
 | `SOURCE_CLIP_TEXT_ARTIFACT_SET_ID` | Selects the immutable Notebook 21 text set. |
 | `SOURCE_CLIP_VIDEO_ARTIFACT_SET_ID` | Selects the immutable Notebook 23 video set. |
 | `VIDEO_REPRESENTATION_FAMILY` | Selects `clip`, `student_latent`, or `student_semantic`. |
@@ -65,7 +67,7 @@ All run-specific controls are defined in Step 0. Stable paths, filenames, suppor
 | `RANDOM_SEED` / `BOOTSTRAP_REPLICATES` | Control deterministic sampling and uncertainty estimates. |
 | `ENABLE_GOOGLE_DRIVE_WRITES` | Separately authorizes canonical persistence. |
 
-The completed baseline used `E000_CLIPBaseline`, `CREATE_NEW_EXPERIMENT = True`, `VIDEO_REPRESENTATION_FAMILY = "clip"`, full evaluation, and persistent writes. Existing experiment reruns must comply with completed-stage immutability.
+The baseline and derived-experiment creation paths require `CREATE_NEW_EXPERIMENT = True`, full evaluation, and persistent writes before a canonical stage can be completed. Existing experiment reruns must comply with completed-stage immutability.
 
 ### 3.1 Development Mode
 
@@ -86,12 +88,18 @@ All runs require:
 - `experiment_registry.json`; and
 - `videoqa_part2_config.py`.
 
-Student-family runs additionally require:
+Existing student-semantic runs additionally require:
 
-- `student_video_latent_representations.csv` and `student_video_semantic_representations.csv` from Notebook 25;
+- `student_video_semantic_representations.csv` from Notebook 25;
 - `student_representation_manifest.csv`;
 - `semantic_evaluation_manifest.csv` and its validation evidence from Notebook 26; and
 - the existing experiment manifest.
+
+Derived student-latent runs instead require the source experiment's:
+
+- `student_video_latent_representations.csv` and `student_representation_manifest.csv` from Notebook 25;
+- completed Notebook 25 configuration fingerprint and artifact checksum evidence; and
+- source experiment manifest and registry entry.
 
 The CLIP baseline uses the shared CLIP video vectors directly and does not require student artifacts or a completed Notebook 26 stage.
 
@@ -103,8 +111,8 @@ The CLIP baseline uses the shared CLIP video vectors directly and does not requi
 
 1. Configure experiment identity, source artifact sets, representation family, evaluation scope, learned methods, uncertainty, and persistence.
 2. Initialize the environment, load configuration, and resolve shared and experiment paths.
-3. Resolve an existing student experiment or register the reserved E000 CLIP baseline.
-4. Validate applicable lifecycle states, manifests, fingerprints, checksums, and source files.
+3. Resolve an existing experiment or register an authorized baseline or derived experiment.
+4. Validate applicable lifecycle states, manifests, fingerprints, checksums, source files, and derived-source lineage.
 5. Normalize NExT-QA records, select development or full scopes, seal test labels, and validate split isolation.
 6. Load and align CLIP text vectors with the selected CLIP or student video representation family.
 7. Validate representation dimensions, finite values, nonzero norms, uniqueness, and complete split coverage.
@@ -120,8 +128,9 @@ The CLIP baseline uses the shared CLIP video vectors directly and does not requi
 
 | Gate | Requirement |
 |---|---|
-| Experiment identity | Configuration, manifest, and registry identity agree, or the explicitly authorized E000 baseline is registered consistently. |
-| Upstream lifecycle | Student runs require completed Notebook 25 and valid Notebook 26 evidence; E000 requires those stages to be `not_applicable`. |
+| Experiment identity | Configuration, manifest, and registry identity agree, or an explicitly authorized baseline or derived experiment is registered consistently. |
+| Upstream lifecycle | Student-semantic runs require completed Notebook 25 and Notebook 26 evidence; E000 and derived latent-only experiments require inapplicable local upstream stages. |
+| Derived-source lineage | A derived experiment identifies one registered source experiment and verifies its source stage, artifact path, size, SHA-256, configuration fingerprint, and shared inputs. |
 | Artifact integrity | All applicable upstream and generated files match recorded sizes and SHA-256 values. |
 | QA schema and isolation | Each question has five choices and a valid label, split identifiers are disjoint, and test labels remain sealed until prediction freeze. |
 | Representation alignment | Every candidate has one text vector and every required video has one selected video vector. |

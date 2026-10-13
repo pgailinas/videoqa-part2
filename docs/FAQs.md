@@ -114,7 +114,7 @@ Persistent writes require explicit authorization and a validated full-dataset ru
 
 ### Where can I find the latest conclusions?
 
-See [Results and Insights](Results_and_Insights.md). The matched E000-versus-E001 Notebook 28 comparison is complete. Student-latent and checkpoint-selection comparisons remain planned; a matched reconstruction-only Part 2 control is conditional because Part 1 already supplies historical reconstruction-only evidence.
+See [Results and Insights](Results_and_Insights.md). The matched E000, E001, and E002 Notebook 28 comparison is complete. The student latent reached 34.28%, compared with 35.45% for the student semantic representation and 46.75% for frozen CLIP. The checkpoint-selection comparison remains planned; a matched reconstruction-only Part 2 control is conditional because Part 1 already supplies historical reconstruction-only evidence.
 
 ---
 
@@ -350,7 +350,7 @@ Only after the experiment configuration, selected model, representation family, 
 
 ### Does Notebook 27 evaluate one experiment or all experiments?
 
-One experiment at a time. Student runs write metrics tied to Notebook 25 representation fingerprints. The reserved E000 run instead creates the frozen-CLIP experiment directly from shared Notebook 21 and 23 artifacts. Notebook 28 later discovers and compares both forms of eligible completed experiment.
+One experiment at a time. A conventional student run writes metrics tied to its Notebook 25 representation fingerprints. A derived run such as E002 may register a new experiment while referencing a verified immutable representation from its source experiment. The reserved E000 run creates the frozen-CLIP experiment directly from shared Notebook 21 and 23 artifacts. Notebook 28 later discovers and compares all eligible completed forms.
 
 ---
 
@@ -370,7 +370,7 @@ Deferral keeps Notebooks 24–27 focused on producing one internally valid exper
 
 ### How does Notebook 28 decide whether experiments are comparable?
 
-It verifies experiment identity, registry hashes, applicable Notebook 26 state, completed Notebook 27 state, required files, configuration identity, manifests, validation gates, and full held-out coverage. Differences that are intentional experimental factors are reported; incompatible records are excluded.
+It verifies experiment identity, registry hashes, representation-family applicability, derived-source lineage, applicable Notebook 26 state, completed Notebook 27 state, required files, configuration identity, manifests, validation gates, and full held-out coverage. Differences that are intentional experimental factors are reported; incompatible records are excluded.
 
 ### What happens when an experiment is incomplete or incompatible?
 

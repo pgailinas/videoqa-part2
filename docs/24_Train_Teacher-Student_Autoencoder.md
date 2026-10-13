@@ -91,7 +91,7 @@ Step 0 contains only controls expected to vary between experiment executions.
 
 | Control | Canonical setting | Purpose |
 |---|---:|---|
-| `EXPERIMENT_NAME` | `E002_SemanticSelection` | Identifies the canonical experiment folder |
+| `EXPERIMENT_NAME` | `E001_SemanticSelection` | Identifies the canonical experiment folder |
 | `EXPERIMENT_CATEGORY` | `loss_selection` | Records the high-level experiment category |
 | `EXPERIMENT_OBJECTIVE` | Semantic checkpoint selection | Records the scientific objective |
 | `SOURCE_CLIP_TEXT_ARTIFACT_SET_ID` | `set_001` | Selects the compatible Notebook 21 set |

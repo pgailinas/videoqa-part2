@@ -100,11 +100,14 @@ The cloned repository uses `/content/videoqa-part2` in Google Colab. Local outpu
     │   ├── E000_CLIPBaseline/
     │   │   ├── experiment_manifest.json
     │   │   └── notebook_27_videoqa/
-    │   └── E001_SemanticSelection/
+    │   ├── E001_SemanticSelection/
+    │   │   ├── experiment_manifest.json
+    │   │   ├── notebook_24_training/
+    │   │   ├── notebook_25_representations/
+    │   │   ├── notebook_26_semantic_evaluation/
+    │   │   └── notebook_27_videoqa/
+    │   └── E002_StudentLatent/
     │       ├── experiment_manifest.json
-    │       ├── notebook_24_training/
-    │       ├── notebook_25_representations/
-    │       ├── notebook_26_semantic_evaluation/
     │       └── notebook_27_videoqa/
 ```
 
@@ -147,23 +150,29 @@ VideoQA_Part2/
 │   │       ├── predictions/
 │   │       ├── models/
 │   │       └── reports/
-│   └── E001_SemanticSelection/
+│   ├── E001_SemanticSelection/
+│   │   ├── experiment_manifest.json
+│   │   ├── notebook_24_training/
+│   │   │   ├── checkpoints/
+│   │   │   │   ├── latest_checkpoint.pt
+│   │   │   │   ├── best_checkpoint.pt
+│   │   │   │   └── epoch_checkpoints/
+│   │   │   └── artifacts/
+│   │   │       ├── models/
+│   │   │       ├── reports/
+│   │   │       └── reconstructions/
+│   │   ├── notebook_25_representations/
+│   │   │   ├── shards/
+│   │   │   ├── representations/
+│   │   │   └── reports/
+│   │   ├── notebook_26_semantic_evaluation/
+│   │   │   └── reports/
+│   │   └── notebook_27_videoqa/
+│   │       ├── predictions/
+│   │       ├── models/
+│   │       └── reports/
+│   └── E002_StudentLatent/
 │       ├── experiment_manifest.json
-│       ├── notebook_24_training/
-│       │   ├── checkpoints/
-│       │   │   ├── latest_checkpoint.pt
-│       │   │   ├── best_checkpoint.pt
-│       │   │   └── epoch_checkpoints/
-│       │   └── artifacts/
-│       │       ├── models/
-│       │       ├── reports/
-│       │       └── reconstructions/
-│       ├── notebook_25_representations/
-│       │   ├── shards/
-│       │   ├── representations/
-│       │   └── reports/
-│       ├── notebook_26_semantic_evaluation/
-│       │   └── reports/
 │       └── notebook_27_videoqa/
 │           ├── predictions/
 │           ├── models/
@@ -306,12 +315,21 @@ It provides the discovery interface for Notebook 28 and contains only concise ex
       "category": "loss_selection",
       "path": "E001_SemanticSelection",
       "status": "complete"
+    },
+    {
+      "experiment_id": "E002",
+      "short_label": "StudentLatent",
+      "category": "representation_ablation",
+      "path": "E002_StudentLatent",
+      "status": "complete"
     }
   ]
 }
 ```
 
 Detailed configuration, artifacts, and results remain in each experiment's manifest and stage reports.
+
+`E002_StudentLatent` is intentionally smaller than E001. It owns its Notebook 27 artifacts while its manifest records verified lineage to E001's immutable Notebook 25 latent representation. It does not duplicate the source representation or create artificial Notebook 24–26 output directories.
 
 ## Notebook Artifact Flow
 

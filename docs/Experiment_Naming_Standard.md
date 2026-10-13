@@ -1,6 +1,6 @@
 # Experiment Naming Standard
 
-An experiment is one uniquely identified scientific condition with its own canonical artifacts and lifecycle manifest. Student experiments normally begin with Notebook 24 and proceed through Notebook 27. The reserved frozen-CLIP reference, `E000_CLIPBaseline`, begins in Notebook 27 because it consumes shared CLIP representations directly. Notebook 28 is a read-only examination of every eligible registered experiment and is not an experiment stage.
+An experiment is one uniquely identified scientific condition with its own canonical artifacts and lifecycle manifest. Newly trained student experiments normally begin with Notebook 24 and proceed through Notebook 27. A derived experiment may begin later when it records verified lineage to an immutable source artifact. The reserved frozen-CLIP reference, `E000_CLIPBaseline`, begins in Notebook 27 because it consumes shared CLIP representations directly. Notebook 28 is a read-only examination of every eligible registered experiment and is not an experiment stage.
 
 | Element | Format | Example |
 |---|---|---|
@@ -33,11 +33,11 @@ The inventory distinguishes assigned experiment IDs from planned conditions and 
 |---|---|---|---|---|
 | `E000` | `E000_CLIPBaseline` | Establishes the matched frozen-CLIP reference under the exact Part 2 VideoQA protocol. This is the benchmark required to measure the student-to-teacher performance gap. | Notebook 27 | Complete |
 | `E001` | `E001_SemanticSelection` | Evaluates the epoch-10 teacher-guided student semantic representation. This establishes whether the implemented student transfers useful CLIP-compatible information to held-out VideoQA. | Notebooks 24–27 | Complete |
-| `E002` | `E002_StudentLatent` | Evaluates E001's unconstrained 256-dimensional internal video latent. Comparison with E001 separates information retained internally from information exposed by the CLIP-compatible semantic head. | Notebook 27 using verified E001 Notebook 25 lineage | Planned |
+| `E002` | `E002_StudentLatent` | Evaluates E001's unconstrained 256-dimensional internal video latent. Comparison with E001 separates information retained internally from information exposed by the CLIP-compatible semantic head. | Notebook 27 using verified E001 Notebook 25 lineage | Complete |
 | `E003` | `E003_TotalLossSelection` | Evaluates the retained epoch-2 checkpoint selected by minimum validation total loss. Comparison with E001 isolates the downstream value of semantic checkpoint selection while holding the original training run fixed. | Notebooks 25–27 using verified E001 Notebook 24 lineage | Planned |
 | `E004` | `E004_ReconstructionOnly` | Reserved matched student with semantic teacher loss disabled. Run only if a causal estimate of teacher guidance is required under the exact Part 2 protocol; Part 1 reconstruction-only results otherwise provide historical evidence. | Notebooks 24–27 | Conditional |
 
-The planned or conditional names become immutable only when their manifests and registry entries are created. Derived experiments such as E002 and E003 must record their source experiment, source stage, source artifact or checkpoint fingerprint, and the exact factor changed. They must not copy upstream artifacts in a way that obscures their lineage.
+E002 is an assigned immutable identity with a completed manifest and registry entry. The remaining planned or conditional names become immutable when their manifests and registry entries are created. Derived experiments such as E002 and E003 must record their source experiment, source stage, source artifact or checkpoint fingerprint, and the exact factor changed. They must not copy upstream artifacts in a way that obscures their lineage.
 
 ### Future Proposal Identifiers
 
@@ -78,11 +78,14 @@ experiments/
 ├── E000_CLIPBaseline/
 │   ├── experiment_manifest.json
 │   └── notebook_27_videoqa/
-└── E001_SemanticSelection/
+├── E001_SemanticSelection/
+│   ├── experiment_manifest.json
+│   ├── notebook_24_training/
+│   ├── notebook_25_representations/
+│   ├── notebook_26_semantic_evaluation/
+│   └── notebook_27_videoqa/
+└── E002_StudentLatent/
     ├── experiment_manifest.json
-    ├── notebook_24_training/
-    ├── notebook_25_representations/
-    ├── notebook_26_semantic_evaluation/
     └── notebook_27_videoqa/
 ```
 
@@ -135,5 +138,34 @@ Create `experiment_manifest.json` when an experiment is registered and update it
   }
 }
 ```
+
+### Derived representation experiment
+
+A derived experiment owns its downstream artifacts but references, rather than copies, the immutable source representation:
+
+```json
+{
+  "schema_version": 1,
+  "experiment_id": "E002",
+  "experiment_name": "E002_StudentLatent",
+  "category": "representation_ablation",
+  "derivation_type": "representation_reuse",
+  "source_lineage": {
+    "source_experiment_name": "E001_SemanticSelection",
+    "source_stage": "notebook_25_representations",
+    "source_artifact_name": "student_video_latent_representations.csv",
+    "video_representation_family": "student_latent",
+    "factor_changed": "VideoQA interface changed from student_semantic to student_latent"
+  },
+  "stages": {
+    "notebook_24_training": {"status": "not_applicable"},
+    "notebook_25_representations": {"status": "not_applicable"},
+    "notebook_26_semantic_evaluation": {"status": "not_applicable"},
+    "notebook_27_videoqa": {"status": "complete"}
+  }
+}
+```
+
+The retained manifest additionally records the source experiment manifest SHA-256, source-stage configuration SHA-256, and source-artifact SHA-256. Notebook 28 revalidates that lineage before including the derived experiment.
 
 Each producing stage records its configuration fingerprint, upstream fingerprints, artifact-manifest path, and completion summary. Notebook 28 uses the registry, lifecycle state, and artifact manifests to validate eligibility; it never modifies them.
