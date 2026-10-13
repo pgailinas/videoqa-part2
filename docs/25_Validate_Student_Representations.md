@@ -115,6 +115,9 @@ Step 0 selects the experiment and execution scope:
 | `EXPERIMENT_CATEGORY` | Records the output experiment category. |
 | `EXPERIMENT_OBJECTIVE` | Records the scientific objective. |
 | `CREATE_NEW_EXPERIMENT` | Authorizes guarded registration when the checkpoint-derived target does not yet exist. |
+| `EXPERIMENT_DERIVATION_TYPE` | Records the configured derivation mechanism without coupling later notebook steps to a specific experiment ID. |
+| `VIDEO_REPRESENTATION_FAMILY` | Records the representation family evaluated by the target experiment. |
+| `EXPERIMENT_FACTOR_CHANGED` | Records the experiment-specific factor changed in the target lineage. |
 | `SOURCE_TRAINING_EXPERIMENT_NAME` | Selects the immutable experiment whose completed Notebook 24 stage supplies the model; E003 uses `E001_SemanticSelection`. |
 | `SOURCE_MODEL_EPOCH` | Selects one exact retained epoch checkpoint; `None` uses the source experiment's published selected model. E003 uses epoch `2`. |
 | `SOURCE_MODEL_SELECTION_RULE` | Declares and validates why the source was selected. E003 uses `minimum_validation_total_loss`, which is checked against the source `training_history.csv`. |
