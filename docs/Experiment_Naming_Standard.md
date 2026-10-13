@@ -25,6 +25,20 @@ An experiment is one uniquely identified scientific condition with its own canon
 - Never overwrite another experiment's artifacts.
 - Treat Notebook 28 as read-only analysis: it discovers eligible experiments but does not create experiment directories, artifacts, stages, or registry updates.
 
+## Artifact File Names
+
+Inside canonical storage, an artifact is identified by its complete experiment and stage path. Stage-local basenames such as `experiment_manifest.json` and `representation_videoqa_metrics.csv` remain stable interfaces used by notebooks and manifests.
+
+When artifacts are copied into a flat directory, attached to a review, or exported outside their canonical parent paths, prefix each copied filename with its experiment ID and producing notebook:
+
+```text
+<experiment_id>_N<notebook_number>_<canonical_filename>
+```
+
+Examples include `E000_experiment_manifest.json`, `E001_N27_representation_videoqa_metrics.csv`, and `E002_N27_representation_videoqa_validation.csv`. Shared-artifact exports use `SHARED_N<notebook_number>_<artifact_set_id>_<canonical_filename>`, such as `SHARED_N23_set_001_shared_artifact_manifest.json`.
+
+The prefix is an export convention, not authorization to rename canonical artifacts in place. Canonical renames require coordinated updates to producing notebooks, consuming notebooks, configuration helpers, manifest paths, sizes, and checksums.
+
 ## Experiment Program Inventory
 
 The inventory distinguishes assigned experiment IDs from planned conditions and longer-term proposals. An `E###` identifier denotes a retained or specifically planned experimental condition. A `P###` identifier is a planning reference only; it does not reserve an experiment ID or create a registry entry.
@@ -91,7 +105,7 @@ experiments/
 
 Each producing notebook writes only within its experiment-stage directory. Completed canonical artifacts are immutable. Notebook 28 reads the registries, manifests, and Notebook 26–27 reports in place and presents comparative results without writing an analysis directory.
 
-Historical `notebook_28_analysis` directories created by earlier notebook versions are not part of the current canonical layout and are ignored by the read-only implementation.
+Historical `notebook_28_analysis` directories created by earlier notebook versions are not part of the current canonical layout. They were removed from the experiment folders and retained only as recoverable evidence under `archive/legacy_notebook_28_20261013T181310Z/`.
 
 ## Experiment Manifests
 
@@ -166,6 +180,6 @@ A derived experiment owns its downstream artifacts but references, rather than c
 }
 ```
 
-The retained manifest additionally records the source experiment manifest SHA-256, source-stage configuration SHA-256, and source-artifact SHA-256. Notebook 28 revalidates that lineage before including the derived experiment.
+The retained manifest additionally records the current source experiment manifest SHA-256, source-stage configuration SHA-256, and source-artifact SHA-256. A producing-stage configuration retains the source-manifest hash observed at execution time as historical provenance. Notebook 28 requires the current source manifest to agree with its registry entry and compares the immutable producing-stage configuration with the current derived manifest through stable lineage fields. A metadata-only source-manifest hash change therefore does not require rewriting completed downstream artifacts.
 
 Each producing stage records its configuration fingerprint, upstream fingerprints, artifact-manifest path, and completion summary. Notebook 28 uses the registry, lifecycle state, and artifact manifests to validate eligibility; it never modifies them.

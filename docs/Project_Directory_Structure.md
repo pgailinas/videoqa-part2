@@ -147,9 +147,13 @@ VideoQA_Part2/
 │   ├── E000_CLIPBaseline/
 │   │   ├── experiment_manifest.json
 │   │   └── notebook_27_videoqa/
-│   │       ├── predictions/
-│   │       ├── models/
-│   │       └── reports/
+│   │       ├── representation_videoqa_configuration.json
+│   │       ├── representation_videoqa_manifest.csv
+│   │       ├── representation_videoqa_metrics.csv
+│   │       ├── representation_videoqa_model.pt
+│   │       ├── representation_videoqa_predictions.csv
+│   │       ├── representation_videoqa_summary.csv
+│   │       └── representation_videoqa_validation.csv
 │   ├── E001_SemanticSelection/
 │   │   ├── experiment_manifest.json
 │   │   ├── notebook_24_training/
@@ -168,15 +172,28 @@ VideoQA_Part2/
 │   │   ├── notebook_26_semantic_evaluation/
 │   │   │   └── reports/
 │   │   └── notebook_27_videoqa/
-│   │       ├── predictions/
-│   │       ├── models/
-│   │       └── reports/
+│   │       ├── representation_videoqa_configuration.json
+│   │       ├── representation_videoqa_manifest.csv
+│   │       ├── representation_videoqa_metrics.csv
+│   │       ├── representation_videoqa_model.pt
+│   │       ├── representation_videoqa_predictions.csv
+│   │       ├── representation_videoqa_summary.csv
+│   │       └── representation_videoqa_validation.csv
 │   └── E002_StudentLatent/
 │       ├── experiment_manifest.json
 │       └── notebook_27_videoqa/
-│           ├── predictions/
-│           ├── models/
-│           └── reports/
+│           ├── representation_videoqa_configuration.json
+│           ├── representation_videoqa_manifest.csv
+│           ├── representation_videoqa_metrics.csv
+│           ├── representation_videoqa_model.pt
+│           ├── representation_videoqa_predictions.csv
+│           ├── representation_videoqa_summary.csv
+│           └── representation_videoqa_validation.csv
+├── archive/
+│   └── legacy_notebook_28_20261013T181310Z/
+│       ├── metadata_before_migration/
+│       ├── E000_CLIPBaseline_notebook_28_analysis/
+│       └── E001_SemanticSelection_notebook_28_analysis/
 └── development/
 │   └── legacy_dev100/
 ```
@@ -185,6 +202,7 @@ VideoQA_Part2/
 
 | Directory | Purpose |
 |---|---|
+| `archive/legacy_notebook_28_<timestamp>/` | Recoverable noncanonical Notebook 28 outputs and pre-migration lifecycle metadata retained outside experiment folders. |
 | `development/legacy_dev100/` | Verified historical development artifacts retained outside formal experiments. |
 | `shared/` | Versioned Notebook 21–23 artifact sets that may be reused by compatible experiments. |
 | `shared_artifact_registry.json` | Registry of shared artifact-set IDs, producing notebooks, configuration fingerprints, manifests, and status. |
@@ -196,7 +214,9 @@ VideoQA_Part2/
 | `notebook_26_semantic_evaluation/` | Semantic-discrimination, retrieval, teacher-agreement, embedding-health, and comparison reports. |
 | `notebook_27_videoqa/` | VideoQA predictions, learned task models when applicable, validation reports, and summaries. |
 
-Notebook 28 has no persistent output directory. It discovers eligible experiment manifests, reads the canonical Notebook 26 and 27 handoffs, and presents comparisons without writing files or finalizing lifecycle state. Any historical `notebook_28_analysis/` directories were produced by an earlier implementation and are ignored.
+Notebook 28 has no persistent output directory. It discovers eligible experiment manifests, reads the canonical Notebook 26 and 27 handoffs, and presents comparisons without writing files or finalizing lifecycle state. Historical `notebook_28_analysis/` directories produced by an earlier implementation were moved to the noncanonical `archive/` tree and removed from the experiment folders.
+
+Canonical artifact identity includes the complete experiment and stage path, so the same stable basename may appear under multiple experiments. Copies exported into a flat directory must use the portable prefix convention in [Experiment Naming Standard](Experiment_Naming_Standard.md), for example `E001_N27_representation_videoqa_metrics.csv`. Export prefixes do not change the canonical filenames referenced by manifests.
 
 ## Shared and Experiment-Specific Artifacts
 

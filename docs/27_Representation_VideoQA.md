@@ -101,6 +101,8 @@ Derived student-latent runs instead require the source experiment's:
 - completed Notebook 25 configuration fingerprint and artifact checksum evidence; and
 - source experiment manifest and registry entry.
 
+The derived run records the source experiment manifest SHA-256 observed at execution time together with the stable source experiment, source stage, stage-configuration, artifact, representation-family, and changed-factor fields. The execution-time manifest hash is historical provenance. If later metadata-only lifecycle maintenance changes the current source manifest hash, the completed Notebook 27 configuration and artifacts remain immutable; downstream validation must revalidate the current source manifest while comparing the stable lineage fields.
+
 The CLIP baseline uses the shared CLIP video vectors directly and does not require student artifacts or a completed Notebook 26 stage.
 
 ## 5. Processing Workflow
@@ -130,7 +132,7 @@ The CLIP baseline uses the shared CLIP video vectors directly and does not requi
 |---|---|
 | Experiment identity | Configuration, manifest, and registry identity agree, or an explicitly authorized baseline or derived experiment is registered consistently. |
 | Upstream lifecycle | Student-semantic runs require completed Notebook 25 and Notebook 26 evidence; E000 and derived latent-only experiments require inapplicable local upstream stages. |
-| Derived-source lineage | A derived experiment identifies one registered source experiment and verifies its source stage, artifact path, size, SHA-256, configuration fingerprint, and shared inputs. |
+| Derived-source lineage | A derived experiment identifies one registered source experiment and verifies its source stage, artifact path, size, SHA-256, configuration fingerprint, shared inputs, and stable execution-time lineage fields. |
 | Artifact integrity | All applicable upstream and generated files match recorded sizes and SHA-256 values. |
 | QA schema and isolation | Each question has five choices and a valid label, split identifiers are disjoint, and test labels remain sealed until prediction freeze. |
 | Representation alignment | Every candidate has one text vector and every required video has one selected video vector. |

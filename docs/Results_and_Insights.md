@@ -191,9 +191,11 @@ All three validation-selected methods generalized consistently from validation t
 
 Notebook 28 discovered three eligible registered experiments, analyzed five method results, formed three experiment pairs, and computed four compatible paired cross-experiment comparisons. It performed no persistent writes and no lifecycle updates.
 
+Notebook 28 currently resamples and tests individual questions. Because one video may contribute multiple questions, the intervals and exact McNemar p-values below are question-level evidence and may understate uncertainty caused by within-video dependence. Video-clustered inference is required before treating narrow significance results as confirmatory.
+
 ### Per-Method Results
 
-| Experiment | Method | Method family | Correct | Incorrect | Accuracy | 95% bootstrap interval | Rank within family |
+| Experiment | Method | Method family | Correct | Incorrect | Accuracy | 95% question-level bootstrap interval | Rank within family |
 |---|---|---|---:|---:|---:|---:|---:|
 | `E000_CLIPBaseline` | `parameter_free_cosine` | Parameter-free | 3,612 | 4,952 | **0.421766** | [0.411137, 0.432158] | 1 |
 | `E001_SemanticSelection` | `parameter_free_cosine` | Parameter-free | 2,175 | 6,389 | **0.253970** | [0.245213, 0.263081] | 2 |
@@ -203,16 +205,16 @@ Notebook 28 discovered three eligible registered experiments, analyzed five meth
 
 ### Within-Experiment Method Effects
 
-| Experiment | Interaction minus cosine | 95% paired interval | McNemar exact p-value |
+| Experiment | Interaction minus cosine | 95% question-level paired interval | McNemar exact p-value |
 |---|---:|---:|---:|
 | `E000_CLIPBaseline` | **+0.045773** | [0.032225, 0.058968] | 7.18 × 10⁻¹² |
 | `E001_SemanticSelection` | **+0.100537** | [0.087693, 0.113498] | 2.57 × 10⁻⁵² |
 
-Supervised fusion improved both representations. The larger gain for E001 shows that task-specific supervision recovers some information that simple cosine scoring does not expose. It does not close the gap to frozen CLIP.
+The validation-selected `interaction` method improved both E000 and E001 over their parameter-free cosine results. The larger gain for E001 shows that task-specific supervision recovers some information that simple cosine scoring does not expose. It does not close the gap to frozen CLIP.
 
 ### Frozen CLIP Versus Student Semantic
 
-| Matched method family | E000 accuracy | E001 accuracy | E000 minus E001 | 95% paired interval | McNemar exact p-value |
+| Matched method family | E000 accuracy | E001 accuracy | E000 minus E001 | 95% question-level paired interval | McNemar exact p-value |
 |---|---:|---:|---:|---:|---:|
 | Parameter-free cosine | 0.421766 | 0.253970 | **+0.167795** | [0.157050, 0.178071] | 1.14 × 10⁻¹⁸⁸ |
 | Validation-selected supervised | 0.467539 | 0.354507 | **+0.113031** | [0.101355, 0.124361] | 2.35 × 10⁻⁷⁵ |
@@ -223,15 +225,15 @@ Cross-experiment prediction agreement was 0.489141 for cosine and 0.473494 for `
 
 ### Student Semantic Versus Student Latent
 
-| Comparison | E001 accuracy | E002 accuracy | E001 minus E002 | 95% paired interval | McNemar exact p-value |
+| Comparison | E001 accuracy | E002 accuracy | E001 minus E002 | 95% question-level paired interval | McNemar exact p-value |
 |---|---:|---:|---:|---:|---:|
 | Validation-selected supervised | 0.354507 | 0.342830 | **+0.011677** | [0.001051, 0.022306] | 0.03736 |
 
-E001 and E002 agreed on correctness for 73.59% of questions. Both were correct on 1,855 questions; E001 alone was correct on 1,181, E002 alone on 1,081, and both were incorrect on 4,447. The interval narrowly excludes zero, so the semantic head's advantage is statistically detectable but practically modest. E002 retains about 96.7% of E001's supervised accuracy.
+E001 and E002 agreed on correctness for 73.59% of questions. Both were correct on 1,855 questions; E001 alone was correct on 1,181, E002 alone on 1,081, and both were incorrect on 4,447. The question-level interval narrowly excludes zero, but the semantic head's 1.17-point advantage is practically modest and should not be treated as confirmatory until video-clustered uncertainty is computed. E002 retains about 96.7% of E001's supervised accuracy.
 
 ### Frozen CLIP Versus Student Latent
 
-| Comparison | E000 accuracy | E002 accuracy | E000 minus E002 | 95% paired interval | McNemar exact p-value |
+| Comparison | E000 accuracy | E002 accuracy | E000 minus E002 | 95% question-level paired interval | McNemar exact p-value |
 |---|---:|---:|---:|---:|---:|
 | Validation-selected supervised | 0.467539 | 0.342830 | **+0.124708** | [0.112915, 0.137085] | 4.64 × 10⁻⁸⁶ |
 

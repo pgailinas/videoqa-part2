@@ -12,7 +12,7 @@ This is a working planning document. It does not assign experiment identities or
 
 Student targets are 42.1% for 90% CLIP retention, 44.4% for 95% retention, and 46.75% for parity with the matched CLIP reference.
 
-E002 retains about 96.7% of E001's supervised accuracy but only about 73.3% of E000's. Its 1.17-point deficit to E001 is small but statistically detectable, indicating that most downstream information is already present in the 256-dimensional latent and that the semantic head adds a modest benefit under the retained validation-selected pipelines.
+E002 retains about 96.7% of E001's supervised accuracy but only about 73.3% of E000's. Its 1.17-point deficit to E001 is small, and the current question-level interval narrowly excludes zero. Because multiple questions may share a video, this difference remains provisional until video-clustered uncertainty is computed. The observed effect nevertheless indicates that most downstream information is already present in the 256-dimensional latent and that the semantic head adds only a modest benefit under the retained validation-selected pipelines.
 
 ## Historical Part 1 Evidence
 

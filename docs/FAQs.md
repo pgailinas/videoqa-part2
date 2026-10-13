@@ -44,6 +44,10 @@ An experiment is one uniquely identified end-to-end scientific condition spannin
 
 Experiments use `E###_ShortLabel`, such as the retained `E001_SemanticSelection` experiment. Parameters, hardware, lineage, checksums, status, and results belong in `experiment_manifest.json`, not in the folder name. See the [Experiment Naming Standard](Experiment_Naming_Standard.md).
 
+### Why do different experiments contain files with the same basename?
+
+Canonical identity comes from the complete experiment and stage path, so stable interface names such as `experiment_manifest.json` and `representation_videoqa_metrics.csv` intentionally recur in separate experiment folders. When files are exported, downloaded, attached, or otherwise flattened, prefix the copied name with the experiment ID and notebook number, such as `E001_N27_representation_videoqa_metrics.csv`. Do not rename canonical files in place without migrating every manifest and consumer that references them.
+
 ### Do experiment IDs determine the selection rule?
 
 No. Experiment IDs are assigned sequentially and do not inherently encode a model, checkpoint, or selection rule. The short label, experiment registry, and experiment manifest define the scientific condition. The retained `E001_SemanticSelection` experiment selects its checkpoint by validation candidate-answer accuracy with mean reciprocal rank as the tie-breaker.
@@ -371,6 +375,10 @@ Deferral keeps Notebooks 24–27 focused on producing one internally valid exper
 ### How does Notebook 28 decide whether experiments are comparable?
 
 It verifies experiment identity, registry hashes, representation-family applicability, derived-source lineage, applicable Notebook 26 state, completed Notebook 27 state, required files, configuration identity, manifests, validation gates, and full held-out coverage. Differences that are intentional experimental factors are reported; incompatible records are excluded.
+
+### Why can a derived experiment's execution-time source-manifest hash differ from the current source-manifest hash?
+
+A completed Notebook 27 configuration records the source manifest that existed when the derived run executed. Later metadata-only lifecycle maintenance can legitimately change the current source manifest and registry hash without changing the source stage, representation artifact, or scientific condition. Notebook 28 verifies the current source manifest against the registry, then compares the immutable execution-time configuration through stable lineage fields: source experiment, stage, stage-configuration fingerprint, artifact name and SHA-256, representation family, and changed factor. Completed Notebook 27 artifacts are not rewritten merely to chase a mutable lifecycle-manifest hash.
 
 ### What happens when an experiment is incomplete or incompatible?
 

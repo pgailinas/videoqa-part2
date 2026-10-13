@@ -33,13 +33,13 @@ Notebook 28 is responsible for:
 - discovering all registered experiments when the inclusion list is empty;
 - validating experiment identity, lifecycle state, representation-family applicability, derived-source lineage, artifact manifests, checksums, and required upstream validation gates;
 - reconstructing the complete held-out test inventory for every eligible experiment;
-- computing per-method accuracy, bootstrap intervals, question-type results, choice distributions, and error summaries;
+- computing per-method accuracy, question-level bootstrap intervals, question-type results, choice distributions, and error summaries;
 - comparing supervised and parameter-free methods within each experiment;
 - ranking experiments within matching method families;
 - computing paired effects, uncertainty, agreement, and exact McNemar results for every compatible experiment pair; and
 - displaying comparative tables and figures without writing files.
 
-Notebook 28 does not persist a `notebook_28_analysis` stage. Existing Notebook 28 directories created by earlier implementations are historical artifacts and are neither required nor modified by the current notebook.
+Notebook 28 does not persist a `notebook_28_analysis` stage. The obsolete Notebook 28 directories created by earlier implementations were removed from the canonical experiment folders and retained only as recoverable historical evidence under `archive/legacy_notebook_28_20261013T181310Z/`.
 
 ## 3. Configuration
 
@@ -49,7 +49,7 @@ Step 0 contains only read-only discovery and uncertainty controls. Canonical pat
 |---|---:|---|
 | `INCLUDE_EXPERIMENTS` | `()` | Discovers every registered experiment when empty or restricts examination to exact canonical names. |
 | `EXCLUDE_EXPERIMENTS` | `()` | Removes named experiments before eligibility validation. |
-| `BOOTSTRAP_REPLICATES` | `2000` | Sets the replicate count for accuracy and paired-difference intervals. |
+| `BOOTSTRAP_REPLICATES` | `2000` | Sets the replicate count for question-level accuracy and paired-difference intervals. |
 | `CONFIDENCE_LEVEL` | `0.95` | Sets the percentile confidence level. |
 | `RANDOM_SEED` | `42` | Controls deterministic bootstrap resampling. |
 | `VERBOSE` | `True` | Enables detailed validation and presentation output. |
@@ -79,7 +79,7 @@ No GPU is required. Notebook 28 analyzes retained tabular results and does not e
 3. Validate experiment identity, registry-manifest agreement, representation-family applicability, derived-source lineage, required lifecycle states, upstream artifacts, full-scope summaries, validation gates, sizes, and SHA-256 checksums.
 4. Load NExT-QA test metadata, reconstruct canonical annotation identifiers, and require exact held-out coverage for every eligible experiment.
 5. Reshape each experiment's validation-selected supervised predictions and retained parameter-free predictions into method-aware evaluation records.
-6. Compute complete held-out accuracy, bootstrap confidence intervals, question-type performance, choice distributions, and error summaries.
+6. Compute complete held-out accuracy, question-level bootstrap confidence intervals, question-type performance, choice distributions, and error summaries.
 7. Compute paired supervised-versus-parameter-free effects within each experiment.
 8. Rank experiments within each method family and compute paired comparisons for every compatible experiment pair.
 9. Display comparative accuracy and question-type figures in the notebook session.
@@ -90,7 +90,7 @@ No GPU is required. Notebook 28 analyzes retained tabular results and does not e
 | Gate | Requirement |
 |---|---|
 | Registry identity | Every analyzed experiment has one registry entry whose ID, path, manifest SHA-256, and experiment manifest agree. |
-| Representation lineage | Every representation family is recognized; derived experiments verify their registered source experiment, source stage, source artifact checksum, configuration identity, and shared inputs. |
+| Representation lineage | Every representation family is recognized. Derived experiments verify the current registered source manifest and compare immutable Notebook 27 configuration provenance through the stable source experiment, stage, stage-configuration, artifact, representation-family, and changed-factor fields. An execution-time source-manifest hash may differ after a metadata-only lifecycle update. |
 | Notebook 26 lifecycle | Student-semantic experiments require a completed full Notebook 26 stage; the CLIP baseline and latent-only derived experiments require an explicit `not_applicable` state. |
 | Notebook 27 lifecycle | Every experiment requires a completed full Notebook 27 stage and a positive Notebook 28 readiness signal. |
 | Artifact integrity | Every consumed report and configuration matches the size and SHA-256 recorded by its upstream manifest. |
@@ -102,7 +102,7 @@ No GPU is required. Notebook 28 analyzes retained tabular results and does not e
 | Test isolation | Notebook 28 evaluates only frozen Notebook 27 predictions and performs no model or method selection. |
 | Read-only boundary | No analysis artifact, experiment manifest, or registry is written or updated. |
 
-Ineligible automatically discovered experiments are reported and excluded. An explicitly included ineligible experiment stops execution rather than being silently omitted. Statistical significance does not establish causality when experiments differ in uncontrolled ways.
+Ineligible automatically discovered experiments are reported and excluded. An explicitly included ineligible experiment stops execution rather than being silently omitted. The current bootstrap and exact McNemar calculations treat questions as the resampling and testing units; because one video may contribute multiple questions, the reported intervals and p-values should be interpreted as question-level evidence until video-clustered uncertainty is computed. Statistical significance does not establish causality when experiments differ in uncontrolled ways.
 
 Changing results and interpretation are maintained in [Results and Insights](Results_and_Insights.md).
 
