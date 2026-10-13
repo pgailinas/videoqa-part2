@@ -21,13 +21,14 @@ subgraph PROCESSING["​ "]
     I["For Each Eligible Experiment"]
     J["Reconstruct and Validate Held-Out Evaluation Records"]
     K["Evaluate Retained Supervised and Parameter-Free Predictions"]
-    L["Compute Per-Method Metrics, Bootstrap Intervals, Question-Type Results, and Choice Distributions"]
+    L["Compute Per-Method Metrics, Video-Clustered Intervals, Question-Type Results, and Choice Distributions"]
     M["Analyze Prediction Errors"]
-    N["Compute Within-Experiment Paired Method Comparisons"]
+    N["Compute Video-Clustered Within-Experiment Method Comparisons"]
     O["Rank Experiments Within Method Families"]
-    P["Compute Cross-Experiment Paired Comparisons"]
-    Q["Generate Comparative Presentation Figures"]
-    R["Present Comparative Results and Summarize Read-Only Analysis"]
+    P["Run Cluster-Aware Method-Family Omnibus Tests"]
+    Q["Report Primary, Secondary, and Exploratory Paired Comparisons"]
+    R["Generate Comparative Presentation Figures"]
+    T["Present Comparative Results and Summarize Read-Only Analysis"]
 end
 
 subgraph OUTPUTS[" "]
@@ -52,7 +53,8 @@ N --> O
 O --> P
 P --> Q
 Q --> R
-R --> S
+R --> T
+T --> S
 
 %% ==========================================================
 %% Styling
@@ -67,7 +69,7 @@ classDef processNode fill:#EAFAF1,stroke:#239B56,stroke-width:1.5px,color:#1B263
 classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
 
 class A,B,C,D,E,F inputNode
-class G,H,I,J,K,L,M,N,O,P,Q,R processNode
+class G,H,I,J,K,L,M,N,O,P,Q,R,T processNode
 class S outputNode
 
 linkStyle default stroke:#555555,stroke-width:3px

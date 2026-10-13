@@ -13,13 +13,13 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. The read-only notebook validates conventional, baseline, and derived experiments, reconstructs complete held-out results, and performs compatible within- and cross-experiment comparisons without writing artifacts or updating lifecycle state. Execution outcomes are maintained in [Results and Insights](Results_and_Insights.md).
+> **Implementation status:** Complete. The read-only notebook validates conventional, baseline, and derived experiments, reconstructs complete held-out results, performs cluster-aware all-experiment analysis, and presents prespecified and exploratory comparisons without writing artifacts or updating lifecycle state. Execution outcomes are maintained in [Results and Insights](Results_and_Insights.md).
 
 ## 1. Purpose
 
 Notebook 28 is the read-only examination layer for completed Part 2 experiments. It discovers every eligible experiment in `experiment_registry.json`, verifies its persisted Notebook 26 and Notebook 27 evidence, reconstructs the complete held-out NExT-QA results, evaluates every retained prediction method, and compares all compatible experiments on identical test questions.
 
-The notebook presents per-experiment metrics, within-experiment method comparisons, cross-experiment paired effects, rankings, error summaries, and comparative figures. It does not train models, generate predictions, select an experiment, create analysis files, or modify experiment manifests and registries.
+The notebook presents per-experiment metrics, method-family omnibus tests across all eligible experiments, labeled primary, secondary, and exploratory paired effects, rankings, error summaries, and comparative figures. It does not train models, generate predictions, select an experiment, create analysis files, or modify experiment manifests and registries.
 
 ## 2. Scope and Dependencies
 
@@ -33,10 +33,10 @@ Notebook 28 is responsible for:
 - discovering all registered experiments when the inclusion list is empty;
 - validating experiment identity, lifecycle state, representation-family applicability, derived-source lineage, artifact manifests, checksums, and required upstream validation gates;
 - reconstructing the complete held-out test inventory for every eligible experiment;
-- computing per-method accuracy, question-level bootstrap intervals, question-type results, choice distributions, and error summaries;
-- comparing supervised and parameter-free methods within each experiment;
-- ranking experiments within matching method families;
-- computing paired effects, uncertainty, agreement, and exact McNemar results for every compatible experiment pair; and
+- computing per-method accuracy, video-clustered bootstrap intervals, question-type results, choice distributions, and error summaries;
+- comparing supervised and parameter-free methods within each experiment with video-clustered inference;
+- ranking experiments and running a cluster-aware omnibus test within each method family;
+- computing labeled primary, secondary, and optional exploratory paired effects with video-clustered uncertainty, cluster sign-flip tests, Holm correction for prespecified comparisons, and descriptive question-level McNemar values; and
 - displaying comparative tables and figures without writing files.
 
 Notebook 28 does not persist a `notebook_28_analysis` stage. The obsolete Notebook 28 directories created by earlier implementations were removed from the canonical experiment folders and retained only as recoverable historical evidence under `archive/legacy_notebook_28_20261013T181310Z/`.
@@ -49,9 +49,13 @@ Step 0 contains only read-only discovery and uncertainty controls. Canonical pat
 |---|---:|---|
 | `INCLUDE_EXPERIMENTS` | `()` | Discovers every registered experiment when empty or restricts examination to exact canonical names. |
 | `EXCLUDE_EXPERIMENTS` | `()` | Removes named experiments before eligibility validation. |
-| `BOOTSTRAP_REPLICATES` | `2000` | Sets the replicate count for question-level accuracy and paired-difference intervals. |
+| `PRIMARY_COMPARISONS` | `(("E001_SemanticSelection", "E003_TotalLossSelection"),)` | Declares the main hypothesis-driven comparison; it activates when both experiments are eligible. |
+| `SECONDARY_COMPARISONS` | E000/E001, E000/E002, E001/E002 | Declares supporting comparisons separately from the primary E003 test. |
+| `REPORT_EXPLORATORY_ALL_PAIRS` | `False` | Suppresses combinatorial all-pairs output by default; when enabled, every remaining compatible pair is displayed with an explicit exploratory label. |
+| `BOOTSTRAP_REPLICATES` | `2000` | Sets the replicate count for video-clustered accuracy and paired-difference intervals. |
+| `PERMUTATION_REPLICATES` | `5000` | Sets the replicate count for cluster-aware omnibus and paired sign-flip tests. |
 | `CONFIDENCE_LEVEL` | `0.95` | Sets the percentile confidence level. |
-| `RANDOM_SEED` | `42` | Controls deterministic bootstrap resampling. |
+| `RANDOM_SEED` | `42` | Controls deterministic bootstrap and permutation resampling. |
 | `VERBOSE` | `True` | Enables detailed validation and presentation output. |
 
 Notebook 28 always examines complete persisted held-out results. It has no development-scope control and no Google Drive write authorization control.
@@ -79,11 +83,12 @@ No GPU is required. Notebook 28 analyzes retained tabular results and does not e
 3. Validate experiment identity, registry-manifest agreement, representation-family applicability, derived-source lineage, required lifecycle states, upstream artifacts, full-scope summaries, validation gates, sizes, and SHA-256 checksums.
 4. Load NExT-QA test metadata, reconstruct canonical annotation identifiers, and require exact held-out coverage for every eligible experiment.
 5. Reshape each experiment's validation-selected supervised predictions and retained parameter-free predictions into method-aware evaluation records.
-6. Compute complete held-out accuracy, question-level bootstrap confidence intervals, question-type performance, choice distributions, and error summaries.
-7. Compute paired supervised-versus-parameter-free effects within each experiment.
-8. Rank experiments within each method family and compute paired comparisons for every compatible experiment pair.
-9. Display comparative accuracy and question-type figures in the notebook session.
-10. Summarize discovered experiments, eligible experiments, evaluated methods, experiment pairs, and paired comparisons while confirming that no persistent writes or lifecycle updates occurred.
+6. Compute complete held-out accuracy, video-clustered bootstrap confidence intervals, question-type performance, choice distributions, and error summaries.
+7. Compute paired supervised-versus-parameter-free effects within each experiment using video-clustered intervals and cluster sign-flip tests.
+8. Rank experiments and run one cluster-aware omnibus test within every method family represented by at least two eligible experiments.
+9. Report the prespecified primary and secondary paired comparisons, apply Holm correction across those tests, and label any remaining compatible pairs as exploratory.
+10. Display comparative accuracy and question-type figures in the notebook session.
+11. Summarize discovered experiments, eligible experiments, evaluated methods, method-family tests, experiment pairs, and paired comparisons while confirming that no persistent writes or lifecycle updates occurred.
 
 ## 6. Validation
 
@@ -98,11 +103,13 @@ No GPU is required. Notebook 28 analyzes retained tabular results and does not e
 | Evaluation records | Predictions provide unique in-range choices with exact annotation and video coverage for all 8,564 held-out questions. |
 | Method scope | Retained methods within an experiment use the identical annotation inventory. |
 | Pairing scope | Cross-experiment comparisons require identical annotations, labels, and method families. |
+| Cluster scope | Every inference table identifies `video_id` as its resampling unit and reports the number of video clusters. |
+| Comparison scope | Primary and secondary experiment pairs are disjoint; undeclared compatible pairs are explicitly exploratory. |
 | Finite metrics | Accuracies and confidence-interval bounds are finite. |
 | Test isolation | Notebook 28 evaluates only frozen Notebook 27 predictions and performs no model or method selection. |
 | Read-only boundary | No analysis artifact, experiment manifest, or registry is written or updated. |
 
-Ineligible automatically discovered experiments are reported and excluded. An explicitly included ineligible experiment stops execution rather than being silently omitted. The current bootstrap and exact McNemar calculations treat questions as the resampling and testing units; because one video may contribute multiple questions, the reported intervals and p-values should be interpreted as question-level evidence until video-clustered uncertainty is computed. Statistical significance does not establish causality when experiments differ in uncontrolled ways.
+Ineligible automatically discovered experiments are reported and excluded. An explicitly included ineligible experiment stops execution rather than being silently omitted. Bootstrap intervals resample complete videos, paired permutation tests sign-flip complete video clusters, and omnibus permutations exchange experiment labels within each video. Exact McNemar values remain available only as descriptive question-level diagnostics. Statistical significance does not establish causality when experiments differ in uncontrolled ways.
 
 Changing results and interpretation are maintained in [Results and Insights](Results_and_Insights.md).
 
@@ -115,7 +122,8 @@ Notebook 28 generates no persistent artifacts. Its results are rendered in the a
 - question-type metrics and prediction-choice distributions;
 - prediction-error summaries;
 - within-experiment paired comparisons;
-- cross-experiment paired comparisons; and
+- method-family omnibus tests across all eligible experiments;
+- primary, secondary, and exploratory cross-experiment paired comparisons; and
 - comparative accuracy and question-type figures.
 
 If a presentation snapshot is required, the executed notebook may be exported manually as HTML or PDF. Such an export is presentation material rather than a canonical experiment artifact.

@@ -191,7 +191,7 @@ All three validation-selected methods generalized consistently from validation t
 
 Notebook 28 discovered three eligible registered experiments, analyzed five method results, formed three experiment pairs, and computed four compatible paired cross-experiment comparisons. It performed no persistent writes and no lifecycle updates.
 
-Notebook 28 currently resamples and tests individual questions. Because one video may contribute multiple questions, the intervals and exact McNemar p-values below are question-level evidence and may understate uncertainty caused by within-video dependence. Video-clustered inference is required before treating narrow significance results as confirmatory.
+The tables below preserve the most recent executed Notebook 28 results, which were produced by the earlier question-level implementation. Because one video may contribute multiple questions, those archived intervals and exact McNemar p-values may understate uncertainty caused by within-video dependence. The revised notebook now uses video-clustered bootstrap intervals, cluster-aware omnibus and paired permutation tests, and prespecified comparison tiers; rerun it after E003 before replacing or interpreting these historical inferential values.
 
 ### Per-Method Results
 
@@ -304,6 +304,6 @@ However, the matched frozen-CLIP baseline reaches 0.467539 with the same supervi
 2. **Run `E003_TotalLossSelection`.** Determine whether semantic checkpoint selection improves final VideoQA relative to the epoch-2 loss-selected checkpoint.
 3. **Begin the highest-value optimization experiments.** Prioritize sampling, loss weighting, temporal aggregation, and sequence-aware architectures using one-factor changes.
 4. **Run `E004_ReconstructionOnly` only if required.** Use it when a matched causal estimate of teacher guidance is necessary; otherwise retain the Part 1 reconstruction-only results as historical evidence.
-5. **Rerun Notebook 28 after each retained experiment.** Compare every eligible completed experiment using the same read-only analysis.
+5. **Rerun Notebook 28 after each retained experiment.** Analyze every eligible completed experiment with the method-family omnibus tests, then interpret the prespecified primary and secondary paired comparisons separately from exploratory all-pairs results.
 
 All retained follow-up conditions should receive distinct experiment identities and use the same Notebook 27 protocol so Notebook 28 can compare them without special cases.
