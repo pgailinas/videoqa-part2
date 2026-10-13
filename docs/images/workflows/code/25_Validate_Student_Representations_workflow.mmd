@@ -8,13 +8,14 @@ flowchart TD
 
 subgraph INPUTS[" "]
     A["<b>External Assets</b><br/>NExTVideo_combined.zip"]
-    B["<b>Upstream Artifacts</b><br/>training_metadata.csv<br/>clip_video_segment_representations.csv<br/>clip_video_representation_validation.csv<br/>clip_video_representation_summary.csv<br/>selected_student_model.pt"]
+    B["<b>Upstream Artifacts</b><br/>training_metadata.csv<br/>clip_video_segment_representations.csv<br/>clip_video_representation_validation.csv<br/>clip_video_representation_summary.csv<br/>selected_student_model.pt or epoch_NNN_model.pt<br/>training_history.csv and Notebook 24 artifact_manifest.csv"]
     C["<b>Lifecycle</b><br/>shared_artifact_manifest.json (Notebook 22)<br/>shared_artifact_manifest.json (Notebook 23)<br/>shared_artifact_registry.json<br/>experiment_manifest.json<br/>experiment_registry.json"]
     D["<b>Controls</b><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
 end
 
 subgraph PROCESSING["​ "]
-    E["Initialize Environment,<br/>Resolve Experiment and<br/>Load Artifacts"]
+    E["Initialize Environment,<br/>Resolve Output and Source Experiments,<br/>and Load Artifacts"]
+    S["Verify Source Checkpoint Lineage<br/>and Create or Validate Target Experiment"]
     F["Validate Model, Data & Fingerprint Compatibility"]
     G["Select Development or Full-Dataset Scope"]
     H["Restore Frozen Student Model"]
@@ -24,7 +25,7 @@ subgraph PROCESSING["​ "]
     L["Validate Coverage, Schemas, Values & Aggregation"]
     M["Compute Embedding-Health<br/>& Teacher-Agreement Diagnostics<br/>(Authorized Splits Only)"]
     N["Save, Reload & Verify<br/>Local Artifacts"]
-    O["Persist Artifacts,<br/>Apply Completion Gates,<br/>Finalize Experiment Stages Stage"]
+    O["Persist Artifacts,<br/>Apply Completion Gates,<br/>Finalize Experiment Stage"]
 end
 
 subgraph OUTPUTS[" "]
@@ -38,7 +39,8 @@ B --> E
 C --> E
 D --> E
 
-E --> F
+E --> S
+S --> F
 F --> G
 G --> H
 H --> I
@@ -69,7 +71,7 @@ classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
 classDef jsonNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 
 class A,B,C,D inputNode
-class E,F,G,H,I,J,K,L,M,N,O processNode
+class E,F,G,H,I,J,K,L,M,N,O,S processNode
 class P,Q outputNode
 class R jsonNode
 

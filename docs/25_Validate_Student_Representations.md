@@ -13,7 +13,7 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. Notebook 25 implements experiment-scoped, resumable student representation generation, validation, and promotion.
+> **Implementation status:** Complete. Notebook 25 implements experiment-scoped, resumable student representation generation, including verified checkpoint-derived experiments whose Notebook 24 source differs from their output experiment.
 
 ## 1. Purpose
 
@@ -34,7 +34,8 @@ Notebook 25:
 
 - initializes the project environment and restores or reuses the NExT-QA video cache;
 - loads Notebook 22 segment metadata and Notebook 23 frame assignments and teacher targets;
-- locates and validates the selected Notebook 24 student model or a permitted development checkpoint;
+- resolves and validates either a published Notebook 24 selected model or one exact retained epoch checkpoint from a separately identified source experiment;
+- creates or validates a checkpoint-derived output experiment without copying or modifying the source model;
 - reconstructs the Notebook 24 architecture from validated metadata;
 - verifies compatibility among the model, source data, frame assignments, fingerprints, and active representation configuration;
 - runs the frozen student in inference-only mode on the exact persisted frame assignments;
@@ -68,16 +69,24 @@ Part 2 adds representation generation because Notebook 24 deliberately ends afte
 
 - **Notebook 22 — Prepare Video Segments:** provides segment identities, split labels, source-video paths, and temporal metadata.
 - **Notebook 23 — CLIP Video Representations:** provides the authoritative ordered frame assignments, normalized 512-dimensional teacher targets, validation evidence, and source fingerprints.
-- **Notebook 24 — Train Teacher-Student Autoencoder:** provides the selected student model, architecture metadata, training configuration, validation evidence, and compatibility fingerprints.
+- **Notebook 24 — Train Teacher-Student Autoencoder:** provides the published selected student model and retained per-epoch checkpoints with compatibility fingerprints.
 
-The selected model is resolved from the same canonical experiment:
+For a direct experiment, the selected model is resolved from the same canonical experiment:
 
 ```text
 /content/drive/MyDrive/VideoQA_Part2/experiments/
   <experiment>/notebook_24_training/artifacts/models/selected_student_model.pt
 ```
 
-The selected-model payload and experiment manifest provide the architecture metadata, selected epoch, model fingerprint, size, and SHA-256 checksum. Notebook 25 refuses a mismatch.
+For a checkpoint-derived experiment such as `E003_TotalLossSelection`, the output experiment is distinct from the source training experiment. Notebook 25 reads the exact retained source checkpoint without copying it:
+
+```text
+/content/drive/MyDrive/VideoQA_Part2/experiments/
+  E001_SemanticSelection/notebook_24_training/checkpoints/
+    epoch_checkpoints/epoch_002_model.pt
+```
+
+The source registry, source manifest, Notebook 24 stage fingerprint, checkpoint payload, epoch number, model fingerprint, size, and SHA-256 checksum must agree. Generated representations and lifecycle updates are written only beneath the output experiment.
 
 ### 2.3 Downstream Consumers
 
@@ -102,7 +111,13 @@ Step 0 selects the experiment and execution scope:
 
 | Execution control | Purpose |
 |---|---|
-| `EXPERIMENT_NAME` | Selects the completed Notebook 24 experiment. |
+| `EXPERIMENT_NAME` | Selects the canonical output experiment; the E003 default is `E003_TotalLossSelection`. |
+| `EXPERIMENT_CATEGORY` | Records the output experiment category. |
+| `EXPERIMENT_OBJECTIVE` | Records the scientific objective. |
+| `CREATE_NEW_EXPERIMENT` | Authorizes guarded registration when the checkpoint-derived target does not yet exist. |
+| `SOURCE_TRAINING_EXPERIMENT_NAME` | Selects the immutable experiment whose completed Notebook 24 stage supplies the model; E003 uses `E001_SemanticSelection`. |
+| `SOURCE_MODEL_EPOCH` | Selects one exact retained epoch checkpoint; `None` uses the source experiment's published selected model. E003 uses epoch `2`. |
+| `SOURCE_MODEL_SELECTION_RULE` | Declares and validates why the source was selected. E003 uses `minimum_validation_total_loss`, which is checked against the source `training_history.csv`. |
 | `SOURCE_SEGMENT_ARTIFACT_SET_ID` | Selects the Notebook 22 shared set. |
 | `SOURCE_CLIP_VIDEO_ARTIFACT_SET_ID` | Selects the Notebook 23 shared set. |
 | `RUN_FULL_REPRESENTATION_GENERATION` | Chooses development or complete generation. |
@@ -157,7 +172,7 @@ Final representation artifacts remain local in development mode. Resumable worki
 
 ### 3.3 Full-Dataset Mode
 
-Full-dataset mode requires an eligible, validated full-training Notebook 24 selected-model artifact. It processes the complete validated Notebook 23 inventory and may promote outputs only after all required validation gates pass and persistent writes are explicitly enabled.
+Full-dataset mode requires an eligible canonical model from a validated full Notebook 24 training run. The source may be its published selected-model artifact or an exact retained epoch checkpoint. It processes the complete validated Notebook 23 inventory and may promote outputs only after all required validation gates pass and persistent writes are explicitly enabled.
 
 Promotion occurs only after model compatibility, scope, inference, aggregation, integrity, diagnostic, count, manifest, and promotion-policy gates pass.
 
@@ -170,9 +185,10 @@ The public inputs are intentionally minimized and match the workflow diagram. Sh
 | NExT-QA videos | `NExTVideo_combined.zip` | Restores the source videos used for exact persisted frame decoding. |
 | Segment metadata | `training_metadata.csv` | Supplies segment identities, splits, temporal bounds, and source-video paths. |
 | CLIP video targets | `clip_video_segment_representations.csv`<br>`clip_video_representation_validation.csv`<br>`clip_video_representation_summary.csv` | Supplies exact frame assignments, normalized teacher targets, and validated upstream evidence. |
-| Selected model | `selected_student_model.pt` | Supplies the frozen student weights plus architecture and compatibility metadata. |
+| Notebook 24 model | `selected_student_model.pt` or `epoch_checkpoints/epoch_NNN_model.pt` | Supplies the frozen student weights and compatibility metadata from the configured source experiment. |
+| Checkpoint-selection evidence | `training_history.csv` and Notebook 24 `artifact_manifest.csv` | Proves the E003 epoch is the integrity-verified minimum-validation-total-loss checkpoint. |
 | Shared lifecycle | `shared_artifact_manifest.json`<br>`shared_artifact_registry.json` | Resolves and verifies the Notebook 22 and Notebook 23 shared artifact sets. |
-| Experiment lifecycle | `experiment_manifest.json`<br>`experiment_registry.json` | Resolves the selected Notebook 24 model and records stage status. |
+| Experiment lifecycle | Source and target `experiment_manifest.json` plus `experiment_registry.json` | Verifies the Notebook 24 source, records immutable checkpoint lineage, optionally registers the target, and records stage status. |
 | Run configuration | `videoqa_part2_config.py` and Notebook Step 0 | Supplies stable settings and run-specific scope, diagnostic, resume, and write controls. |
 
 A compatible PyTorch runtime is required; CUDA is used for efficient mixed-precision inference when available and required by policy. Google Drive access is required only when an upstream artifact set or resumable shard store is located there. Explicit write authorization is required for persistent promotion.
@@ -185,14 +201,14 @@ NExT-QA question-answer annotations and Notebook 21 text representations are not
   <img src="images/workflows/25_Validate_Student_Representations_workflow.png" width="800" alt="Notebook 25 student representation generation and validation workflow">
 </a>
 
-1. **Step 0 — Configure Student Representation Generation:** define run-specific scope, diagnostic, resume, internal frame-latent retention, and promotion controls.
+1. **Step 0 — Configure Student Representation Generation:** define the output experiment, source training experiment, exact model epoch, registration, scope, diagnostic, resume, internal frame-latent retention, and promotion controls.
 2. **Step 1 — Initialize Environment and Restore Dataset:** clone the project environment, load shared configuration, mount Google Drive, and restore or verify the NExT-QA video cache.
-3. **Step 2 — Load Notebook 22, Notebook 23, and Notebook 24 Inputs:** load source metadata, teacher artifacts, and the selected student-model payload.
+3. **Step 2 — Load Notebook 22, Notebook 23, and Notebook 24 Inputs:** verify the source experiment, resolve the exact model artifact, create or validate the checkpoint-derived target, record source lineage, and load the model payload.
 4. **Step 3 — Define Student Representation Configuration:** resolve the architecture, diagnostic policy, artifact paths, shard paths, and configuration fingerprint.
 5. **Step 4 — Verify Runtime and Configure Deterministic Inference:** select the compute device, configure reproducible execution, and enable compatible mixed precision and pinned memory.
 6. **Step 5 — Validate Model, Data, and Fingerprint Compatibility:** validate identities, frame assignments, architecture fields, state-dictionary shapes, fingerprints, and source provenance.
 7. **Step 6 — Select Development or Full-Dataset Scope:** construct deterministic split-specific inventories while preserving split isolation and the configured `train`, `val`, `test` order.
-8. **Step 7 — Restore and Freeze the Selected Student Model:** rebuild the Notebook 24 architecture, load the validated state dictionary, disable gradients, and set evaluation mode.
+8. **Step 7 — Restore and Freeze the Source Student Model:** rebuild the Notebook 24 architecture, load the validated state dictionary, disable gradients, and set evaluation mode.
 9. **Step 8 — Build Inference Loaders and Run Smoke Tests:** decode the exact Notebook 23 frames and verify shapes, finite values, mean temporal pooling, semantic normalization, reconstruction ranges, teacher agreement, and frozen-model behavior.
 10. **Step 9 — Generate Frame, Segment, and Semantic Representations:** run inference with progress reporting and resumable split-specific shards.
 11. **Step 10 — Aggregate Segment Representations to Video Level:** independently aggregate the latent and semantic feature families using their configured rules.
@@ -204,7 +220,7 @@ NExT-QA question-answer annotations and Notebook 21 text representations are not
 
 ### 5.1 Model Restoration and Compatibility
 
-The selected model payload contains the state dictionary and architecture metadata required to reconstruct the Notebook 24 student. Notebook 25 rejects incompatible architecture-critical fields, state-dictionary keys, tensor shapes, training-condition labels, fingerprints, or schema metadata.
+A published selected-model payload contains both the state dictionary and architecture metadata. A retained epoch payload contains a model-only state dictionary plus the training-run compatibility fingerprints; Notebook 25 reconstructs its architecture from the shared canonical settings and verifies every state-dictionary key and tensor shape. Both source types are rejected for incompatible training identity, exact epoch, training condition, fingerprints, schema metadata, or artifact hash.
 
 Restoration verifies parameter counts, state-dictionary keys and shapes, finite values, and full-dataset eligibility. Weights load with strict key matching. The restored model remains frozen in evaluation mode and executes under `torch.inference_mode()`.
 
@@ -239,8 +255,10 @@ Notebook 25 declares completion only when every gate required by the active mode
 
 ### 6.1 Compatibility and Scope
 
-- The experiment manifest identifies a completed Notebook 24 stage.
-- The selected model, architecture, configuration, validation record, and fingerprints agree.
+- The source experiment manifest and registry agree and identify a completed full Notebook 24 stage.
+- The target experiment is independently registered, names the expected source, and records the exact source checkpoint lineage.
+- The source model type, epoch, selection rule, architecture, configuration fingerprint, artifact SHA-256, state dictionary, and input fingerprints agree.
+- A `minimum_validation_total_loss` source must equal the deterministic minimum in the checksum-verified Notebook 24 training history.
 - Notebook 22 and Notebook 23 manifests match the experiment's recorded shared inputs.
 - Development or full scope is deterministic, split-preserving, and internally consistent.
 
@@ -293,4 +311,4 @@ Authorized full-scope artifacts are promoted to:
 
 The public local handoff contains exactly these seven files. Detailed inference metrics, embedding-health measurements, reconstruction evidence, teacher-agreement evidence, configuration, schemas, fingerprints, and shard inventories remain in memory or internal working storage and are summarized or embedded as provenance in the validation, summary, and manifest files. Optional frame latents likewise remain internal rather than becoming an eighth public output.
 
-For an authorized full-dataset run with persistent writes enabled, Notebook 25 also updates `experiment_manifest.json` and `experiment_registry.json`. Those lifecycle files are conditional updates, not additional local representation artifacts. Every promoted file must match the expected local size and SHA-256 checksum. Notebook 26 consumes the validated semantic artifacts. Notebook 27 consumes an explicitly configured video-level latent or semantic representation and must not infer the representation family solely from dimensionality.
+For an authorized full-dataset run with persistent writes enabled, Notebook 25 may first register a validated checkpoint-derived experiment and then updates its `experiment_manifest.json` and `experiment_registry.json` after stage completion. The target manifest records the source experiment, Notebook 24 stage fingerprint, checkpoint name, checkpoint epoch, checkpoint SHA-256, representation family, and changed factor. These lifecycle files are conditional updates, not additional local representation artifacts. Every promoted file must match the expected local size and SHA-256 checksum. Notebook 26 consumes the validated semantic artifacts. Notebook 27 consumes an explicitly configured video-level latent or semantic representation and must not infer the representation family solely from dimensionality.
