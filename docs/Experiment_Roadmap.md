@@ -9,10 +9,13 @@ This is a working planning document. It does not assign experiment identities or
 | `E000_CLIPBaseline` | Complete | 46.75% |
 | `E001_SemanticSelection` | Complete | 35.45% |
 | `E002_StudentLatent` | Complete | 34.28% |
+| `E003_TotalLossSelection` | Complete | 37.42% |
 
 Student targets are 42.1% for 90% CLIP retention, 44.4% for 95% retention, and 46.75% for parity with the matched CLIP reference.
 
-E002 retains about 96.7% of E001's supervised accuracy but only about 73.3% of E000's. Its 1.17-point deficit to E001 is small, and the current question-level interval narrowly excludes zero. Because multiple questions may share a video, this difference remains provisional until video-clustered uncertainty is computed. The observed effect nevertheless indicates that most downstream information is already present in the 256-dimensional latent and that the semantic head adds only a modest benefit under the retained validation-selected pipelines.
+E003 is currently the strongest retained student result at 37.42%, approximately 80.0% of E000's supervised accuracy. It remains below the 90%-retention target.
+
+E002 retains about 96.7% of E001's supervised accuracy but only about 73.3% of E000's. Its 1.17-point deficit to E001 is small but remains significant under the video-clustered prespecified comparison after Holm correction (`p = 0.040592`). Most downstream information is therefore already present in the 256-dimensional latent, while the semantic head provides a modest benefit under the retained validation-selected pipelines.
 
 ## Historical Part 1 Evidence
 
@@ -28,11 +31,11 @@ Part 2 is stand-alone, but it does not repeat completed Part 1 experiments witho
 
 These results justify prioritizing improvements over repeating an unmatched reconstruction-only run. They may be cited as prior evidence, but differences in evaluation scope, representation construction, and implementation prevent causal comparison with E001.
 
-## Committed Next Experiment
+## Completed Checkpoint-Selection Experiment
 
-1. `E003_TotalLossSelection` — evaluate the retained epoch-2 checkpoint selected by validation total loss.
+`E003_TotalLossSelection` evaluated the retained epoch-2 checkpoint selected by validation total loss. Relative to E001's epoch-10 semantic-selected checkpoint, E003 was 1.05 percentage points worse with parameter-free cosine but 1.97 points better with the validation-selected supervised `interaction` method. Both differences remained significant under video-clustered permutation tests with Holm correction.
 
-E002 completed the immediately useful representation-interface comparison. E003 completes the checkpoint-selection comparison before optimization experiments begin.
+The checkpoint-selection result is method-dependent: semantic selection preserves better direct cosine utility, while total-loss selection supports better supervised VideoQA. Optimization experiments can now begin without leaving the planned checkpoint comparison unresolved.
 
 ## Conditional Matched Replication
 

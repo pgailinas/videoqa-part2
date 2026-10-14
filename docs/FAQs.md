@@ -118,7 +118,7 @@ Persistent writes require explicit authorization and a validated full-dataset ru
 
 ### Where can I find the latest conclusions?
 
-See [Results and Insights](Results_and_Insights.md). The matched E000, E001, and E002 Notebook 28 comparison is complete. The student latent reached 34.28%, compared with 35.45% for the student semantic representation and 46.75% for frozen CLIP. The checkpoint-selection comparison remains planned; a matched reconstruction-only Part 2 control is conditional because Part 1 already supplies historical reconstruction-only evidence.
+See [Results and Insights](Results_and_Insights.md). The matched E000–E003 Notebook 28 comparison is complete. Frozen CLIP reached 46.75%, E003's total-loss-selected student reached 37.42%, E001's semantic-selected student reached 35.45%, and the E002 student latent reached 34.28% with their validation-selected supervised methods. E001 remained better than E003 under parameter-free cosine, so the checkpoint-selection conclusion depends on the downstream interface. A matched reconstruction-only Part 2 control remains conditional because Part 1 already supplies historical reconstruction-only evidence.
 
 ---
 

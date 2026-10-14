@@ -6,7 +6,7 @@ has_toc: false
 
 # Results and Insights
 
-> **Results status:** The shared Notebooks 21–23 pipeline and the retained `E000_CLIPBaseline`, `E001_SemanticSelection`, and `E002_StudentLatent` VideoQA evaluations are complete. Notebook 28 successfully performed a read-only comparison of all three eligible experiments across five retained method results. The total-loss-selection condition is planned; the reconstruction-only condition is reserved as an optional matched replication.
+> **Results status:** The shared Notebooks 21–23 pipeline and the retained `E000_CLIPBaseline`, `E001_SemanticSelection`, `E002_StudentLatent`, and `E003_TotalLossSelection` VideoQA evaluations are complete. Notebook 28 successfully performed a read-only, video-clustered comparison of all four eligible experiments across seven retained method results. The reconstruction-only condition remains reserved as an optional matched replication.
 
 This page consolidates retained evidence for the Part 2 teacher-guided student representation pipeline. The central result is now clear: the student transfers useful information to the VideoQA task, but it does not match frozen CLIP under the same 8,564-question test protocol.
 
@@ -23,10 +23,10 @@ No individual experiment proves the research hypothesis in isolation. Each condi
 | `E000_CLIPBaseline` | Complete | How well does frozen CLIP perform under the exact Part 2 VideoQA protocol? | Provides the matched reference for every representation evaluated on the same 8,564 held-out questions. | Replaces the differently scoped Part 1 score and quantifies the student-to-teacher gap. |
 | `E001_SemanticSelection` | Complete | Can the epoch-10 teacher-guided student semantic representation support recognition and VideoQA? | Establishes the performance of the implemented student semantic interface relative to E000. | Supplies the primary student result and demonstrates measurable transfer, even though it does not reach CLIP. |
 | `E002_StudentLatent` | Complete | Does E001's unconstrained 256-dimensional internal latent retain useful VideoQA information? | The verified E001 latent reached 0.342830 held-out accuracy; comparison with E001 separates information retained internally from information exposed by the 512-dimensional semantic head. | Shows that the latent retains most of E001's supervised VideoQA capability and that the semantic head provides a modest additional gain. |
-| `E003_TotalLossSelection` | Planned | Does semantic checkpoint selection improve downstream performance over loss-based selection? | Comparison of the retained epoch-2 and epoch-10 checkpoints holds the original training run, architecture, data, and optimization fixed. | Tests whether semantic checkpoint selection has practical downstream value rather than only improving validation diagnostics. |
+| `E003_TotalLossSelection` | Complete | Does semantic checkpoint selection improve downstream performance over loss-based selection? | The retained epoch-2 checkpoint reached 0.374241 supervised VideoQA accuracy versus 0.354507 for E001's epoch-10 checkpoint, while its parameter-free cosine accuracy was lower. | Shows that checkpoint-selection value depends on the downstream interface: semantic selection helps direct cosine scoring, while total-loss selection helps supervised VideoQA. |
 | `E004_ReconstructionOnly` | Conditional | Does CLIP teacher supervision improve the student over reconstruction alone under the exact Part 2 protocol? | A matched no-semantic-loss student would provide the strongest causal control for comparison with E001. | Needed only if the project intends to make a matched causal claim about the contribution of teacher guidance. |
 
-E000, E001, and E002 are registered and complete. E003 is the next planned canonical condition, while E004 is reserved for conditional execution. E002 records verified lineage to the exact E001 Notebook 25 latent artifact it reuses; E003 must similarly record verified lineage to the exact E001 checkpoint it reuses.
+E000 through E003 are registered and complete. E004 remains reserved for conditional execution. E002 records verified lineage to the exact E001 Notebook 25 latent artifact it reuses, and E003 records verified lineage to the exact E001 epoch-2 Notebook 24 checkpoint.
 
 For E000, Notebooks 24–26 are intentionally `not_applicable`; the baseline consumes the immutable shared Notebook 21 and 23 artifacts directly. For E002, those local stages are also `not_applicable` because its manifest points to E001's verified Notebook 25 latent artifact instead of duplicating it. Notebook 28 is not a producing stage for any experiment. It reads all eligible registered results and changes no files, manifests, or registry records.
 
@@ -40,7 +40,7 @@ For E000, Notebooks 24–26 are intentionally `not_applicable`; the baseline con
 | E001 versus E004 | Teacher-guided training versus reconstruction-only training | Estimates the contribution of semantic distillation under the matched control design. |
 | E000 versus E004 | Frozen teacher versus reconstruction-only student | Provides context for how much capability arises without teacher guidance. |
 
-These comparisons answer different questions. E001's completed 1.17-point advantage over E002 shows a small downstream benefit for the semantic interface under each experiment's validation-selected supervised method. Because E001 selected `interaction` and E002 selected `fusion_mlp`, this comparison evaluates the best retained pipeline for each representation rather than isolating the representation with one identical classifier. E001 outperforming E004 would support the value of teacher guidance, but it would not show that the student matches CLIP.
+These comparisons answer different questions. E001's completed 1.17-point advantage over E002 shows a small downstream benefit for the semantic interface under each experiment's validation-selected supervised method. Because E001 selected `interaction` and E002 selected `fusion_mlp`, this comparison evaluates the best retained pipeline for each representation rather than isolating the representation with one identical classifier. E003's result shows that checkpoint selection also interacts with the scoring interface: E001 is better under parameter-free cosine, whereas E003 is better under supervised `interaction`. E001 outperforming E004 would support the value of teacher guidance, but it would not show that the student matches CLIP.
 
 ### Historical Part 1 Reference Results
 
@@ -75,7 +75,7 @@ Potential experiments use `P###` proposal identifiers so they can be discussed w
 | `P011` | Cross-dataset evaluation | Evaluate retained representations on another video dataset. | Tests whether observed capability generalizes beyond NExT-QA. |
 | `P012` | Compute-efficiency comparison | Compare accuracy, runtime, storage, and inference cost with frozen CLIP. | Establishes whether the student offers a practical efficiency benefit despite lower accuracy. |
 
-The next controlled experiment is E003, followed by the highest-value optimization proposals. E004 is conditional on the need for a matched causal teacher-guidance claim. The proposal inventory preserves the broader research path even if time or compute prevents those experiments from being executed.
+The planned checkpoint-selection comparison is complete. The highest-value optimization proposals are now the next candidates. E004 remains conditional on the need for a matched causal teacher-guidance claim. The proposal inventory preserves the broader research path even if time or compute prevents those experiments from being executed.
 
 ---
 
@@ -90,7 +90,7 @@ The next controlled experiment is E003, followed by the highest-value optimizati
 | CLIP segment teacher representations | 41,231 |
 | CLIP video representations | 5,440 |
 
-The shared artifacts are versioned, fingerprinted, and reused by all three completed experiments. This enables the frozen-CLIP, student-semantic, and student-latent conditions to use the same question-answer representations, split definitions, and held-out evaluation scope.
+The shared artifacts are versioned, fingerprinted, and reused by all four completed experiments. This enables the frozen-CLIP, student-semantic, student-latent, and alternate-checkpoint conditions to use the same question-answer representations, split definitions, and held-out evaluation scope.
 
 ---
 
@@ -130,7 +130,7 @@ All Notebook 24 coverage, duplication, split, finite-value, semantic-normalizati
 
 ## Student Representation Generation
 
-Notebook 25 applied the selected epoch-10 model to the full dataset and persisted the verified E001 representation stage.
+Notebook 25 applied both retained checkpoints to the full dataset: the epoch-10 semantic-selected model for E001 and the epoch-2 minimum-validation-total-loss model for E003. Each experiment owns a separately verified representation stage with lineage to the exact E001 Notebook 24 checkpoint used.
 
 | Representation | Records | Dimension | Normalized |
 |---|---:|---:|---:|
@@ -139,13 +139,28 @@ Notebook 25 applied the selected epoch-10 model to the full dataset and persiste
 | Video latent | 5,440 | 256 | No |
 | Video semantic | 5,440 | 512 | Yes |
 
-The required representation files and manifest were independently validated by the downstream notebooks. Test representations were generated without authorizing test diagnostics before the held-out VideoQA stage.
+Each run generated 41,231 segment records and 5,440 video records. E003's validation representations reached mean teacher cosine values of 0.802294 at segment level and 0.828697 at video level. The required representation files and manifests were independently validated by the downstream notebooks. Test representations were generated without authorizing test diagnostics before the held-out VideoQA stage.
+
+---
+
+## Semantic Recognition Diagnostics
+
+Notebook 26 evaluated E003 on the complete 570-video validation split containing 4,996 annotations. Test labels remained withheld for Notebook 27.
+
+| Validation diagnostic | CLIP benchmark | E003 student semantic |
+|---|---:|---:|
+| Candidate top-1 accuracy | 0.441553 | 0.249199 |
+| Candidate mean reciprocal rank | 0.642591 | 0.498195 |
+| Mean top-negative margin | 0.001290 | -0.006867 |
+| Video-retrieval mean reciprocal rank | 0.324282 | 0.044979 |
+
+E003 remained substantially below the frozen-CLIP validation reference on direct semantic diagnostics. Its later supervised VideoQA improvement over E001 therefore reflects information that the learned interaction model can exploit rather than stronger parameter-free CLIP-space alignment.
 
 ---
 
 ## Matched VideoQA Results
 
-Notebook 27 evaluated all three experiments using the same complete NExT-QA protocol: 34,132 training questions, 4,996 validation questions, and 8,564 held-out test questions. Learned candidates were trained on the training split and selected only by validation accuracy. Test predictions were frozen before test labels were joined.
+Notebook 27 evaluated all four experiments using the same complete NExT-QA protocol: 34,132 training questions, 4,996 validation questions, and 8,564 held-out test questions. Learned candidates were trained on the training split and selected only by validation accuracy. Test predictions were frozen before test labels were joined.
 
 ### E000 Frozen-CLIP Baseline
 
@@ -183,61 +198,72 @@ Notebook 27 evaluated all three experiments using the same complete NExT-QA prot
 | Notebook 27 95% bootstrap interval | **[0.333016, 0.352756]** |
 | Artifact and lifecycle validation | Passed |
 
-All three validation-selected methods generalized consistently from validation to test. E001 and E002 are above the five-choice chance level of 0.20, but E000 is substantially stronger. Parameter-free cosine is not defined for E002 because its 256-dimensional video latent is not in the 512-dimensional CLIP text space.
+### E003 Total-Loss-Selected Student Semantic Representation
+
+| Measure | Result |
+|---|---:|
+| Representation family | `student_semantic` |
+| Source lineage | Verified E001 Notebook 24 epoch-2 checkpoint |
+| Selected learned method | `interaction` |
+| Validation accuracy | 0.362690 |
+| Test questions | 8,564 |
+| Test accuracy | **0.374241** |
+| Notebook 27 95% bootstrap interval | **[0.364546, 0.384283]** |
+| Artifact and lifecycle validation | Passed |
+
+All four validation-selected methods generalized consistently from validation to test. Every retained student condition is above the five-choice chance level of 0.20, but E000 remains substantially stronger. Parameter-free cosine is not defined for E002 because its 256-dimensional video latent is not in the 512-dimensional CLIP text space.
 
 ---
 
 ## Read-Only Cross-Experiment Analysis
 
-Notebook 28 discovered three eligible registered experiments, analyzed five method results, formed three experiment pairs, and computed four compatible paired cross-experiment comparisons. It performed no persistent writes and no lifecycle updates.
-
-The tables below preserve the most recent executed Notebook 28 results, which were produced by the earlier question-level implementation. Because one video may contribute multiple questions, those archived intervals and exact McNemar p-values may understate uncertainty caused by within-video dependence. The revised notebook now uses video-clustered bootstrap intervals, cluster-aware omnibus and paired permutation tests, and prespecified comparison tiers; rerun it after E003 before replacing or interpreting these historical inferential values.
+Notebook 28 discovered and validated four eligible registered experiments, analyzed seven method results, ran two method-family omnibus tests, and computed six prespecified paired comparisons. Every inferential procedure used `video_id` as the resampling unit across 1,000 held-out video clusters. It performed no persistent writes and no lifecycle updates.
 
 ### Per-Method Results
 
-| Experiment | Method | Method family | Correct | Incorrect | Accuracy | 95% question-level bootstrap interval | Rank within family |
+| Experiment | Method | Method family | Correct | Incorrect | Accuracy | 95% video-clustered interval | Rank within family |
 |---|---|---|---:|---:|---:|---:|---:|
-| `E000_CLIPBaseline` | `parameter_free_cosine` | Parameter-free | 3,612 | 4,952 | **0.421766** | [0.411137, 0.432158] | 1 |
-| `E001_SemanticSelection` | `parameter_free_cosine` | Parameter-free | 2,175 | 6,389 | **0.253970** | [0.245213, 0.263081] | 2 |
-| `E000_CLIPBaseline` | `interaction` | Validation-selected supervised | 4,004 | 4,560 | **0.467539** | [0.457610, 0.477814] | 1 |
-| `E001_SemanticSelection` | `interaction` | Validation-selected supervised | 3,036 | 5,528 | **0.354507** | [0.344582, 0.364316] | 2 |
-| `E002_StudentLatent` | `fusion_mlp` | Validation-selected supervised | 2,936 | 5,628 | **0.342830** | [0.332438, 0.353223] | 3 |
+| `E000_CLIPBaseline` | `parameter_free_cosine` | Parameter-free | 3,612 | 4,952 | **0.421766** | [0.410427, 0.433150] | 1 |
+| `E001_SemanticSelection` | `parameter_free_cosine` | Parameter-free | 2,175 | 6,389 | **0.253970** | [0.244116, 0.264141] | 2 |
+| `E003_TotalLossSelection` | `parameter_free_cosine` | Parameter-free | 2,085 | 6,479 | **0.243461** | [0.234048, 0.253134] | 3 |
+| `E000_CLIPBaseline` | `interaction` | Validation-selected supervised | 4,004 | 4,560 | **0.467539** | [0.456535, 0.478262] | 1 |
+| `E003_TotalLossSelection` | `interaction` | Validation-selected supervised | 3,205 | 5,359 | **0.374241** | [0.362938, 0.385048] | 2 |
+| `E001_SemanticSelection` | `interaction` | Validation-selected supervised | 3,036 | 5,528 | **0.354507** | [0.343832, 0.365653] | 3 |
+| `E002_StudentLatent` | `fusion_mlp` | Validation-selected supervised | 2,936 | 5,628 | **0.342830** | [0.331612, 0.353752] | 4 |
+
+### Method-Family Omnibus Tests
+
+| Method family | Experiments | Omnibus statistic | Cluster permutation p-value |
+|---|---:|---:|---:|
+| Parameter-free | 3 | 0.020019 | 0.000200 |
+| Validation-selected supervised | 4 | 0.009636 | 0.000200 |
+
+Both families show experiment-level differences under the common held-out protocol.
 
 ### Within-Experiment Method Effects
 
-| Experiment | Interaction minus cosine | 95% question-level paired interval | McNemar exact p-value |
+| Experiment | Interaction minus cosine | Cluster permutation p-value | Holm-adjusted p-value |
 |---|---:|---:|---:|
-| `E000_CLIPBaseline` | **+0.045773** | [0.032225, 0.058968] | 7.18 × 10⁻¹² |
-| `E001_SemanticSelection` | **+0.100537** | [0.087693, 0.113498] | 2.57 × 10⁻⁵² |
+| `E000_CLIPBaseline` | **+0.045773** | 0.000200 | 0.000600 |
+| `E001_SemanticSelection` | **+0.100537** | 0.000200 | 0.000600 |
+| `E003_TotalLossSelection` | **+0.130780** | 0.000200 | 0.000600 |
 
-The validation-selected `interaction` method improved both E000 and E001 over their parameter-free cosine results. The larger gain for E001 shows that task-specific supervision recovers some information that simple cosine scoring does not expose. It does not close the gap to frozen CLIP.
+The validation-selected `interaction` method improved every experiment for which parameter-free cosine was defined. E003 had the largest gain, showing that task-specific supervision recovered information not exposed by direct cosine scoring.
 
-### Frozen CLIP Versus Student Semantic
+### Prespecified Cross-Experiment Comparisons
 
-| Matched method family | E000 accuracy | E001 accuracy | E000 minus E001 | 95% question-level paired interval | McNemar exact p-value |
-|---|---:|---:|---:|---:|---:|
-| Parameter-free cosine | 0.421766 | 0.253970 | **+0.167795** | [0.157050, 0.178071] | 1.14 × 10⁻¹⁸⁸ |
-| Validation-selected supervised | 0.467539 | 0.354507 | **+0.113031** | [0.101355, 0.124361] | 2.35 × 10⁻⁷⁵ |
+| Tier | Method family | Comparison | Accuracy difference, first minus second | Cluster permutation p-value | Holm-adjusted p-value |
+|---|---|---|---:|---:|---:|
+| Primary | Parameter-free | E001 minus E003 | **+0.010509** | 0.005199 | 0.010398 |
+| Primary | Validation-selected supervised | E001 minus E003 | **−0.019734** | 0.000400 | 0.001200 |
+| Secondary | Parameter-free | E000 minus E001 | **+0.167795** | 0.000200 | 0.001200 |
+| Secondary | Validation-selected supervised | E000 minus E001 | **+0.113031** | 0.000200 | 0.001200 |
+| Secondary | Validation-selected supervised | E000 minus E002 | **+0.124708** | 0.000200 | 0.001200 |
+| Secondary | Validation-selected supervised | E001 minus E002 | **+0.011677** | 0.040592 | 0.040592 |
 
-The intervals exclude zero by wide margins. Under both matched method families, frozen CLIP decisively outperformed the student semantic representation. Even E001's supervised score of 0.354507 remains below E000's parameter-free score of 0.421766.
+The primary checkpoint-selection result reverses by method family. E001's epoch-10 semantic-selected checkpoint is 1.05 percentage points better under parameter-free cosine, but E003's epoch-2 total-loss-selected checkpoint is 1.97 points better under supervised `interaction`. Both effects survive Holm correction. Semantic checkpoint selection therefore improves direct CLIP-space utility but does not maximize supervised VideoQA performance.
 
-Cross-experiment prediction agreement was 0.489141 for cosine and 0.473494 for `interaction`; correctness agreement was 0.702359 and 0.669780, respectively. The representations therefore differ not only in total accuracy but also in which answers they select and which questions they solve.
-
-### Student Semantic Versus Student Latent
-
-| Comparison | E001 accuracy | E002 accuracy | E001 minus E002 | 95% question-level paired interval | McNemar exact p-value |
-|---|---:|---:|---:|---:|---:|
-| Validation-selected supervised | 0.354507 | 0.342830 | **+0.011677** | [0.001051, 0.022306] | 0.03736 |
-
-E001 and E002 agreed on correctness for 73.59% of questions. Both were correct on 1,855 questions; E001 alone was correct on 1,181, E002 alone on 1,081, and both were incorrect on 4,447. The question-level interval narrowly excludes zero, but the semantic head's 1.17-point advantage is practically modest and should not be treated as confirmatory until video-clustered uncertainty is computed. E002 retains about 96.7% of E001's supervised accuracy.
-
-### Frozen CLIP Versus Student Latent
-
-| Comparison | E000 accuracy | E002 accuracy | E000 minus E002 | 95% question-level paired interval | McNemar exact p-value |
-|---|---:|---:|---:|---:|---:|
-| Validation-selected supervised | 0.467539 | 0.342830 | **+0.124708** | [0.112915, 0.137085] | 4.64 × 10⁻⁸⁶ |
-
-E002 retains about 73.3% of E000's supervised accuracy. Its internal latent therefore contains substantial task-relevant information, but it does not approach the frozen-CLIP reference.
+Frozen CLIP remains decisively stronger than the retained student conditions. E001's 1.17-point supervised advantage over E002 also remains significant after video-clustered correction, although the practical effect is modest and the comparison uses each representation's separately validation-selected classifier.
 
 Part 1's reported CLIP similarity accuracy of 0.441753 used a different 4,996-record scope. The new E000 result is the authoritative matched reference because it uses the identical Part 2 artifacts and 8,564-question held-out protocol.
 
@@ -245,13 +271,14 @@ Part 1's reported CLIP similarity accuracy of 0.441753 used a different 4,996-re
 
 ## Interpretation
 
-The evidence supports five main conclusions:
+The evidence supports six main conclusions:
 
-1. The teacher-guided student acquired measurable CLIP-compatible information. Its parameter-free accuracy is above chance, and a supervised head reaches 0.354507.
-2. Semantic checkpoint selection is meaningful. Epoch 10 improved candidate discrimination over the loss-monitor checkpoint despite lower direct teacher agreement.
+1. The teacher-guided student acquired measurable CLIP-compatible information. Its parameter-free accuracy is above chance, and the strongest retained supervised student reaches 0.374241.
+2. Checkpoint selection is method-dependent. Epoch 10 improves parameter-free cosine accuracy, while the epoch-2 minimum-loss checkpoint improves validation-selected supervised VideoQA.
 3. Task supervision helps both frozen CLIP and the student, with a larger absolute gain for the student.
 4. Compression and student training caused a large downstream performance loss. The present student does not maintain frozen-CLIP VideoQA performance.
 5. Most of E001's supervised VideoQA capability is already present in the 256-dimensional latent. The semantic projection adds only 1.17 percentage points under the retained validation-selected pipelines.
+6. Validation semantic diagnostics are useful but do not by themselves predict the best supervised held-out VideoQA checkpoint.
 
 Teacher agreement remains an imitation metric, not independent truth. Reconstruction quality measures retained visual detail rather than semantic correctness. Part 1 supplies historical reconstruction-only evidence, but the current results do not isolate the effect of semantic teacher loss under a matched Part 2 control.
 
@@ -292,18 +319,17 @@ Key engineering findings include:
 
 **Can a spatio-temporal autoencoder acquire CLIP-compatible semantic information from unlabeled video through teacher-guided learning while retaining video information useful for semantic recognition and VideoQA?**
 
-Yes, but only partially under the current design. The student reconstructs held-out frames, produces normalized CLIP-compatible semantic vectors, and retains useful information in both its internal latent and semantic interface. Its validation-selected supervised methods reach 0.342830 from the latent and 0.354507 from the semantic representation on 8,564 held-out questions.
+Yes, but only partially under the current design. The student reconstructs held-out frames, produces normalized CLIP-compatible semantic vectors, and retains useful information in both its internal latent and semantic interface. Its validation-selected supervised methods reach 0.342830 from the E001 latent, 0.354507 from the E001 semantic-selected checkpoint, and 0.374241 from the E003 total-loss-selected checkpoint on 8,564 held-out questions.
 
-However, the matched frozen-CLIP baseline reaches 0.467539 with the same supervised method and 0.421766 without learned fusion. The student therefore retains useful information but loses substantial semantic task performance relative to its teacher. The project has demonstrated transfer, not parity or improvement.
+However, the matched frozen-CLIP baseline reaches 0.467539 with the same supervised method and 0.421766 without learned fusion. The student therefore retains useful information but loses substantial semantic task performance relative to its teacher. The checkpoint comparison further shows that direct semantic alignment and supervised downstream utility favor different retained epochs. The project has demonstrated transfer, not parity or improvement over frozen CLIP.
 
 ---
 
 ## Next Experimental Milestones
 
-1. **Extend derived-experiment lineage to E003.** Reference the verified E001 epoch-2 checkpoint without copying or relabeling its source evidence.
-2. **Run `E003_TotalLossSelection`.** Determine whether semantic checkpoint selection improves final VideoQA relative to the epoch-2 loss-selected checkpoint.
-3. **Begin the highest-value optimization experiments.** Prioritize sampling, loss weighting, temporal aggregation, and sequence-aware architectures using one-factor changes.
-4. **Run `E004_ReconstructionOnly` only if required.** Use it when a matched causal estimate of teacher guidance is necessary; otherwise retain the Part 1 reconstruction-only results as historical evidence.
-5. **Rerun Notebook 28 after each retained experiment.** Analyze every eligible completed experiment with the method-family omnibus tests, then interpret the prespecified primary and secondary paired comparisons separately from exploratory all-pairs results.
+1. **Begin the highest-value optimization experiments.** Prioritize sampling, loss weighting, temporal aggregation, and sequence-aware architectures using one-factor changes.
+2. **Preserve both evaluation interfaces.** Continue reporting parameter-free cosine and validation-selected supervised VideoQA because E003 shows that they can favor different checkpoints.
+3. **Run `E004_ReconstructionOnly` only if required.** Use it when a matched causal estimate of teacher guidance is necessary; otherwise retain the Part 1 reconstruction-only results as historical evidence.
+4. **Rerun Notebook 28 after each retained experiment.** Analyze every eligible completed experiment with the method-family omnibus tests, then interpret prespecified primary and secondary paired comparisons separately from exploratory all-pairs results.
 
 All retained follow-up conditions should receive distinct experiment identities and use the same Notebook 27 protocol so Notebook 28 can compare them without special cases.

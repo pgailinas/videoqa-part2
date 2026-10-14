@@ -4,7 +4,7 @@ This repository contains the second phase of an ECE 551 Video Question Answering
 
 ## Project Status
 
-The shared full-dataset pipeline through Notebook 23 is implemented and validated. `E001_SemanticSelection` completed the student pipeline through Notebook 27, the matched `E000_CLIPBaseline` completed Notebook 27 directly from shared CLIP artifacts, and `E002_StudentLatent` completed Notebook 27 through verified reuse of E001's Notebook 25 latent representation. Notebook 28 discovers and compares all eligible registered experiments without writing artifacts or changing lifecycle state.
+The shared full-dataset pipeline through Notebook 23 is implemented and validated. `E001_SemanticSelection` completed the student pipeline through Notebook 27, the matched `E000_CLIPBaseline` completed Notebook 27 directly from shared CLIP artifacts, `E002_StudentLatent` completed Notebook 27 through verified reuse of E001's Notebook 25 latent representation, and `E003_TotalLossSelection` completed Notebooks 25–27 from E001's verified epoch-2 checkpoint. Notebook 28 discovers and compares all eligible registered experiments without writing artifacts or changing lifecycle state.
 
 | Notebook | Purpose | Status |
 |---|---|---|
@@ -12,12 +12,12 @@ The shared full-dataset pipeline through Notebook 23 is implemented and validate
 | **22 — Prepare Video Segments** | Generate deterministic segment metadata and sampling provenance. | Full dataset complete |
 | **23 — CLIP Video Representations** | Generate frame-aligned frozen CLIP teacher targets. | Full dataset complete |
 | **24 — Train Teacher-Student Autoencoder** | Train and select the teacher-guided student model. | Full dataset complete |
-| **25 — Validate Student Representations** | Generate, aggregate, validate, and promote student representations. | E001 full dataset complete and persisted |
-| **26 — Semantic Recognition Evaluation** | Compare semantic discrimination, retrieval, agreement, and embedding quality. | E001 full evaluation complete and persisted |
-| **27 — Representation VideoQA** | Evaluate frozen representations on NExT-QA. | E000, E001, and E002 full evaluations complete and persisted |
-| **28 — Analyze Results** | Read and compare all eligible completed experiment results. | Read-only three-experiment comparison complete |
+| **25 — Validate Student Representations** | Generate, aggregate, validate, and promote student representations. | E001 and E003 full datasets complete and persisted |
+| **26 — Semantic Recognition Evaluation** | Compare semantic discrimination, retrieval, agreement, and embedding quality. | E001 and E003 full evaluations complete and persisted |
+| **27 — Representation VideoQA** | Evaluate frozen representations on NExT-QA. | E000 through E003 full evaluations complete and persisted |
+| **28 — Analyze Results** | Read and compare all eligible completed experiment results. | Read-only four-experiment video-clustered comparison complete |
 
-The current results demonstrate successful student training, held-out reconstruction, CLIP-target imitation, complete student representation generation, semantic evaluation, and held-out VideoQA transfer. Under the identical 8,564-question protocol, frozen CLIP reached 46.75%, the E001 student semantic representation reached 35.45%, and the E002 internal latent reached 34.28% with their validation-selected supervised methods. The semantic interface exceeded the latent by 1.17 percentage points, while both remained substantially below frozen CLIP.
+The current results demonstrate successful student training, held-out reconstruction, CLIP-target imitation, complete student representation generation, semantic evaluation, and held-out VideoQA transfer. Under the identical 8,564-question protocol, frozen CLIP reached 46.75%, E003's total-loss-selected student reached 37.42%, the E001 semantic-selected student reached 35.45%, and the E002 internal latent reached 34.28% with their validation-selected supervised methods. E001 remained 1.05 percentage points better than E003 under parameter-free cosine, while E003 was 1.97 points better under supervised `interaction`; both checkpoint-selection effects were significant after video-clustered Holm correction.
 
 ## Research Question
 
