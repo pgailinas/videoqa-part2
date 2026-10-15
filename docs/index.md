@@ -66,7 +66,13 @@ The baseline design uses mean temporal pooling and therefore does not explicitly
 
 ## Notebook Workflow
 
-Part 2 uses a single ordered workflow:
+Part 2 uses coordinated text, video, student-training, and evaluation workflows. The overview below distinguishes external NExT-QA inputs from internal artifact dependencies and notebook execution paths.
+
+<a href="images/overview/overview_pipeline.png" target="_blank">
+  <img src="images/overview/overview_pipeline.png" width="1000" alt="ECE 551 Part 2 overview showing NExT-QA inputs, notebook dependencies, and execution paths">
+</a>
+
+Dashed arrows show external NExT-QA input data, dotted arrows show artifacts passed between notebooks, and solid arrows show notebook execution paths. Notebook 21 independently creates the shared CLIP text representations. Notebooks 22 and 23 prepare the aligned video inventory and frozen CLIP video representations. From those common inputs, the project supports a direct CLIP baseline, a derived student-latent evaluation, and a student-semantic workflow that includes training, representation generation, and semantic evaluation. Notebook 27 produces the held-out VideoQA results, and Notebook 28 performs the final read-only comparison of eligible methods and experiments.
 
 | Notebook | Purpose |
 |---|---|
@@ -79,15 +85,15 @@ Part 2 uses a single ordered workflow:
 | **27 – Representation VideoQA** | Generate and persist held-out NExT-QA results for an existing student experiment, a lineage-verified derived representation experiment, or the reserved E000 frozen-CLIP baseline. |
 | **28 – Analyze Results** | Read, validate, and compare every eligible registered experiment without writing artifacts or lifecycle state. |
 
-The execution order is:
+The principal workflow sequences are:
 
 ```text
-21 → 22 → 23 → student [24 → 25 → 26 → 27] ┐
-        derived representation [27] ─────────┤
-                 CLIP baseline [27] ─────────┴→ 28 (read-only)
+CLIP baseline:    21 + (22 → 23) → 27 → 28
+Derived latent:   21 + (22 → 23 → 24 → 25) → 27 → 28
+Student semantic: 21 + (22 → 23 → 24 → 25 → 26) → 27 → 28
 ```
 
-Each notebook is designed to remain independently runnable. Shared configuration, standardized schemas, provenance fingerprints, validation gates, resumable checkpoints, and artifact manifests preserve compatibility between notebook boundaries.
+Notebook 21 can run independently of the 22 → 23 video-representation sequence. Notebook 26 supplies additional semantic evidence to Notebook 28 when applicable; Notebook 27 results are required for every analyzed experiment. Each notebook remains independently runnable, while shared configuration, standardized schemas, provenance fingerprints, validation gates, resumable checkpoints, and artifact manifests preserve compatibility across notebook boundaries.
 
 ## Experiment Design
 
