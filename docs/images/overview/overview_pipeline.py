@@ -323,12 +323,16 @@ def build_diagram() -> Digraph:
             <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9"><B>Semantic:</B> 21 + (22 → 23 → 24 → 25 → 26) → 27 → 28</FONT></TD></TR>
             <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9"><B>Analysis:</B> 27 → 28; +26 when applicable</FONT></TD></TR>
 
-            <TR><TD> </TD></TR>
-            <TR><TD ALIGN="CENTER"><B>PATH KEY</B></TD></TR>
-            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9"><B>Baseline:</B> N23 video → N27</FONT></TD></TR>
-            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9"><B>CLIP Benchmark:</B> N23 video → N26</FONT></TD></TR>
-            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9"><B>Derived Latent:</B> N25 latent → N27</FONT></TD></TR>
-            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9"><B>Student Semantic:</B> N25 semantic + N26 validation → N27</FONT></TD></TR>
+            <TR><TD ALIGN="CENTER"><B>LABEL DEFINITIONS</B></TD></TR>
+            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>Shared CLIP Text:</B> Reusable question-answer embeddings from N21</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>Student Training:</B> Teacher-guided autoencoder training in N24</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>Semantic Evaluation:</B> N26 comparison of student and CLIP semantics</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>CLIP Video Benchmark:</B> Frozen N23 video embeddings used as the N26 reference</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>CLIP Baseline:</B> Frozen N23 video embeddings evaluated directly in N27</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>Derived Latent:</B> Internal N25 student latent evaluated directly in N27</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>Student-Semantic Handoff:</B> N25 semantic output with N26 validation passed to N27</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>Semantic Results:</B> N26 validation evidence consumed by N28</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>VideoQA Results:</B> N27 held-out predictions and metrics consumed by N28</FONT></TD></TR>
         </TABLE>
         >""",
         shape="box",
