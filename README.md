@@ -35,13 +35,11 @@ The implemented pipeline uses:
 
 The teacher-guided objective is:
 
-$$
-L
-=
-\lambda_r L_{\text{reconstruction}}
-+
-\lambda_s L_{\text{semantic}},
-$$
+<p align="center">
+  <em>L</em> =
+  λ<sub>r</sub><em>L</em><sub>reconstruction</sub> +
+  λ<sub>s</sub><em>L</em><sub>semantic</sub>
+</p>
 
 where reconstruction loss is frame-level mean squared error and semantic loss is cosine distance between the student output and the frozen CLIP segment target.
 
@@ -113,13 +111,23 @@ Large videos, model weights, checkpoints, generated representations, and other r
 
 ## Notebook Workflow
 
+The project coordinates text, video, student-training, and evaluation workflows. The overview distinguishes external NExT-QA inputs from internal artifact dependencies and notebook execution paths.
+
+<a href="docs/images/overview/overview_pipeline.png">
+  <img src="docs/images/overview/overview_pipeline.png" width="1000" alt="ECE 551 Part 2 overview showing NExT-QA inputs, notebook dependencies, and execution paths">
+</a>
+
+Dashed arrows show external NExT-QA input data, dotted arrows show artifacts passed between notebooks, and solid arrows show notebook execution paths. Notebook 21 independently creates the shared CLIP text representations. Notebooks 22 and 23 prepare the aligned video inventory and frozen CLIP video representations. From those common inputs, the project supports a direct CLIP baseline, a derived student-latent evaluation, and a student-semantic workflow that includes training, representation generation, and semantic evaluation. Notebook 27 produces the held-out VideoQA results, and Notebook 28 performs the final read-only comparison of eligible methods and experiments.
+
+The principal workflow sequences are:
+
 ```text
-21 → 22 → 23 → student [24 → 25 → 26 → 27] ┐
-        derived representation [27] ─────────┤
-                 CLIP baseline [27] ─────────┴→ 28 (read-only)
+CLIP baseline:    21 + (22 → 23) → 27 → 28
+Derived latent:   21 + (22 → 23 → 24 → 25) → 27 → 28
+Student semantic: 21 + (22 → 23 → 24 → 25 → 26) → 27 → 28
 ```
 
-Each notebook is independently runnable and uses explicit validation gates at its artifact boundaries. Long-running training and inference stages support compatible checkpoint or shard resume behavior.
+Notebook 21 can run independently of the 22 → 23 video-representation sequence. Notebook 26 supplies additional semantic evidence to Notebook 28 when applicable; Notebook 27 results are required for every analyzed experiment. Each notebook is independently runnable and uses explicit validation gates at its artifact boundaries. Long-running training and inference stages support compatible checkpoint or shard resume behavior.
 
 The primary documentation pages are available under [`docs/`](docs/):
 
