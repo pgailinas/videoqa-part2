@@ -46,12 +46,29 @@
 #
 # ============================================================
 
+import os
 from pathlib import Path
 
 
 # ============================================================
 # 1. Project Roots
 # ============================================================
+
+# Runtime and persistent-storage roots are supplied by each notebook before
+# this module is imported. The defaults preserve the existing Colab layout.
+RUNTIME_ROOT = Path(
+    os.environ.get(
+        "VIDEOQA_RUNTIME_ROOT",
+        "/content",
+    )
+).expanduser()
+
+PERSISTENT_ROOT = Path(
+    os.environ.get(
+        "VIDEOQA_PERSISTENT_ROOT",
+        "/content/drive/MyDrive",
+    )
+).expanduser()
 
 # Repository root, resolved from this source file so the framework works from
 # any clone location (local, Colab, or another managed runtime).
@@ -60,9 +77,9 @@ BASE_DIR = Path(__file__).resolve().parents[1]
 # Temporary outputs generated inside the cloned repository.
 OUTPUTS_DIR = BASE_DIR / "outputs"
 
-# Persistent Google Drive root used exclusively for Part 2 artifacts.
-VIDEOQA_PART2_DRIVE_ROOT = Path(
-    "/content/drive/MyDrive/VideoQA_Part2"
+# Persistent root used exclusively for Part 2 artifacts.
+VIDEOQA_PART2_DRIVE_ROOT = (
+    PERSISTENT_ROOT / "VideoQA_Part2"
 )
 
 
@@ -128,7 +145,7 @@ PROJECT_ARTIFACTS_ARCHIVE_NAME = (
 
 # Temporary local copy of the project artifacts archive.
 PROJECT_ARTIFACTS_LOCAL_ARCHIVE = (
-    Path("/content")
+    RUNTIME_ROOT
     / PROJECT_ARTIFACTS_ARCHIVE_NAME
 )
 
@@ -140,9 +157,12 @@ NEXTQA_COMBINED_ARCHIVE_NAME = (
 # Authoritative read-only NExT-QA video source maintained by Part 1. This
 # external dataset input must not be passed through validate_part2_drive_path(),
 # which protects Part 2 persistent write destinations only.
-NEXTQA_COMBINED_DRIVE_ARCHIVE = Path(
-    "/content/drive/MyDrive/VideoQA_Project/"
-    "NExT-QA/releases/NExTVideo_combined.zip"
+NEXTQA_COMBINED_DRIVE_ARCHIVE = (
+    PERSISTENT_ROOT
+    / "VideoQA_Project"
+    / "NExT-QA"
+    / "releases"
+    / NEXTQA_COMBINED_ARCHIVE_NAME
 )
 
 # ============================================================
