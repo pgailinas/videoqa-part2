@@ -15,6 +15,8 @@ has_toc: false
 
 > **Implementation status:** Complete. The read-only notebook validates conventional, baseline, and derived experiments, reconstructs complete held-out results, performs cluster-aware all-experiment analysis, and presents prespecified and exploratory comparisons without writing artifacts or updating lifecycle state. Execution outcomes are maintained in [Results and Insights](Results_and_Insights.md).
 
+> **Execution-platform status:** The platform-aware notebook has completed a full Colab read-only examination; CARC initialization is implemented and statically validated, pending its first CARC examination run.
+
 ## 1. Purpose
 
 Notebook 28 is the read-only examination layer for completed Part 2 experiments. It discovers every eligible experiment in `experiment_registry.json`, verifies its persisted Notebook 26 and Notebook 27 evidence, reconstructs the complete held-out NExT-QA results, evaluates every retained prediction method, and compares all compatible experiments on identical test questions.
@@ -43,14 +45,25 @@ Notebook 28 does not persist a `notebook_28_analysis` stage. The obsolete Notebo
 
 ## 3. Configuration
 
+The notebook supports both `colab` and `carc` execution. Step 0 defines the platform bootstrap before the shared configuration is imported:
+
+| Setting | Purpose |
+|---|---|
+| `EXECUTION_PLATFORM` | Selects `colab` or `carc`. |
+| `RUNTIME_ROOT` | Selects temporary runtime storage and the notebook-managed repository checkout location. |
+| `PERSISTENT_ROOT` | Selects Google Drive's `MyDrive` root in Colab or the equivalent persistent filesystem root on CARC. |
+| `GITHUB_TOKEN_PATH` | Remains `None` in Colab and identifies the protected GitHub token file on CARC. |
+
+Colab reads `GITHUB_TOKEN` from Colab Secrets and mounts Google Drive when required. CARC reads the token from `GITHUB_TOKEN_PATH` and uses its mounted filesystems directly. The notebook exports the selected roots as `VIDEOQA_RUNTIME_ROOT` and `VIDEOQA_PERSISTENT_ROOT` before importing `videoqa_part2_config.py`, so downstream path construction is platform-independent. Notebook 28 remains read-only on both platforms and has no persistent-write authorization control.
+
 Step 0 contains only read-only discovery and uncertainty controls. Canonical paths are resolved through `videoqa_part2_config.py`.
 
 | Setting | Default | Purpose |
 |---|---:|---|
 | `INCLUDE_EXPERIMENTS` | `()` | Discovers every registered experiment when empty or restricts examination to exact canonical names. |
 | `EXCLUDE_EXPERIMENTS` | `()` | Removes named experiments before eligibility validation. |
-| `PRIMARY_COMPARISONS` | `(("E001_SemanticSelection", "E003_TotalLossSelection"),)` | Declares the main hypothesis-driven comparison; it activates when both experiments are eligible. |
-| `SECONDARY_COMPARISONS` | E000/E001, E000/E002, E001/E002 | Declares supporting comparisons separately from the primary E003 test. |
+| `PRIMARY_COMPARISONS` | E001/E003 and E001/E004 | Declares the checkpoint-selection and semantic-only loss-ablation comparisons. |
+| `SECONDARY_COMPARISONS` | E000/E001, E000/E002, E000/E004, and E001/E002 | Declares supporting teacher-reference and representation-interface comparisons. |
 | `REPORT_EXPLORATORY_ALL_PAIRS` | `False` | Suppresses combinatorial all-pairs output by default; when enabled, every remaining compatible pair is displayed with an explicit exploratory label. |
 | `BOOTSTRAP_REPLICATES` | `2000` | Sets the replicate count for video-clustered accuracy and paired-difference intervals. |
 | `PERMUTATION_REPLICATES` | `5000` | Sets the replicate count for cluster-aware omnibus and paired sign-flip tests. |
@@ -58,7 +71,7 @@ Step 0 contains only read-only discovery and uncertainty controls. Canonical pat
 | `RANDOM_SEED` | `42` | Controls deterministic bootstrap and permutation resampling. |
 | `VERBOSE` | `True` | Enables detailed validation and presentation output. |
 
-Notebook 28 always examines complete persisted held-out results. It has no development-scope control and no Google Drive write authorization control.
+Notebook 28 always examines complete persisted held-out results. It has no development-scope control and no persistent-write authorization control.
 
 ## 4. Required Inputs
 
@@ -68,7 +81,7 @@ Notebook 28 always examines complete persisted held-out results. It has no devel
 - Each experiment's `experiment_manifest.json`.
 - `experiment_registry.json` for canonical discovery and identity validation.
 - `videoqa_part2_config.py` for canonical path resolution.
-- A Colab runtime with NumPy, pandas, Matplotlib, Google Drive access, and a `GITHUB_TOKEN` Colab secret that can read the private Part 2 repository.
+- A Colab or CARC runtime with NumPy, pandas, Matplotlib, access to the configured persistent root, and private-repository authentication through the platform-specific token source.
 
 No GPU is required. Notebook 28 analyzes retained tabular results and does not execute a neural model.
 
@@ -79,7 +92,7 @@ No GPU is required. Notebook 28 analyzes retained tabular results and does not e
 </a>
 
 1. Configure optional experiment filters and nonparametric uncertainty controls.
-2. Initialize the Colab environment, load the canonical configuration and experiment registry, and discover registered experiments.
+2. Initialize the selected execution environment, load the canonical configuration and experiment registry, and discover registered experiments.
 3. Validate experiment identity, registry-manifest agreement, representation-family applicability, derived-source lineage, required lifecycle states, upstream artifacts, full-scope summaries, validation gates, sizes, and SHA-256 checksums.
 4. Load NExT-QA test metadata, reconstruct canonical annotation identifiers, and require exact held-out coverage for every eligible experiment.
 5. Reshape each experiment's validation-selected supervised predictions and retained parameter-free predictions into method-aware evaluation records.

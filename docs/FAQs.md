@@ -78,7 +78,7 @@ The safe defaults make accidental expensive computation and persistent overwrite
 
 ### Where should the original NExT-QA video archive be stored?
 
-The authoritative archive is the existing immutable Part 1 file at `/content/drive/MyDrive/VideoQA_Project/NExT-QA/releases/NExTVideo_combined.zip`. Part 2 treats it as a narrowly scoped read-only external dataset input and falls back to the configured public Hugging Face archive when the Drive source is unavailable. Restoration copies the source archive into temporary local runtime storage before extraction; Part 2 does not maintain another persistent copy in its shared artifact sets or experiments.
+The authoritative archive is the existing immutable Part 1 file at `PERSISTENT_ROOT/VideoQA_Project/NExT-QA/releases/NExTVideo_combined.zip`. Part 2 treats it as a narrowly scoped read-only external dataset input and falls back to the configured public Hugging Face archive when that source is unavailable. Restoration copies the archive into temporary runtime storage before extraction; Part 2 does not maintain another persistent copy in its shared artifact sets or experiments.
 
 ### Does a successful notebook run imply that every generated file is scientifically necessary?
 
@@ -112,13 +112,21 @@ The test split is reserved for final evaluation. Withholding test diagnostics pr
 
 No. CLIP video generation, student training, and full student inference benefit substantially from a GPU. Metadata preparation, validation, manifest inspection, and many cached-representation evaluations can run on a CPU. Each notebook documents or checks its own runtime requirements.
 
-### When are Google Drive writes allowed?
+### Which execution platforms are supported?
 
-Persistent writes require explicit authorization and a validated full-dataset run. Development runs remain local. Files are copied or staged, checksum-verified, and then recorded in the appropriate shared or experiment manifest.
+Notebooks 21–28 explicitly support `colab` and `carc`. Colab uses `/content`, Google Drive, and the `GITHUB_TOKEN` secret. CARC uses the configured scratch runtime root, persistent filesystem root, and protected token file. The selected roots are injected before the shared configuration is imported, so artifact paths retain the same relative structure on both platforms.
+
+### Does CARC support mean the notebooks have been run on CARC?
+
+Not yet. The CARC initialization paths are implemented and statically validated. The platform-aware notebooks have been runtime-validated in Colab; documentation should not describe them as CARC-runtime-validated until each relevant path completes successfully on CARC.
+
+### When are persistent writes allowed?
+
+Persistent writes require explicit authorization and a validated full-dataset run. The compatibility setting remains named `ENABLE_GOOGLE_DRIVE_WRITES`; on CARC it authorizes writes beneath the configured persistent filesystem root. Development runs remain local. Files are copied or staged, checksum-verified, and then recorded in the appropriate shared or experiment manifest.
 
 ### Where can I find the latest conclusions?
 
-See [Results and Insights](Results_and_Insights.md). The matched E000–E003 Notebook 28 comparison is complete. Frozen CLIP reached 46.75%, E003's total-loss-selected student reached 37.42%, E001's semantic-selected student reached 35.45%, and the E002 student latent reached 34.28% with their validation-selected supervised methods. E001 remained better than E003 under parameter-free cosine, so the checkpoint-selection conclusion depends on the downstream interface. A matched reconstruction-only Part 2 control remains conditional because Part 1 already supplies historical reconstruction-only evidence.
+See [Results and Insights](Results_and_Insights.md). The matched E000–E004 Notebook 28 comparison is complete. Frozen CLIP reached 46.75%, E003's total-loss-selected student reached 37.42%, E004's semantic-only student reached 35.54%, E001's semantic-selected student reached 35.45%, and the E002 student latent reached 34.28% with their validation-selected supervised methods. E001 remained better than E003 under parameter-free cosine, so the checkpoint-selection conclusion depends on the downstream interface. E001 and E004 were statistically indistinguishable under both retained interfaces, so removing reconstruction loss did not materially change held-out VideoQA.
 
 ---
 

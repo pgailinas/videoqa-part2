@@ -15,6 +15,8 @@ has_toc: false
 
 > **Implementation status:** Complete. Notebook 21 implements validated CLIP text generation with versioned, immutable shared artifact sets.
 
+> **Execution-platform status:** Colab development execution was revalidated after the platform update; CARC initialization is implemented and statically validated, pending its first CARC execution.
+
 ## 1. Purpose
 
 Notebook 21 generates reusable, normalized CLIP text representations for NExT-QA multiple-choice question-answer candidates.
@@ -47,6 +49,17 @@ The notebook operates under these experimental boundaries:
 
 ## 3. Configuration
 
+The notebook supports both `colab` and `carc` execution. Step 0 defines the platform bootstrap before the shared configuration is imported:
+
+| Setting | Purpose |
+|---|---|
+| `EXECUTION_PLATFORM` | Selects `colab` or `carc`. |
+| `RUNTIME_ROOT` | Selects temporary runtime storage and the notebook-managed repository checkout location. |
+| `PERSISTENT_ROOT` | Selects Google Drive's `MyDrive` root in Colab or the equivalent persistent filesystem root on CARC. |
+| `GITHUB_TOKEN_PATH` | Remains `None` in Colab and identifies the protected GitHub token file on CARC. |
+
+Colab reads `GITHUB_TOKEN` from Colab Secrets and mounts Google Drive when required. CARC reads the token from `GITHUB_TOKEN_PATH` and uses its mounted filesystems directly. The notebook exports the selected roots as `VIDEOQA_RUNTIME_ROOT` and `VIDEOQA_PERSISTENT_ROOT` before importing `videoqa_part2_config.py`, so downstream path construction is platform-independent. `ENABLE_GOOGLE_DRIVE_WRITES` retains its historical name for compatibility; on CARC it authorizes writes beneath `PERSISTENT_ROOT` rather than Google Drive.
+
 Step 0 defines the notebook-level execution controls:
 
 | Setting | Purpose |
@@ -63,7 +76,7 @@ Model identifiers, NExT-QA schema fields, batch size, random seed, and output pa
 
 ### 3.1 Development Mode
 
-Development mode selects a deterministic subset from the configured evaluation split. It validates repository and dataset access, question-answer record construction, model loading and inference, representation generation and normalization, validation logic, and local and optional Google Drive artifact writing.
+Development mode selects a deterministic subset from the configured evaluation split. It validates repository and dataset access, question-answer record construction, model loading and inference, representation generation and normalization, validation logic, and local artifact writing. Development runs cannot promote persistent shared artifacts.
 
 ### 3.2 Full-Dataset Mode
 
@@ -74,9 +87,9 @@ Full-dataset mode processes all NExT-QA train, validation, and test annotations.
 - `src/videoqa_part2_config.py` and the Notebook Step 0 execution controls.
 - NExT-QA `train.csv`, `val.csv`, and `test.csv` question-answer annotations.
 - Pretrained `openai/clip-vit-base-patch32` text model and matching CLIP processor/tokenizer.
-- A private-repository access token stored in Colab Secrets as `GITHUB_TOKEN`.
+- Private-repository access through the Colab `GITHUB_TOKEN` secret or the protected CARC token file.
 - A CUDA-capable GPU when `REQUIRE_CUDA` is enabled.
-- Optional Google Drive access when persistent writes are enabled.
+- Optional persistent-storage access when full-run artifact writes are enabled.
 
 ## 5. Processing Workflow
 
@@ -88,7 +101,7 @@ The following diagram summarizes the Notebook 21 inputs, processing stages, and 
 
 1. Configure notebook execution controls.
 2. Authenticate to GitHub, clone or update the private Part 2 repository, and load the shared configuration.
-3. Mount Google Drive when persistent writes are enabled.
+3. Initialize the selected persistent-storage interface only when writes are enabled.
 4. Load and combine the NExT-QA train, validation, and test annotations.
 5. Define and display the active CLIP text representation configuration.
 6. Verify the Python, PyTorch, CUDA, GPU, Transformers, and CLIP runtime dependencies.
@@ -155,17 +168,17 @@ The summary records the dataset mode and included splits, NExT-QA ground-truth s
 Repository-local outputs are written to:
 
 ```text
-/content/videoqa-part2/outputs/representations/clip/text/
+<RUNTIME_ROOT>/videoqa-part2/outputs/representations/clip/text/
 ```
 
-When Google Drive writes are enabled, persistent outputs are written exclusively to:
+When persistent writes are enabled, outputs are written exclusively to:
 
 ```text
-/content/drive/MyDrive/VideoQA_Part2/shared/notebook_21_clip_text/<artifact_set_id>/
+<PERSISTENT_ROOT>/VideoQA_Part2/shared/notebook_21_clip_text/<artifact_set_id>/
 ```
 
 Only `clip_text_representations.csv` and `clip_text_representation_summary.csv` are retained for local development runs. The manifest and shared-registry entry are lifecycle outputs created or verified only when a complete run is explicitly authorized for persistent promotion.
 
-The shared registry is `/content/drive/MyDrive/VideoQA_Part2/shared/shared_artifact_registry.json`. Notebook 21 does not read from or write to Part 1 experimental storage. Large generated representation artifacts remain outside Git.
+The shared registry is `<PERSISTENT_ROOT>/VideoQA_Part2/shared/shared_artifact_registry.json`. Notebook 21 does not read from or write to Part 1 experimental storage. Large generated representation artifacts remain outside Git.
 
 Generate the full representation artifact once for an exact model and text-template configuration, preserve the representation CSV and matching summary as a pair, and reuse them across compatible analyses. Retain the notebook, configuration, documentation, and lightweight schemas in Git so the artifacts can be reproduced.

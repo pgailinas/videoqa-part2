@@ -10,10 +10,13 @@ This is a working planning document. It does not assign experiment identities or
 | `E001_SemanticSelection` | Complete | 35.45% |
 | `E002_StudentLatent` | Complete | 34.28% |
 | `E003_TotalLossSelection` | Complete | 37.42% |
+| `E004_SemanticOnly` | Complete | 35.54% |
 
 Student targets are 42.1% for 90% CLIP retention, 44.4% for 95% retention, and 46.75% for parity with the matched CLIP reference.
 
 E003 is currently the strongest retained student result at 37.42%, approximately 80.0% of E000's supervised accuracy. It remains below the 90%-retention target.
+
+E004 removed reconstruction loss while retaining semantic teacher supervision and otherwise matching E001. Its 35.54% supervised accuracy was only 0.09 percentage points above E001, and its 24.99% parameter-free accuracy was 0.41 points below E001. Neither difference was significant after video-clustered correction. Reconstruction therefore neither materially helped nor harmed held-out VideoQA under this matched semantic-only ablation.
 
 E002 retains about 96.7% of E001's supervised accuracy but only about 73.3% of E000's. Its 1.17-point deficit to E001 is small but remains significant under the video-clustered prespecified comparison after Holm correction (`p = 0.040592`). Most downstream information is therefore already present in the 256-dimensional latent, while the semantic head provides a modest benefit under the retained validation-selected pipelines.
 
@@ -37,17 +40,17 @@ These results justify prioritizing improvements over repeating an unmatched reco
 
 The checkpoint-selection result is method-dependent: semantic selection preserves better direct cosine utility, while total-loss selection supports better supervised VideoQA. Optimization experiments can now begin without leaving the planned checkpoint comparison unresolved.
 
-## Conditional Matched Replication
+## Completed Loss-Ablation Experiment
 
-`E004_ReconstructionOnly` remains reserved but is not required for the initial Part 2 program. Part 1 already establishes that reconstruction-only autoencoder representations performed poorly under its earlier development evaluations. Run E004 only if Part 2 needs a matched causal estimate of teacher guidance under the exact E001 architecture, data, training, and held-out evaluation protocol. Its meaningful downstream comparison should use the internal student latent because a semantic head trained with zero semantic-loss weight is not a learned semantic representation.
+`E004_SemanticOnly` removed reconstruction loss while retaining semantic teacher supervision, with the remaining settings matched to E001. It selected epoch 5, completed full representation generation and semantic evaluation, and reached 0.355441 supervised held-out accuracy. The matched E001–E004 comparison found no significant difference under parameter-free cosine or validation-selected supervised VideoQA. This result tests the role of reconstruction regularization; it does not replace a reconstruction-only control for estimating the contribution of semantic teacher supervision.
 
 ## Proposed Optimization Sequence
 
 1. **`P009` — Segment and frame sampling**
    - Test shorter segments, overlapping segments, and additional frames as separate one-factor conditions.
    - Any changed frame assignments require new Notebook 22 and 23 shared artifact sets.
-2. **`P002` / `P001` — Loss balance**
-   - Test increased semantic-loss weight, followed by a semantic-only student if warranted.
+2. **`P002` — Loss balance**
+   - Test increased semantic-loss weight if a finer tradeoff remains scientifically useful; `P001` semantic-only was completed as E004.
 3. **`P008` — Temporal pooling**
    - Begin with mean-plus-max or mean-plus-standard-deviation pooling.
    - Then test learned attention pooling at the frame and segment levels.

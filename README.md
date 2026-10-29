@@ -4,7 +4,7 @@ This repository contains the second phase of an ECE 551 Video Question Answering
 
 ## Project Status
 
-The shared full-dataset pipeline through Notebook 23 is implemented and validated. `E001_SemanticSelection` completed the student pipeline through Notebook 27, the matched `E000_CLIPBaseline` completed Notebook 27 directly from shared CLIP artifacts, `E002_StudentLatent` completed Notebook 27 through verified reuse of E001's Notebook 25 latent representation, and `E003_TotalLossSelection` completed Notebooks 25–27 from E001's verified epoch-2 checkpoint. Notebook 28 discovers and compares all eligible registered experiments without writing artifacts or changing lifecycle state.
+The shared full-dataset pipeline through Notebook 23 is implemented and validated. `E001_SemanticSelection` completed the student pipeline through Notebook 27, the matched `E000_CLIPBaseline` completed Notebook 27 directly from shared CLIP artifacts, `E002_StudentLatent` completed Notebook 27 through verified reuse of E001's Notebook 25 latent representation, `E003_TotalLossSelection` completed Notebooks 25–27 from E001's verified epoch-2 checkpoint, and `E004_SemanticOnly` completed the full student pipeline with reconstruction loss removed. Notebook 28 discovers and compares all eligible registered experiments without writing artifacts or changing lifecycle state.
 
 | Notebook | Purpose | Status |
 |---|---|---|
@@ -12,12 +12,12 @@ The shared full-dataset pipeline through Notebook 23 is implemented and validate
 | **22 — Prepare Video Segments** | Generate deterministic segment metadata and sampling provenance. | Full dataset complete |
 | **23 — CLIP Video Representations** | Generate frame-aligned frozen CLIP teacher targets. | Full dataset complete |
 | **24 — Train Teacher-Student Autoencoder** | Train and select the teacher-guided student model. | Full dataset complete |
-| **25 — Validate Student Representations** | Generate, aggregate, validate, and promote student representations. | E001 and E003 full datasets complete and persisted |
-| **26 — Semantic Recognition Evaluation** | Compare semantic discrimination, retrieval, agreement, and embedding quality. | E001 and E003 full evaluations complete and persisted |
-| **27 — Representation VideoQA** | Evaluate frozen representations on NExT-QA. | E000 through E003 full evaluations complete and persisted |
-| **28 — Analyze Results** | Read and compare all eligible completed experiment results. | Read-only four-experiment video-clustered comparison complete |
+| **25 — Validate Student Representations** | Generate, aggregate, validate, and promote student representations. | E001, E003, and E004 full datasets complete and persisted |
+| **26 — Semantic Recognition Evaluation** | Compare semantic discrimination, retrieval, agreement, and embedding quality. | E001, E003, and E004 full evaluations complete and persisted |
+| **27 — Representation VideoQA** | Evaluate frozen representations on NExT-QA. | E000 through E004 full evaluations complete and persisted |
+| **28 — Analyze Results** | Read and compare all eligible completed experiment results. | Read-only five-experiment video-clustered comparison complete |
 
-The current results demonstrate successful student training, held-out reconstruction, CLIP-target imitation, complete student representation generation, semantic evaluation, and held-out VideoQA transfer. Under the identical 8,564-question protocol, frozen CLIP reached 46.75%, E003's total-loss-selected student reached 37.42%, the E001 semantic-selected student reached 35.45%, and the E002 internal latent reached 34.28% with their validation-selected supervised methods. E001 remained 1.05 percentage points better than E003 under parameter-free cosine, while E003 was 1.97 points better under supervised `interaction`; both checkpoint-selection effects were significant after video-clustered Holm correction.
+The current results demonstrate successful student training, CLIP-target imitation, complete student representation generation, semantic evaluation, and held-out VideoQA transfer. Under the identical 8,564-question protocol, frozen CLIP reached 46.75%, E003's total-loss-selected student reached 37.42%, E004's semantic-only student reached 35.54%, the E001 semantic-selected student reached 35.45%, and the E002 internal latent reached 34.28% with their validation-selected supervised methods. E004 and E001 were statistically indistinguishable under both parameter-free cosine and supervised `interaction`, so removing reconstruction loss did not materially improve or degrade held-out VideoQA in this matched comparison.
 
 ## Research Question
 
@@ -87,9 +87,9 @@ Notebook 25 applied the selected epoch-10 model to the complete dataset and pers
 
 The full representation stage completed its required validation and promotion gates. Test representations were generated, but test diagnostics were intentionally withheld until the authorized Notebook 27 evaluation.
 
-Notebook 27 completed the same full train, validation, and test scope for E000 frozen-CLIP, E001 student-semantic, and E002 student-latent representations. E000 and E001 selected `interaction`; E002 selected `fusion_mlp`. Each method was selected on validation data before test prediction, and every completed stage passed artifact and lifecycle validation. Notebook 28 then compared all five compatible retained method results in memory. Exact metrics and uncertainty are maintained in [Results and Insights](docs/Results_and_Insights.md).
+Notebook 27 completed the same full train, validation, and test scope for E000 frozen-CLIP, E001 and E004 student-semantic, E002 student-latent, and E003 checkpoint-selection representations. E000, E001, E003, and E004 selected `interaction`; E002 selected `fusion_mlp`. Each method was selected on validation data before test prediction, and every completed stage passed artifact and lifecycle validation. Notebook 28 then compared all nine compatible retained method results in memory. Exact metrics and uncertainty are maintained in [Results and Insights](docs/Results_and_Insights.md).
 
-Teacher agreement remains an imitation metric rather than independent semantic ground truth. Part 1 reconstruction-only results provide historical context, while a matched Part 2 reconstruction-only student is necessary only for a causal claim that attributes downstream capability specifically to CLIP distillation. Matched representation-family evaluations remain necessary for direct Part 2 comparisons.
+Teacher agreement remains an imitation metric rather than independent semantic ground truth. E004 isolates removal of reconstruction loss while retaining semantic supervision; it is not a reconstruction-only control. Part 1 reconstruction-only results therefore remain historical context rather than a matched Part 2 estimate of teacher guidance. Matched representation-family evaluations remain necessary for direct Part 2 comparisons.
 
 ## Repository Layout
 
@@ -150,7 +150,7 @@ Shared Part 2 paths, architecture settings, filenames, schemas, validation toler
 src/videoqa_part2_config.py
 ```
 
-The same module defines the authoritative read-only Part 1 NExT-QA archive input at `/content/drive/MyDrive/VideoQA_Project/NExT-QA/releases/NExTVideo_combined.zip`. This is a narrowly scoped dataset dependency, not a Part 2 artifact or write destination. The configured public Hugging Face archive remains the fallback when that Drive source is unavailable.
+The same module defines the authoritative read-only Part 1 NExT-QA archive input at `PERSISTENT_ROOT/VideoQA_Project/NExT-QA/releases/NExTVideo_combined.zip`. This is a narrowly scoped dataset dependency, not a Part 2 artifact or write destination. The configured public Hugging Face archive remains the fallback when that persistent source is unavailable.
 
 Notebook Step 0 cells should contain only run-specific controls that may change between executions, such as:
 
@@ -158,24 +158,27 @@ Notebook Step 0 cells should contain only run-specific controls that may change 
 - source experiment or training-run identity;
 - checkpoint resume authorization;
 - optional diagnostic controls; and
-- Google Drive promotion authorization.
+- persistent-storage promotion authorization.
 
 Changing data, frame assignments, preprocessing, architecture, loss weights, optimizer, seed, or split policy defines a different experimental condition and must produce compatible provenance and fingerprints.
 
-## Colab Execution
+## Colab and CARC Execution
 
-The implemented workflow is Google Colab-first and has been validated on an NVIDIA L4 GPU.
+Notebooks 21–28 support explicit `colab` and `carc` execution. The platform-aware workflow has been exercised in Colab, including full E004 execution, and the CARC initialization paths have been statically validated; CARC runtime execution remains pending.
+
+Every Step 0 cell selects `EXECUTION_PLATFORM`, `RUNTIME_ROOT`, `PERSISTENT_ROOT`, and `GITHUB_TOKEN_PATH` before the shared configuration is imported. Colab uses `/content`, Google Drive, and the `GITHUB_TOKEN` secret. CARC uses its scratch runtime root, mounted persistent filesystem, and protected token file. Both platforms preserve notebook-managed repository cloning and the same artifact, manifest, and experiment methodology.
 
 Typical initialization performs the following operations:
 
-1. Authenticate to the private repository through the `GITHUB_TOKEN` Colab secret.
-2. Clone the Part 2 repository.
-3. Load `src/videoqa_part2_config.py`.
-4. Mount Google Drive when upstream artifacts, checkpoints, shards, or promotion are required.
-5. Restore or verify the complete 5,440-video NExT-QA cache.
-6. Validate every upstream artifact and fingerprint before computation begins.
+1. Validate the selected platform and roots.
+2. Authenticate through the Colab secret or CARC token file.
+3. Clone or fast-forward the notebook-managed Part 2 repository checkout.
+4. Export the selected roots and load `src/videoqa_part2_config.py`.
+5. Mount or validate persistent storage when upstream artifacts, checkpoints, shards, or promotion are required.
+6. Restore or verify the complete 5,440-video NExT-QA cache when a notebook consumes video.
+7. Validate every upstream artifact and fingerprint before computation begins.
 
-The isolated persistent-storage root is organized into versioned shared sets and canonical experiments:
+The isolated persistent-storage root is organized into versioned shared sets and canonical experiments. The following tree shows the Colab path; CARC uses the same relative layout beneath its configured `PERSISTENT_ROOT`:
 
 ```text
 /content/drive/MyDrive/VideoQA_Part2
@@ -185,11 +188,13 @@ The isolated persistent-storage root is organized into versioned shared sets and
 ├── experiments/E000_CLIPBaseline
 ├── experiments/E001_SemanticSelection
 ├── experiments/E002_StudentLatent
+├── experiments/E003_TotalLossSelection
+├── experiments/E004_SemanticOnly
 ├── experiments/<future_experiment>
 └── development/legacy_dev100
 ```
 
-Part 2 notebooks must never write to the Part 1 `VideoQA_Project` Google Drive directory. Their only authorized dependency beneath that directory is read-only access to the immutable NExT-QA archive named above. Every Part 2 cache, artifact, representation, model, report, manifest, registry, and experiment output remains under the established Part 2 locations.
+Part 2 notebooks must never write to the Part 1 `VideoQA_Project` directory beneath either platform's persistent root. Their only authorized dependency beneath that directory is read-only access to the immutable NExT-QA archive named above. Every Part 2 cache, artifact, representation, model, report, manifest, registry, and experiment output remains under the established Part 2 locations.
 
 ## Local Environment
 

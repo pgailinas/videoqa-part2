@@ -15,6 +15,8 @@ has_toc: false
 
 > **Implementation status:** Complete. Notebook 23 implements frame-aligned CLIP video representation generation, validation, resumable checkpointing, and immutable shared artifact sets.
 
+> **Execution-platform status:** Colab development execution was revalidated after the platform update; CARC initialization is implemented and statically validated, pending its first CARC execution.
+
 ## 1. Purpose
 
 Notebook 23 generates reusable, frozen CLIP vision representations for the NExT-QA video segments defined by Notebook 22. It uses the exact source videos and deterministic segment records produced by Notebook 22, resolves eight reproducible frame indices within each segment, and verifies that those frames are decodable before creating the final input inventory.
@@ -37,7 +39,7 @@ Notebook 23 implements:
 - resumable checkpoint generation;
 - structural, numerical, alignment, provenance, and checkpoint validation;
 - local artifact generation; and
-- guarded, checksum-verified promotion of validated full-dataset artifacts to Google Drive.
+- guarded, checksum-verified promotion of validated full-dataset artifacts to the configured persistent root.
 
 It does not:
 
@@ -66,6 +68,17 @@ Notebook 23 does not consume Notebook 21 artifacts during representation generat
 - Test representations may be generated for a frozen evaluation pipeline, but test labels must not influence training, model selection, or configuration decisions.
 
 ## 3. Configuration
+
+The notebook supports both `colab` and `carc` execution. Step 0 defines the platform bootstrap before the shared configuration is imported:
+
+| Setting | Purpose |
+|---|---|
+| `EXECUTION_PLATFORM` | Selects `colab` or `carc`. |
+| `RUNTIME_ROOT` | Selects temporary runtime storage and the notebook-managed repository checkout location. |
+| `PERSISTENT_ROOT` | Selects Google Drive's `MyDrive` root in Colab or the equivalent persistent filesystem root on CARC. |
+| `GITHUB_TOKEN_PATH` | Remains `None` in Colab and identifies the protected GitHub token file on CARC. |
+
+Colab reads `GITHUB_TOKEN` from Colab Secrets and mounts Google Drive when required. CARC reads the token from `GITHUB_TOKEN_PATH` and uses its mounted filesystems directly. The notebook exports the selected roots as `VIDEOQA_RUNTIME_ROOT` and `VIDEOQA_PERSISTENT_ROOT` before importing `videoqa_part2_config.py`, so downstream path construction is platform-independent. `ENABLE_GOOGLE_DRIVE_WRITES` retains its historical name for compatibility; on CARC it authorizes writes beneath `PERSISTENT_ROOT` rather than Google Drive.
 
 Shared settings are loaded from `src/videoqa_part2_config.py`; execution controls are defined in Step 0.
 
@@ -128,7 +141,7 @@ Question-answer labels and Notebook 21 text embeddings are not required for gene
 ### 5.1 Implemented Processing Workflow
 
 1. Configure dataset scope, CUDA use, checkpointing, resume behavior, checkpoint storage, and artifact promotion.
-2. Mount Google Drive, prepare the Colab environment, restore or reuse the NExT-QA video cache, and load Notebook 22 metadata.
+2. Initialize the selected persistent-storage interface, prepare the execution environment, restore or reuse the NExT-QA video cache, and load Notebook 22 metadata.
 3. Define the aligned representation, deterministic sampling, boundary-resolution, pooling, checkpoint, and artifact policies.
 4. Verify Python, PyTorch, CUDA, Transformers, OpenCV, Pillow, tqdm, and the required CLIP classes.
 5. Select either all Notebook 22 segments or every segment belonging to a deterministic evaluation-split development sample.
@@ -143,7 +156,7 @@ Question-answer labels and Notebook 21 text embeddings are not required for gene
 14. Run the complete validation suite and stop before saving if any check fails.
 15. Save, reload, and verify the segment representations, video representations, validation report, and summary locally.
 16. Inspect reproducible samples and split-level coverage.
-17. For an explicitly authorized full-dataset run, stage all four artifacts in Google Drive, verify their sizes and SHA-256 checksums, and create or verify the immutable shared set.
+17. For an explicitly authorized full-dataset run, stage all four artifacts beneath the persistent root, verify their sizes and SHA-256 checksums, and create or verify the immutable shared set.
 18. Report the completed configuration, boundary resolution, checkpoint status, fingerprints, artifact sizes, promotion status, and downstream uses.
 
 ### 5.2 Representation Levels
@@ -185,7 +198,7 @@ Checkpointing is enabled by default. Complete videos are committed in shards aft
 
 The checkpoint manifest records the run identity, committed shards, completed videos and segments, timing, and completion status. Resume is allowed only when the source, resolved inputs, configuration, model revision, and checkpoint compatibility metadata match the active run.
 
-Development checkpoints may be stored locally. Persistent Google Drive checkpointing is recommended for full-dataset generation:
+Development checkpoints may be stored locally. Persistent checkpointing is recommended for full-dataset generation:
 
 ```text
 VideoQA_Part2/shared/notebook_23_clip_video/<artifact_set_id>/checkpoints/
@@ -224,7 +237,7 @@ Run-specific coverage, boundary-resolution counts, generation timing, artifact s
 Notebook 23 creates four retained artifacts under the local directory:
 
 ```text
-/content/videoqa-part2/outputs/representations/clip/video/
+<RUNTIME_ROOT>/videoqa-part2/outputs/representations/clip/video/
 ```
 
 | Artifact | Purpose | Location |
@@ -239,7 +252,7 @@ Notebook 23 creates four retained artifacts under the local directory:
 Validated full-dataset artifacts are promoted to the shared persistent directory only when full mode and explicit promotion are both enabled:
 
 ```text
-/content/drive/MyDrive/VideoQA_Part2/shared/notebook_23_clip_video/<artifact_set_id>/
+<PERSISTENT_ROOT>/VideoQA_Part2/shared/notebook_23_clip_video/<artifact_set_id>/
 ```
 
 Only the four CSV files are retained for local development runs. Creation uses staging, verifies file sizes and SHA-256 checksums, writes `shared_artifact_manifest.json`, and registers the immutable set in `shared/shared_artifact_registry.json`. These lifecycle files are created or verified only for an explicitly authorized full-run promotion; a completed set is verified rather than replaced.

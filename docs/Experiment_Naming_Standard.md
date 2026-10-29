@@ -49,15 +49,15 @@ The inventory distinguishes assigned experiment IDs from planned conditions and 
 | `E001` | `E001_SemanticSelection` | Evaluates the epoch-10 teacher-guided student semantic representation. This establishes whether the implemented student transfers useful CLIP-compatible information to held-out VideoQA. | Notebooks 24–27 | Complete |
 | `E002` | `E002_StudentLatent` | Evaluates E001's unconstrained 256-dimensional internal video latent. Comparison with E001 separates information retained internally from information exposed by the CLIP-compatible semantic head. | Notebook 27 using verified E001 Notebook 25 lineage | Complete |
 | `E003` | `E003_TotalLossSelection` | Evaluates the retained epoch-2 checkpoint selected by minimum validation total loss. Comparison with E001 isolates the downstream value of semantic checkpoint selection while holding the original training run fixed. | Notebooks 25–27 using verified E001 Notebook 24 lineage | Complete |
-| `E004` | `E004_ReconstructionOnly` | Reserved matched student with semantic teacher loss disabled. Run only if a causal estimate of teacher guidance is required under the exact Part 2 protocol; Part 1 reconstruction-only results otherwise provide historical evidence. | Notebooks 24–27 | Conditional |
+| `E004` | `E004_SemanticOnly` | Removes reconstruction loss while retaining semantic teacher supervision. Comparison with E001 tests whether reconstruction regularizes semantic learning or competes with it under the matched Part 2 protocol. | Notebooks 24–27 | Complete |
 
-E002 and E003 are assigned immutable identities with completed manifests and registry entries. Remaining planned or conditional names become immutable when their manifests and registry entries are created. Derived experiments must record their source experiment, source stage, source artifact or checkpoint fingerprint, and the exact factor changed. They must not copy upstream artifacts in a way that obscures their lineage.
+E000 through E004 are assigned immutable identities with completed manifests and registry entries. Remaining planned names become immutable when their manifests and registry entries are created. Derived experiments must record their source experiment, source stage, source artifact or checkpoint fingerprint, and the exact factor changed. They must not copy upstream artifacts in a way that obscures their lineage.
 
 ### Future Proposal Identifiers
 
 | Proposal | Potential condition | Scientific purpose |
 |---|---|---|
-| `P001` | Semantic-only student | Tests whether reconstruction regularizes semantic learning or constrains it. |
+| `P001` | Semantic-only student | Completed as `E004_SemanticOnly`; reconstruction removal did not materially change held-out VideoQA relative to E001. |
 | `P002` | Semantic-loss weight sweep | Determines whether the present reconstruction-to-semantic balance contributes to the teacher-performance gap. |
 | `P003` | Contrastive or ranking objective | Tests whether direct candidate separation is more effective than cosine imitation alone. |
 | `P004` | Hard-negative training | Tests whether emphasizing difficult incorrect answers improves the negative answer margin. |

@@ -14,6 +14,8 @@ has_toc: false
 
 > **Implementation status:** Complete. Notebook 22 implements deterministic segment-metadata generation, validation, and immutable shared artifact sets.
 
+> **Execution-platform status:** Colab development execution was revalidated after the platform update; CARC initialization is implemented and statically validated, pending its first CARC execution.
+
 ## 1. Purpose
 
 This notebook generates standardized metadata describing fixed-duration video segments rather than duplicating video content. The resulting metadata includes video identifiers, dataset splits, timestamps, representative frames, and segment properties for the complete NExT-QA dataset. Although the generated artifact is named `training_metadata.csv`, it intentionally includes all dataset splits, allowing downstream notebooks to select the appropriate subsets for training, validation, or future benchmark evaluation without regenerating the metadata.
@@ -25,6 +27,17 @@ The resulting metadata supports Part 2 autoencoder and teacher-student alignment
 Notebook 22 generates deterministic segment metadata for downstream representation generation, teacher-student alignment, training, and evaluation. It does not export video clips or generate learned representations. Although the output is named training_metadata.csv, it contains all dataset splits; downstream training must use only training-split records.
 
 ## 3. Configuration
+
+The notebook supports both `colab` and `carc` execution. Step 0 defines the platform bootstrap before the shared configuration is imported:
+
+| Setting | Purpose |
+|---|---|
+| `EXECUTION_PLATFORM` | Selects `colab` or `carc`. |
+| `RUNTIME_ROOT` | Selects temporary runtime storage and the notebook-managed repository checkout location. |
+| `PERSISTENT_ROOT` | Selects Google Drive's `MyDrive` root in Colab or the equivalent persistent filesystem root on CARC. |
+| `GITHUB_TOKEN_PATH` | Remains `None` in Colab and identifies the protected GitHub token file on CARC. |
+
+Colab reads `GITHUB_TOKEN` from Colab Secrets and mounts Google Drive when required. CARC reads the token from `GITHUB_TOKEN_PATH` and uses its mounted filesystems directly. The notebook exports the selected roots as `VIDEOQA_RUNTIME_ROOT` and `VIDEOQA_PERSISTENT_ROOT` before importing `videoqa_part2_config.py`, so downstream path construction is platform-independent. `ENABLE_GOOGLE_DRIVE_WRITES` retains its historical name for compatibility; on CARC it authorizes writes beneath `PERSISTENT_ROOT` rather than Google Drive.
 
 Step 0 contains only execution-specific controls. Notebook 22 does not require GPU acceleration.
 
@@ -38,7 +51,7 @@ Step 0 contains only execution-specific controls. Notebook 22 does not require G
 | `ENABLE_GOOGLE_DRIVE_WRITES` | Authorizes persistent access for a complete run. |
 | `CREATE_NEW_ARTIFACT_SET` | Separately authorizes creation of a previously absent set. |
 
-The repository is private. Add `GITHUB_TOKEN` to Colab Secrets and enable notebook access. Initialization uses temporary Git authentication configuration without saving credentials in the remote URL.
+The repository is private. Colab uses the `GITHUB_TOKEN` secret; CARC reads the protected token file selected by `GITHUB_TOKEN_PATH`. Initialization uses temporary Git authentication configuration without saving credentials in the remote URL.
 
 ### 3.1 Active Segmentation Parameters
 
@@ -59,7 +72,7 @@ These values come from the dedicated Part 2 configuration. The generator uses `D
 
 ## 4. Required Inputs
 
-- NExT-QA videos: the immutable Part 1 archive at `/content/drive/MyDrive/VideoQA_Project/NExT-QA/releases/NExTVideo_combined.zip`, with the configured public Hugging Face archive as fallback
+- NExT-QA videos: the immutable Part 1 archive beneath the configured persistent root when available, with the configured public Hugging Face archive as fallback
 - NExT-QA annotations: `train.csv`, `val.csv`, and `test.csv`
 - Run configuration: `src/videoqa_part2_config.py` and Notebook Step 0
 
@@ -86,7 +99,7 @@ The following diagram summarizes the notebook workflow, including the required i
 
 ### 5.2 Dataset Restoration
 
-Initialization first reuses a local cache containing the expected 5,440 MP4 files. For a missing or incomplete cache, it copies the immutable Part 1 archive at `/content/drive/MyDrive/VideoQA_Project/NExT-QA/releases/NExTVideo_combined.zip` into temporary local runtime storage when available; otherwise it downloads the combined archive from the configured public Hugging Face source. Videos are extracted into `/content/videoqa-part2/datasets/NExT-QA/videos`. The temporary local archive is deleted afterward; the read-only Drive source archive is never altered.
+Initialization first reuses a runtime cache containing the expected 5,440 MP4 files. For a missing or incomplete cache, it copies the immutable Part 1 archive beneath the configured persistent root into temporary runtime storage when available; otherwise it downloads the combined archive from the configured public Hugging Face source. Videos are extracted beneath `RUNTIME_ROOT/videoqa-part2/datasets/NExT-QA/videos`. The temporary archive is deleted afterward; the persistent source archive is never altered.
 
 ### 5.3 Video Segmentation Strategy
 
@@ -139,7 +152,7 @@ Videos with failed property inspections stop generation. Ambiguous or missing sp
 
 ## 7. Generated Artifacts
 
-Local artifacts are generated under `/content/videoqa-part2/outputs/shared/notebook_22_segments/`.
+Local artifacts are generated under `<RUNTIME_ROOT>/videoqa-part2/outputs/shared/notebook_22_segments/`.
 
 | Artifact | Purpose | Location |
 |---|---|---|
@@ -149,4 +162,4 @@ Local artifacts are generated under `/content/videoqa-part2/outputs/shared/noteb
 | `shared_artifact_manifest.json` | Artifact-set identity, configuration, relative paths, sizes, and checksums. | Promoted artifact-set root only |
 | `shared_artifact_registry.json` | Canonical registration of the completed immutable shared set. | Part 2 shared root for promoted sets only |
 
-For an authorized full run, the three applicable local CSVs are copied beneath `/content/drive/MyDrive/VideoQA_Part2/shared/notebook_22_segments/<artifact_set_id>/`, checksummed, and represented by the manifest and registry. Development runs retain only the minimized local outputs. Part 2 notebooks do not use Part 1 experimental artifacts.
+For an authorized full run, the three applicable local CSVs are copied beneath `<PERSISTENT_ROOT>/VideoQA_Part2/shared/notebook_22_segments/<artifact_set_id>/`, checksummed, and represented by the manifest and registry. Development runs retain only the minimized local outputs. Part 2 notebooks do not use Part 1 experimental artifacts.

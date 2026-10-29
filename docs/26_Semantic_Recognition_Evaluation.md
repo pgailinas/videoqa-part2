@@ -15,6 +15,8 @@ has_toc: false
 
 > **Implementation status:** Complete. Execution requires a completed Notebook 25 stage within the same canonical experiment.
 
+> **Execution-platform status:** The platform-aware notebook has completed full Colab semantic evaluations; CARC initialization is implemented and statically validated, pending its first CARC evaluation run.
+
 ## 1. Purpose
 
 Notebook 26 evaluates whether the frozen student representations produced by Notebooks 24 and 25 preserve useful semantic structure from the original CLIP video representation space.
@@ -63,6 +65,17 @@ Each student semantic experiment runs independently through the applicable produ
 
 ## 3. Configuration
 
+The notebook supports both `colab` and `carc` execution. Step 0 defines the platform bootstrap before the shared configuration is imported:
+
+| Setting | Purpose |
+|---|---|
+| `EXECUTION_PLATFORM` | Selects `colab` or `carc`. |
+| `RUNTIME_ROOT` | Selects temporary runtime storage and the notebook-managed repository checkout location. |
+| `PERSISTENT_ROOT` | Selects Google Drive's `MyDrive` root in Colab or the equivalent persistent filesystem root on CARC. |
+| `GITHUB_TOKEN_PATH` | Remains `None` in Colab and identifies the protected GitHub token file on CARC. |
+
+Colab reads `GITHUB_TOKEN` from Colab Secrets and mounts Google Drive when required. CARC reads the token from `GITHUB_TOKEN_PATH` and uses its mounted filesystems directly. The notebook exports the selected roots as `VIDEOQA_RUNTIME_ROOT` and `VIDEOQA_PERSISTENT_ROOT` before importing `videoqa_part2_config.py`, so downstream path construction is platform-independent. `ENABLE_GOOGLE_DRIVE_WRITES` retains its historical name for compatibility; on CARC it authorizes writes beneath `PERSISTENT_ROOT` rather than Google Drive.
+
 Step 0 contains only run-specific controls. Stable paths, artifact names, dimensions, and shared defaults remain in `videoqa_part2_config.py`.
 
 | Configuration item | Default value | Purpose |
@@ -110,7 +123,7 @@ The public inputs are intentionally minimized and match the workflow diagram. Th
 | Experiment lifecycle | `experiment_manifest.json`<br>`experiment_registry.json` | Confirms the completed Notebook 25 stage and selected experiment. |
 | Run configuration | `videoqa_part2_config.py` and Notebook Step 0 | Supplies stable settings and run-specific evaluation and write controls. |
 
-Google Drive access is required when the promoted upstream artifacts are stored there. A GitHub access token is required only when the private project repository must be restored in Colab. Explicit write authorization is required for persistent promotion.
+Access to the configured persistent root is required for promoted upstream artifacts. Private-repository authentication uses the Colab secret or CARC token file. Explicit write authorization is required for persistent promotion.
 
 The notebook verifies file presence, manifest checksums, source-run identity, dimensions, row uniqueness, split labels, finite values, and normalization before computing semantic results.
 
@@ -134,7 +147,7 @@ The notebook verifies file presence, manifest checksums, source-run identity, di
 12. Evaluate correct question-answer text-to-video retrieval for the CLIP benchmark and experiment student representation.
 13. Compute paired within-experiment benchmark diagnostics and bootstrap confidence intervals.
 14. Save, reload, and verify the seven-file local evaluation handoff.
-15. Promote eligible verified artifacts to Google Drive when explicitly enabled.
+15. Promote eligible verified artifacts to the configured persistent root when explicitly enabled.
 16. Apply completion gates and summarize the Notebook 27 handoff.
 
 ### Text-Representation Loading
@@ -202,11 +215,11 @@ The detailed diagnostic data frames remain available during execution, but they 
 
 Local artifacts are written beneath:
 
-`/content/videoqa-part2/outputs/experiments/<experiment>/notebook_26_semantic_evaluation`
+`<RUNTIME_ROOT>/videoqa-part2/outputs/experiments/<experiment>/notebook_26_semantic_evaluation`
 
 Eligible full-scope artifacts may be promoted to:
 
-`/content/drive/MyDrive/VideoQA_Part2/experiments/<experiment>/notebook_26_semantic_evaluation/reports`
+`<PERSISTENT_ROOT>/VideoQA_Part2/experiments/<experiment>/notebook_26_semantic_evaluation/reports`
 
 For an authorized full evaluation with persistent writes enabled, Notebook 26 also updates `experiment_manifest.json` and `experiment_registry.json`. These are conditional lifecycle updates, not additional local evaluation artifacts.
 

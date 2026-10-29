@@ -11,10 +11,10 @@ The VideoQA Part 2 project uses four complementary storage roles:
 
 1. **GitHub Repository** — version-controlled notebooks, source code, documentation, configuration, and lightweight dataset support files.
 2. **Hugging Face Dataset Repository** — public archives used to restore large tutorial resources.
-3. **Part 1 Google Drive Dataset Source** — the immutable NExT-QA video archive used only as a read-only external input.
-4. **Part 2 Google Drive Project Storage** — persistent shared artifacts, experiment folders, checkpoints, representations, and evaluation results.
+3. **Part 1 Persistent Dataset Source** — the immutable NExT-QA video archive used only as a read-only external input.
+4. **Part 2 Persistent Project Storage** — shared artifacts, experiment folders, checkpoints, representations, and evaluation results beneath the selected platform's persistent root.
 
-Temporary notebook outputs are written inside the active runtime. Persistent writes are restricted to the Part 2 Google Drive root. The only authorized Part 1 dependency is read-only access to `/content/drive/MyDrive/VideoQA_Project/NExT-QA/releases/NExTVideo_combined.zip`; the configured public Hugging Face archive remains the fallback. Shared upstream artifacts are generated once per exact configuration, stored as versioned artifact sets, and reused by compatible experiments. Every controlled experiment receives one uniquely identified end-to-end folder.
+Temporary notebook outputs are written inside the active runtime. Persistent writes are restricted to the configured Part 2 persistent root. The only authorized Part 1 dependency is read-only access to `VideoQA_Project/NExT-QA/releases/NExTVideo_combined.zip` beneath that root; the configured public Hugging Face archive remains the fallback. Shared upstream artifacts are generated once per exact configuration, stored as versioned artifact sets, and reused by compatible experiments. Every controlled experiment receives one uniquely identified end-to-end folder.
 
 This document defines the active directory structure. The October 2026 migration inventoried 231 included files, copied them into the canonical structure, and independently verified their sizes and SHA-256 checksums. The pre-migration tree remains a temporary rollback source until configuration and notebook execution checks are complete.
 
@@ -79,9 +79,9 @@ Notebooks and documentation that have not yet been implemented are shown as targ
 
 Generated models, checkpoints, representation files, predictions, and large reports are excluded from Git.
 
-## Local Runtime Structure
+## Runtime Structure
 
-The cloned repository uses `/content/videoqa-part2` in Google Colab. Local outputs are temporary and mirror the persistent structure where practical.
+The notebook-managed repository uses `RUNTIME_ROOT/videoqa-part2`. In Colab, `RUNTIME_ROOT` defaults to `/content`; on CARC it points to the configured scratch location. Runtime outputs are temporary and mirror the persistent structure where practical. The tree below shows the Colab default.
 
 ```text
 /content/videoqa-part2/
@@ -109,13 +109,24 @@ The cloned repository uses `/content/videoqa-part2` in Google Colab. Local outpu
     │   └── E002_StudentLatent/
     │       ├── experiment_manifest.json
     │       └── notebook_27_videoqa/
+    ├── E003_TotalLossSelection/
+    │   ├── experiment_manifest.json
+    │   ├── notebook_25_representations/
+    │   ├── notebook_26_semantic_evaluation/
+    │   └── notebook_27_videoqa/
+    └── E004_SemanticOnly/
+        ├── experiment_manifest.json
+        ├── notebook_24_training/
+        ├── notebook_25_representations/
+        ├── notebook_26_semantic_evaluation/
+        └── notebook_27_videoqa/
 ```
 
-Local artifacts may be deleted when the runtime ends. A notebook must verify all files before promotion to Google Drive.
+Runtime artifacts may be deleted when the allocation or runtime ends. A notebook must verify all files before promotion to persistent storage.
 
-## Google Drive Project Structure
+## Persistent Project Structure
 
-The persistent Part 2 root is:
+The persistent Part 2 root is `PERSISTENT_ROOT/VideoQA_Part2`. In Colab, the default resolves to:
 
 ```text
 /content/drive/MyDrive/VideoQA_Part2
@@ -179,7 +190,7 @@ VideoQA_Part2/
 │   │       ├── representation_videoqa_predictions.csv
 │   │       ├── representation_videoqa_summary.csv
 │   │       └── representation_videoqa_validation.csv
-│   └── E002_StudentLatent/
+│   ├── E002_StudentLatent/
 │       ├── experiment_manifest.json
 │       └── notebook_27_videoqa/
 │           ├── representation_videoqa_configuration.json
@@ -189,6 +200,17 @@ VideoQA_Part2/
 │           ├── representation_videoqa_predictions.csv
 │           ├── representation_videoqa_summary.csv
 │           └── representation_videoqa_validation.csv
+│   ├── E003_TotalLossSelection/
+│   │   ├── experiment_manifest.json
+│   │   ├── notebook_25_representations/
+│   │   ├── notebook_26_semantic_evaluation/
+│   │   └── notebook_27_videoqa/
+│   └── E004_SemanticOnly/
+│       ├── experiment_manifest.json
+│       ├── notebook_24_training/
+│       ├── notebook_25_representations/
+│       ├── notebook_26_semantic_evaluation/
+│       └── notebook_27_videoqa/
 ├── archive/
 │   └── legacy_notebook_28_20261013T181310Z/
 │       ├── metadata_before_migration/

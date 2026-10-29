@@ -33,13 +33,15 @@ The project evaluates whether teacher-guided training can:
 2. preserve useful spatial and temporal video information;
 3. support controlled text-based interpretation through a CLIP-compatible semantic space;
 4. improve or maintain downstream VideoQA performance; and
-5. remain computationally feasible in a Colab-first workflow.
+5. remain computationally feasible in the supported Colab and CARC workflow.
 
 The project does not claim unrestricted natural-language description of arbitrary videos. Instead, it focuses on measurable foundational capabilities such as semantic discrimination, retrieval, teacher agreement, temporal sensitivity, reconstruction quality, and multiple-choice VideoQA.
 
 ## Results and Execution Status
 
 Measured outcomes, completed-run summaries, artifact counts, selected checkpoints, interpretation, and downstream readiness are maintained exclusively on the [Results and Insights page](Results_and_Insights.md).
+
+Notebooks 21–28 support explicit Colab and CARC initialization. Their platform-aware paths have been runtime-validated in Colab; the CARC paths are implemented and statically validated but remain pending their first CARC execution.
 
 ## Training Objective
 
