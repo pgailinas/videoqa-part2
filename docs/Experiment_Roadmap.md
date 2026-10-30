@@ -1,75 +1,237 @@
 # Experiment Roadmap
 
-This is a working planning document. It does not assign experiment identities or replace the canonical inventory in `Experiment_Naming_Standard.md`. A `P###` proposal receives the next available `E###` identifier only when its condition and controls are finalized.
+This roadmap orders future work by expected scientific or performance value relative to implementation effort and compute cost. It is a planning document, not the canonical experiment inventory. A `P###` proposal receives the next available `E###` identifier only after its hypothesis, single changed factor, controls, validation gate, and artifact lineage are finalized.
 
-## Current Reference Results
+## Executive Summary
 
-| Experiment | Status | Held-out test accuracy |
-|---|---|---:|
-| `E000_CLIPBaseline` | Complete | 46.75% |
-| `E001_SemanticSelection` | Complete | 35.45% |
-| `E002_StudentLatent` | Complete | 34.28% |
-| `E003_TotalLossSelection` | Complete | 37.42% |
-| `E004_SemanticOnly` | Complete | 35.54% |
+The completed experiments establish that the student learns useful CLIP-compatible information, but the strongest retained student remains 9.33 percentage points below the matched frozen-CLIP baseline. Checkpoint selection affects direct cosine utility and supervised VideoQA differently, while removing reconstruction loss does not materially change downstream accuracy.
 
-Student targets are 42.1% for 90% CLIP retention, 44.4% for 95% retention, and 46.75% for parity with the matched CLIP reference.
+The highest-return next step is not another full training sweep. It is a gated sequence of parameter-free question-conditioned localization experiments using existing segment embeddings, beginning with a single maximum-segment condition. These experiments directly test whether E000 is limited by collapsing every video to one question-independent mean vector. A cheap frame-order diagnostic and one evidence-selected temporal or objective change follow that sequence. Broad sampling grids, loss-weight sweeps, Conv3D development, alternative teachers, and cross-dataset work should remain parked until a cheaper experiment identifies a reason to run them.
 
-E003 is currently the strongest retained student result at 37.42%, approximately 80.0% of E000's supervised accuracy. It remains below the 90%-retention target.
+## What the Completed Experiments Established
 
-E004 removed reconstruction loss while retaining semantic teacher supervision and otherwise matching E001. Its 35.54% supervised accuracy was only 0.09 percentage points above E001, and its 24.99% parameter-free accuracy was 0.41 points below E001. Neither difference was significant after video-clustered correction. Reconstruction therefore neither materially helped nor harmed held-out VideoQA under this matched semantic-only ablation.
+The word *established* below means supported under the matched Part 2 protocol. It does not imply universal proof beyond the evaluated data, models, and random seed.
 
-E002 retains about 96.7% of E001's supervised accuracy but only about 73.3% of E000's. Its 1.17-point deficit to E001 is small but remains significant under the video-clustered prespecified comparison after Holm correction (`p = 0.040592`). Most downstream information is therefore already present in the 256-dimensional latent, while the semantic head provides a modest benefit under the retained validation-selected pipelines.
+| Evidence order | Experiment | Condition | Held-out supervised accuracy | What it established |
+|---:|---|---|---:|---|
+| 1 | `E000_CLIPBaseline` | Frozen CLIP reference | **46.75%** | Established the matched teacher-level reference and the accuracy target for every student comparison. |
+| 2 | `E001_SemanticSelection` | Epoch-10 teacher-guided semantic student | **35.45%** | Established that teacher-guided training transfers useful CLIP-compatible information, but also revealed an 11.30-point gap to frozen CLIP. |
+| 3 | `E002_StudentLatent` | E001 internal 256-dimensional latent | **34.28%** | Showed that most of E001's supervised VideoQA capability is already present in the internal latent. E001's 1.17-point advantage did not remain significant after Holm correction (`p_adjusted = 0.121776`). |
+| 4 | `E003_TotalLossSelection` | E001 epoch-2 minimum-total-loss checkpoint | **37.42%** | Established that checkpoint choice is interface-dependent: epoch 2 improves supervised VideoQA by 1.97 points, while epoch 10 remains 1.05 points better for parameter-free cosine. |
+| 5 | `E004_SemanticOnly` | Semantic supervision with reconstruction loss removed | **35.54%** | Established that reconstruction loss neither materially helped nor harmed held-out VideoQA under the matched E001/E004 comparison. It did not test a reconstruction-only student. |
 
-## Historical Part 1 Evidence
+```mermaid
+flowchart TD
+    E000["1 — E000 CLIP baseline<br/>46.75%: matched reference"]
+    E001["2 — E001 semantic student<br/>35.45%: useful transfer, large teacher gap"]
+    E002["3 — E002 internal latent<br/>34.28%: most student utility already internal"]
+    E003["4 — E003 total-loss checkpoint<br/>37.42%: selection depends on evaluation interface"]
+    E004["5 — E004 semantic-only<br/>35.54%: reconstruction removal had no material effect"]
 
-Part 2 is stand-alone, but it does not repeat completed Part 1 experiments without a specific need. The following retained Part 1 results provide historical evidence rather than matched Part 2 controls:
+    E000 --> GAP["Student-to-teacher gap established"]
+    E001 --> GAP
+    E001 --> E002
+    E001 --> E003
+    E001 --> E004
+```
 
-| Part 1 condition | Evaluation scope | Accuracy |
-|---|---|---:|
-| Autoencoder only, 6-second segments and stride 4, MLP | Development 100 | 23.12% |
-| Autoencoder only, 6-second segments and stride 4, MLP | Development 500 | 21.78% |
-| Hybrid CLIP plus autoencoder, bilinear | Development 500 | 31.29% |
-| Frozen CLIP, bilinear | Full Part 1 evaluation | 46.42% |
-| Qwen2-VL baseline | Development 100 | 79.84% |
+## Current Scientific Position
 
-These results justify prioritizing improvements over repeating an unmatched reconstruction-only run. They may be cited as prior evidence, but differences in evaluation scope, representation construction, and implementation prevent causal comparison with E001.
+- The strongest retained student is E003 at 37.42%, approximately 80.0% of E000's supervised accuracy.
+- The 90%-retention target is 42.1%, the 95%-retention target is 44.4%, and parity is 46.75%.
+- Direct semantic alignment and supervised downstream utility must continue to be reported separately because they favor different checkpoints.
+- E004 closes the reconstruction-regularization question, but not the causal question of whether semantic teacher supervision improves over a matched reconstruction-only Part 2 student.
+- The present evidence does not justify a broad hyperparameter or architecture sweep.
 
-## Completed Checkpoint-Selection Experiment
+## Best-Return Execution Plan
 
-`E003_TotalLossSelection` evaluated the retained epoch-2 checkpoint selected by validation total loss. Relative to E001's epoch-10 semantic-selected checkpoint, E003 was 1.05 percentage points worse with parameter-free cosine but 1.97 points better with the validation-selected supervised `interaction` method. Both differences remained significant under video-clustered permutation tests with Holm correction.
+### Prerequisite — Validate the CARC Workflow
 
-The checkpoint-selection result is method-dependent: semantic selection preserves better direct cosine utility, while total-loss selection supports better supervised VideoQA. Optimization experiments can now begin without leaving the planned checkpoint comparison unresolved.
+Before registering a new scientific condition, run initialization and development-scope smoke tests on CARC. This is platform validation, not a new experiment. It must not create new persistent experiment artifacts or change scientific settings.
 
-## Completed Loss-Ablation Experiment
+### Priority 1 — Question-Conditioned Localization
 
-`E004_SemanticOnly` removed reconstruction loss while retaining semantic teacher supervision, with the remaining settings matched to E001. It selected epoch 5, completed full representation generation and semantic evaluation, and reached 0.355441 supervised held-out accuracy. The matched E001–E004 comparison found no significant difference under parameter-free cosine or validation-selected supervised VideoQA. This result tests the role of reconstruction regularization; it does not replace a reconstruction-only control for estimating the contribution of semantic teacher supervision.
+The following are five separate experiments, not sub-experiments or arms of one experiment. E005 is the next registered experiment but has not yet been executed; the remaining four retain proposal identifiers until they pass the normal definition and validation gates. Stop the sequence when a result does not justify the next experiment.
 
-## Proposed Optimization Sequence
+#### `E005_QuestionOnlyMaxSegment`: Question-Only Maximum-Segment Localization
 
-1. **`P009` — Segment and frame sampling**
-   - Test shorter segments, overlapping segments, and additional frames as separate one-factor conditions.
-   - Any changed frame assignments require new Notebook 22 and 23 shared artifact sets.
-2. **`P002` — Loss balance**
-   - Test increased semantic-loss weight if a finer tradeoff remains scientifically useful; `P001` semantic-only was completed as E004.
-3. **`P008` — Temporal pooling**
-   - Begin with mean-plus-max or mean-plus-standard-deviation pooling.
-   - Then test learned attention pooling at the frame and segment levels.
-4. **`P005` — Sequence-aware temporal encoding**
-   - Progress from temporal Conv1D to a GRU and then a Conv3D autoencoder.
-   - Conv3D is the leading larger architectural change because it learns spatial and temporal features jointly.
-5. **`P007` — Increased capacity**
-   - Test a wider latent, deeper residual frame encoder, or stronger semantic projection head.
-6. **`P003` / `P004` — Discriminative objectives**
-   - Test contrastive or ranking loss and hard-negative training after the representation bottlenecks are better understood.
+**Status:** Next registered experiment; not yet executed.
 
-Alternative teachers, cross-dataset evaluation, and compute-efficiency analysis (`P010`–`P012`) remain longer-term work.
+**Question:** Does selecting the single segment most relevant to the question outperform E000's question-independent whole-video mean?
 
-## Execution Rules
+Use existing frozen-CLIP segment embeddings. Select one segment using question-to-segment similarity, use that same segment for all five candidate answers, and keep the E000 records, text construction, scoring rule, and held-out protocol fixed.
 
-- Change one intended factor per retained experiment.
-- Select configurations and checkpoints using training and validation data only.
-- Keep the held-out test split frozen for final evaluation.
-- Reuse immutable upstream artifacts when frame assignments are unchanged.
-- Register every retained condition independently and record its exact lineage.
-- Use Notebook 28 only for read-only comparison of completed eligible experiments.
+**What it can establish:** A credible improvement over E000 would show that whole-video averaging suppresses useful local evidence and would justify testing aggregation across multiple relevant moments.
 
+#### `P014`: Question-Only Top-k Localization
+
+**Question:** Do several question-relevant segments provide more useful evidence than the single best segment?
+
+Average the top-k segments ranked only by question-to-segment similarity. Fix `k` using validation data before held-out evaluation; use the same selected segments for all five candidate answers.
+
+**Gate:** Run only if E005 supplies evidence that question-only localization is useful or reveals a specific single-segment limitation.
+
+#### `P015`: Question-and-Answer Localization
+
+**Question:** Does allowing each candidate answer to participate in segment selection improve on the best question-only localization method?
+
+Each question-answer candidate may select its own relevant segment set. Preserve the winning aggregation rule from E005 or P014 so that answer-aware selection is the intended changed factor.
+
+**Gate:** Run only if a question-only method improves on whole-video averaging. Report this separately because answer-aware selection is less diagnostically clean and may exploit candidate-specific correlations.
+
+#### `P016`: Student Localization Transfer
+
+**Question:** Does the best retained student representation preserve useful segment-level information that its whole-video aggregation conceals?
+
+Apply the winning parameter-free localization rule from E005, P014, or P015 to the best retained student, currently E003, without retraining it. Compare against the matched E003 whole-video aggregation under the same evaluation protocol.
+
+**Gate:** Run only after a frozen-CLIP localization rule has been selected. This experiment tests transfer to the student; it must not introduce a new localization rule at the same time.
+
+#### `P017`: Learned Question-Conditioned Attention
+
+**Question:** Does a trained localization mechanism add value beyond the best parameter-free selection rule?
+
+Train one question-conditioned attention mechanism while holding the underlying segment representations and downstream protocol fixed.
+
+**Gate:** Run only if parameter-free localization establishes that local segment evidence is useful but leaves a meaningful performance gap. Skip it when the parameter-free result is sufficient or when localization fails to improve the baseline.
+
+### Priority 2 — `P006`: Frame-Order Diagnostic
+
+**Question:** Does the retained student respond to temporal order, or is its representation effectively invariant to frame reversal and shuffling?
+
+**Why first:** This uses existing checkpoints and data, requires no retraining, and directly tests the unresolved temporal component of the research question.
+
+**Minimum condition:** Compare original, reversed, and deterministically shuffled frame order while keeping frames, preprocessing, checkpoint, and evaluation records identical.
+
+**Decision:**
+
+- If reversal and shuffling produce effectively identical representations or validation behavior, prioritize one lightweight sequence-aware encoder under P005.
+- If the existing model is already order-sensitive, avoid an unnecessary encoder rewrite and test a simpler pooling or objective change.
+
+### Concurrent Measurement — `P012`: Compute-Efficiency Baseline
+
+Record runtime, peak GPU memory, artifact storage, and inference throughput for E000 and the retained student while executing P006 and later experiments. This adds little incremental effort and provides the evidence needed to discuss whether student compression offers a practical benefit despite lower accuracy.
+
+P012 is a measurement lane, not an accuracy-optimization gate, and should not delay the next scientific experiment.
+
+### Conditional Scientific Control — Matched Reconstruction-Only Student
+
+Run a matched reconstruction-only Part 2 condition only if the final research claims require a causal estimate of semantic teacher supervision. Hold architecture, data, sampling, optimizer, seed, duration, and downstream evaluation fixed relative to E001 while removing semantic teacher loss.
+
+This is high scientific value but high compute cost. It should not block optimization work when the project goal is performance improvement rather than causal attribution.
+
+### Priority 3 — One Evidence-Selected Temporal Change
+
+Choose exactly one condition from P005 or P008 based on P006. Do not run both automatically.
+
+#### `P005-A`: Lightweight Sequence-Aware Encoder
+
+Use one modest temporal Conv1D block while holding the frame encoder, latent width, loss, optimizer, frame assignments, and evaluation protocol fixed. This is preferred when P006 shows order blindness.
+
+Do not begin with a GRU or Conv3D model. Those are higher-effort follow-ups that require positive evidence from the smaller sequence-aware condition.
+
+#### `P008-A`: Simple Alternative Pooling
+
+Test one precisely defined pooling rule, such as mean-plus-max followed by a fixed-width projection, while holding the frame encoder and output dimension fixed. This is preferred when P006 shows useful order sensitivity but aggregation appears weak.
+
+Attention pooling is a separate later condition; frame-level and segment-level attention must not be introduced together.
+
+### Priority 4 — `P003`: Label-Free Contrastive Distillation
+
+Test one contrastive or ranking objective that uses matched student/teacher video pairs and in-batch negatives without introducing NExT-QA answer labels into representation training.
+
+**Why here:** It directly targets the large teacher gap and negative separation while preserving the project's unlabeled-video premise. It is more promising than a generic loss-weight sweep because it changes the learning signal rather than only rescaling the E001 objective.
+
+### Priority 5 — `P007`: Single Capacity Probe
+
+Test one moderate latent-width increase while holding depth, semantic head, objective, data, and temporal aggregation fixed.
+
+This answers whether the 256-dimensional bottleneck is limiting the student. A deeper residual encoder and a stronger semantic head are separate proposals and should proceed only if the width probe supplies supporting evidence.
+
+### Priority 6 — `P009`: Targeted Sampling Pilot
+
+Run a development-scale test of exactly one sampling change: either more frames, shorter segments, or overlap. Do not combine them.
+
+Sampling changes require new Notebook 22 and 23 shared artifact sets, so they carry substantially higher preparation and storage cost. Promote a condition to a full run only after it passes a prespecified validation gate.
+
+### Priority 7 — Larger Follow-Ups
+
+Consider a GRU, attention pooling, deeper encoder, or Conv3D model only after a lower-cost predecessor produces a credible improvement. Each architecture must be a separate experiment with one intended factor changed.
+
+## Decision Flow
+
+```mermaid
+flowchart TD
+    START["CARC development smoke test"] --> E005["E005 question-only maximum segment<br/>Existing CLIP embeddings"]
+    E005 --> LOC1{"Improvement or specific<br/>single-segment limitation?"}
+    LOC1 -- "Yes" --> P014["P014 question-only top-k<br/>Fixed k before held-out evaluation"]
+    LOC1 -- "No" --> P006["P006 frame-order diagnostic<br/>No retraining"]
+    P014 --> LOC2{"Question-only localization<br/>beats whole-video mean?"}
+    LOC2 -- "Yes" --> P015["P015 question-and-answer localization<br/>Candidate-specific selection"]
+    LOC2 -- "No" --> P006
+    P015 --> P016["P016 transfer winning rule<br/>to retained E003 student"]
+    P016 --> LOC3{"Local evidence useful and<br/>meaningful gap remains?"}
+    LOC3 -- "Yes" --> P017["P017 learned question-conditioned attention"]
+    LOC3 -- "No" --> P006
+    P017 --> P006
+    P006 --> ORDER{"Meaningful order sensitivity?"}
+    ORDER -- "No" --> P005["P005-A temporal Conv1D<br/>One lightweight sequence change"]
+    ORDER -- "Yes" --> P008["P008-A simple pooling<br/>Fixed output width"]
+    P005 --> GATE1{"Pass validation gate?"}
+    P008 --> GATE1
+    GATE1 -- "No" --> P003["P003 label-free contrastive distillation"]
+    GATE1 -- "Yes" --> FULL1["Complete retained run and Notebook 28 comparison"]
+    FULL1 --> P003
+    P003 --> GATE2{"Credible validation improvement?"}
+    GATE2 -- "Yes" --> FULL2["Complete retained run and Notebook 28 comparison"]
+    GATE2 -- "No" --> P007["P007 one latent-width probe"]
+    FULL2 --> P007
+    P007 --> P009["P009 one development-scale sampling change"]
+    P012["P012 efficiency measurements"] -. "record alongside every run" .-> E005
+    P012 -.-> P006
+    P012 -.-> P005
+    P012 -.-> P008
+    P012 -.-> P003
+```
+
+## Proposals to Park
+
+| Proposal | Current disposition | Reason |
+|---|---|---|
+| `P002` — Semantic-loss weight sweep | Park unless training diagnostics show a gradient-scale imbalance | E004 found no material downstream change even when reconstruction weight was reduced to zero, so an undirected intermediate sweep has low expected return. |
+| `P004` — Hard-negative answer training | Park pending a leakage-free definition | Using incorrect NExT-QA answers during representation training would introduce task supervision and change the scientific premise. |
+| GRU and Conv3D variants of `P005` | Park behind P005-A | High implementation and compute cost without evidence that a smaller order-sensitive model helps. |
+| Multiple simultaneous `P007` capacity changes | Do not run | Wider latent, deeper encoder, and stronger semantic head test different hypotheses and cannot be interpreted when combined. |
+| Full `P009` sampling grid | Do not run initially | It requires multiple new shared artifact sets and can consume substantial compute before identifying whether sampling is limiting performance. |
+| `P010` — Alternative teacher or ensemble | Long-term | Tests teacher dependence and adds major artifact-generation cost; it does not isolate the current student bottleneck. |
+| `P011` — Cross-dataset evaluation | Long-term | Valuable for generalization after an improved student exists, but unlikely to improve the present model. |
+
+## Promotion and Stopping Rules
+
+Every proposed condition must pass the following gates:
+
+1. **Definition gate:** State one hypothesis, one intended changed factor, matched controls, source lineage, and primary validation criterion.
+2. **Development gate:** Verify correctness, artifact compatibility, resource feasibility, and expected directional behavior without consulting held-out test results.
+3. **Validation gate:** Decide in advance what result justifies a full retained run. Do not promote a condition merely because one exploratory metric improved.
+4. **Full-run gate:** Assign the next available `E###` identity, execute the complete permitted scope, and preserve immutable artifacts and fingerprints.
+5. **Evaluation gate:** Use the same Notebook 27 protocol and report both parameter-free and validation-selected supervised results where applicable.
+6. **Comparison gate:** Rerun Notebook 28 read-only and label prespecified comparisons separately from exploratory comparisons.
+7. **Stopping rule:** Retire a branch after a well-controlled condition fails its validation gate unless the failure exposes a specific, testable implementation or modeling limitation.
+
+## Recommended Near-Term Sequence
+
+1. Validate the updated notebooks on CARC at development scope.
+2. Execute E005 question-only maximum-segment localization using existing frozen-CLIP segment embeddings, and begin P012 efficiency measurement alongside it.
+3. Execute P014 question-only top-k localization only if E005 supplies positive evidence or exposes a specific single-segment limitation.
+4. Execute P015 question-and-answer localization only if question-only localization improves on E000's whole-video mean.
+5. Execute P016 once to apply the winning parameter-free localization rule to the retained E003 student.
+6. Execute P017 learned attention only if local segment evidence is useful and a meaningful gap remains after parameter-free localization.
+7. Execute P006 frame-order diagnostics using existing retained checkpoints.
+8. Decide whether a matched reconstruction-only control is required for the final scientific claim.
+9. Select either P005-A or P008-A from the P006 result.
+10. Test one label-free P003 contrastive-distillation condition.
+11. Test one P007 latent-width condition only if the teacher gap remains unexplained.
+12. Test one P009 sampling condition at development scale only after the lower-cost conditions.
+13. Keep P002, P004, larger temporal architectures, P010, and P011 parked until evidence specifically justifies them.
+
+This order first tests whether existing segment-level evidence is being lost through question-independent averaging, then examines temporal sensitivity and focused representation improvements. It postpones changes that require new shared artifact sets, retraining, or major architecture work.
