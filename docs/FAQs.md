@@ -98,7 +98,7 @@ Development mode uses deterministic subsets for inexpensive debugging and valida
 
 ### Can the notebooks be run out of order?
 
-Normally, no. Notebooks 21–23 create the shared inputs. Student experiments follow `24 → 25 → 26 → 27`. The reserved E000 frozen-CLIP baseline begins at Notebook 27 because it uses shared CLIP artifacts directly. Notebook 28 can then examine all eligible completed experiments. A later producing notebook may run independently only when all applicable upstream artifacts, manifests, and fingerprints are present and compatible.
+Normally, no. Notebooks 21–23 create the shared inputs. Student experiments follow `24 → 25 → 26 → 27`. Frozen-CLIP experiments such as E000 and E005 begin at Notebook 27 because they use shared CLIP artifacts directly. Notebook 28 can then examine all eligible completed experiments. A later producing notebook may run independently only when all applicable upstream artifacts, manifests, and fingerprints are present and compatible.
 
 ### Are preflight cells still required?
 
@@ -126,7 +126,7 @@ Persistent writes require explicit authorization and a validated full-dataset ru
 
 ### Where can I find the latest conclusions?
 
-See [Results and Insights](Results_and_Insights.md). The matched E000–E004 Notebook 28 comparison is complete. Frozen CLIP reached 46.75%, E003's total-loss-selected student reached 37.42%, E004's semantic-only student reached 35.54%, E001's semantic-selected student reached 35.45%, and the E002 student latent reached 34.28% with their validation-selected supervised methods. E001 remained better than E003 under parameter-free cosine, so the checkpoint-selection conclusion depends on the downstream interface. E001 and E004 were statistically indistinguishable under both retained interfaces, so removing reconstruction loss did not materially change held-out VideoQA.
+See [Results and Insights](Results_and_Insights.md). The matched E000–E005 Notebook 28 comparison is complete. Frozen CLIP reached 46.75%, E005 question-only maximum-segment CLIP reached 45.82%, E003's total-loss-selected student reached 37.42%, E004's semantic-only student reached 35.54%, E001's semantic-selected student reached 35.45%, and the E002 student latent reached 34.28% with their validation-selected supervised methods. E005 and E000 were statistically indistinguishable under both retained interfaces, so hard single-segment localization did not reliably improve overall accuracy.
 
 ---
 
@@ -346,7 +346,7 @@ Not necessarily. Renaming presentation labels does not invalidate already verifi
 
 ### What does Notebook 27 do?
 
-[Notebook 27](27_Representation_VideoQA.md) evaluates representation-based VideoQA using an explicitly selected latent or semantic video representation. It adapts the Part 1 Notebook 07 evaluation approach while enforcing Part 2 experiment manifests, representation identities, validation-only method selection, frozen test prediction, and test-authorization rules.
+[Notebook 27](27_Representation_VideoQA.md) evaluates representation-based VideoQA using an explicitly selected latent, semantic, or frozen-CLIP video representation. It can also select one existing CLIP segment per question. It adapts the Part 1 Notebook 07 evaluation approach while enforcing Part 2 experiment manifests, representation identities, validation-only method selection, frozen test prediction, and test-authorization rules.
 
 ### Why must Notebook 27 identify latent and semantic representations explicitly?
 
@@ -362,7 +362,7 @@ Only after the experiment configuration, selected model, representation family, 
 
 ### Does Notebook 27 evaluate one experiment or all experiments?
 
-One experiment at a time. A conventional student run writes metrics tied to its Notebook 25 representation fingerprints. A derived run such as E002 may register a new experiment while referencing a verified immutable representation from its source experiment. The reserved E000 run creates the frozen-CLIP experiment directly from shared Notebook 21 and 23 artifacts. Notebook 28 later discovers and compares all eligible completed forms.
+One experiment at a time. A conventional student run writes metrics tied to its Notebook 25 representation fingerprints. A derived run such as E002 may register a new experiment while referencing a verified immutable representation from its source experiment. E000 and E005 create frozen-CLIP experiments directly from shared Notebook 21 and 23 artifacts. Notebook 28 later discovers and compares all eligible completed forms.
 
 ---
 

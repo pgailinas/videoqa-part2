@@ -1,6 +1,6 @@
 # Experiment Naming Standard
 
-An experiment is one uniquely identified scientific condition with its own canonical artifacts and lifecycle manifest. Newly trained student experiments normally begin with Notebook 24 and proceed through Notebook 27. A derived experiment may begin later when it records verified lineage to an immutable source artifact. The reserved frozen-CLIP reference, `E000_CLIPBaseline`, begins in Notebook 27 because it consumes shared CLIP representations directly. Notebook 28 is a read-only examination of every eligible registered experiment and is not an experiment stage.
+An experiment is one uniquely identified scientific condition with its own canonical artifacts and lifecycle manifest. Newly trained student experiments normally begin with Notebook 24 and proceed through Notebook 27. A derived experiment may begin later when it records verified lineage to an immutable source artifact. Frozen-CLIP conditions such as `E000_CLIPBaseline` and `E005_QuestionOnlyMaxSegment` begin in Notebook 27 because they consume shared CLIP representations directly. Notebook 28 is a read-only examination of every eligible registered experiment and is not an experiment stage.
 
 | Element | Format | Example |
 |---|---|---|
@@ -50,8 +50,9 @@ The inventory distinguishes assigned experiment IDs from planned conditions and 
 | `E002` | `E002_StudentLatent` | Evaluates E001's unconstrained 256-dimensional internal video latent. Comparison with E001 separates information retained internally from information exposed by the CLIP-compatible semantic head. | Notebook 27 using verified E001 Notebook 25 lineage | Complete |
 | `E003` | `E003_TotalLossSelection` | Evaluates the retained epoch-2 checkpoint selected by minimum validation total loss. Comparison with E001 isolates the downstream value of semantic checkpoint selection while holding the original training run fixed. | Notebooks 25–27 using verified E001 Notebook 24 lineage | Complete |
 | `E004` | `E004_SemanticOnly` | Removes reconstruction loss while retaining semantic teacher supervision. Comparison with E001 tests whether reconstruction regularizes semantic learning or competes with it under the matched Part 2 protocol. | Notebooks 24–27 | Complete |
+| `E005` | `E005_QuestionOnlyMaxSegment` | Replaces E000's question-independent whole-video mean with the single CLIP segment most similar to a pure question embedding. It tests hard question-conditioned localization without video re-encoding or student training. | Notebook 27 using verified Notebook 21 and 23 shared artifacts | Complete |
 
-E000 through E004 are assigned immutable identities with completed manifests and registry entries. Remaining planned names become immutable when their manifests and registry entries are created. Derived experiments must record their source experiment, source stage, source artifact or checkpoint fingerprint, and the exact factor changed. They must not copy upstream artifacts in a way that obscures their lineage.
+E000 through E005 are assigned immutable identities with completed manifests and registry entries. Remaining planned names become immutable when their manifests and registry entries are created. Derived experiments must record their source experiment, source stage, source artifact or checkpoint fingerprint, and the exact factor changed. They must not copy upstream artifacts in a way that obscures their lineage.
 
 ### Future Proposal Identifiers
 
@@ -69,6 +70,10 @@ E000 through E004 are assigned immutable identities with completed manifests and
 | `P010` | Alternative teacher or ensemble | Determines whether the findings are specific to the selected CLIP teacher. |
 | `P011` | Cross-dataset evaluation | Tests whether the learned representations generalize beyond NExT-QA. |
 | `P012` | Compute-efficiency comparison | Quantifies accuracy, runtime, storage, and inference cost relative to frozen CLIP. |
+| `P014` | Question-only top-k localization | Tests whether averaging several question-relevant segments recovers context discarded by E005's single-segment rule. |
+| `P015` | Question-and-answer localization | Tests candidate-specific segment selection after a question-only localization rule succeeds. |
+| `P016` | Student localization transfer | Applies the winning parameter-free localization rule to the retained E003 student without retraining it. |
+| `P017` | Learned question-conditioned attention | Tests whether trained attention improves upon parameter-free segment selection. |
 
 Proposal identifiers may be reordered, combined, or retired without affecting the experiment registry. When a proposal is approved for retained execution, it receives the next available `E###` identifier rather than reusing its `P###` number.
 

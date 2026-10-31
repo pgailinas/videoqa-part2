@@ -74,7 +74,7 @@ Part 2 uses coordinated text, video, student-training, and evaluation workflows.
   <img src="images/overview/overview_pipeline.png" width="1000" alt="ECE 551 Part 2 overview showing NExT-QA inputs, notebook dependencies, and execution paths">
 </a>
 
-Dashed arrows show external NExT-QA input data, dotted arrows show artifacts passed between notebooks, and solid arrows show notebook execution paths. Notebook 21 independently creates the shared CLIP text representations. Notebooks 22 and 23 prepare the aligned video inventory and frozen CLIP video representations. From those common inputs, the project supports a direct CLIP baseline, a derived student-latent evaluation, and a student-semantic workflow that includes training, representation generation, and semantic evaluation. Notebook 27 produces the held-out VideoQA results, and Notebook 28 performs the final read-only comparison of eligible methods and experiments.
+Dashed arrows show external NExT-QA input data, dotted arrows show artifacts passed between notebooks, and solid arrows show notebook execution paths. Notebook 21 independently creates the shared CLIP text representations. Notebooks 22 and 23 prepare the aligned video inventory and frozen CLIP segment and video representations. From those common inputs, the project supports whole-video and question-localized frozen-CLIP evaluation, a derived student-latent evaluation, and a student-semantic workflow that includes training, representation generation, and semantic evaluation. Notebook 27 produces the held-out VideoQA results, and Notebook 28 performs the final read-only comparison of eligible methods and experiments.
 
 | Notebook | Purpose |
 |---|---|
@@ -84,13 +84,14 @@ Dashed arrows show external NExT-QA input data, dotted arrows show artifacts pas
 | **24 – Train Teacher-Student Autoencoder** | Train every configured epoch, retain checkpoints, and select the student using the experiment's validation criterion. |
 | **25 – Validate Student Representations** | Generate, aggregate, validate, fingerprint, and save student representations for one experiment. |
 | **26 – Semantic Recognition Evaluation** | Generate semantic benchmark diagnostics for one experiment. |
-| **27 – Representation VideoQA** | Generate and persist held-out NExT-QA results for an existing student experiment, a lineage-verified derived representation experiment, or the reserved E000 frozen-CLIP baseline. |
+| **27 – Representation VideoQA** | Generate and persist held-out NExT-QA results for an existing student experiment, a lineage-verified derived representation experiment, or a frozen-CLIP whole-video or question-localized condition. |
 | **28 – Analyze Results** | Read, validate, and compare every eligible registered experiment without writing artifacts or lifecycle state. |
 
 The principal workflow sequences are:
 
 ```text
 CLIP baseline:    21 + (22 → 23) → 27 → 28
+CLIP localization: 21 + (22 → 23) → 27 → 28
 Derived latent:   21 + (22 → 23 → 24 → 25) → 27 → 28
 Student semantic: 21 + (22 → 23 → 24 → 25 → 26) → 27 → 28
 ```
@@ -104,6 +105,7 @@ The experimental program treats each retained condition as a separately register
 | Experiment type | Purpose |
 |---|---|
 | Frozen-CLIP baseline (`E000`) | Establish the matched reference under the identical Part 2 VideoQA protocol. |
+| Question-localized frozen CLIP (`E005`) | Test whether selecting question-relevant segment vectors improves upon question-independent whole-video pooling. |
 | Student-latent evaluation (`E002`) | Measure task information retained in E001's internal latent independently of its semantic projection interface. |
 | Total-loss checkpoint selection | Select a trained student using validation total loss. |
 | Semantic checkpoint selection | Select a trained student using validation semantic criteria. |

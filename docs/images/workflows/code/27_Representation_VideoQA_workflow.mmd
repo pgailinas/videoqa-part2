@@ -8,7 +8,7 @@ flowchart TD
 
 subgraph INPUTS[" "]
     A["<b>External Assets</b><br/>NExT-QA train.csv<br/>NExT-QA val.csv<br/>NExT-QA test.csv"]
-    B["<b>Upstream Artifacts</b><br/>clip_text_representations.csv<br/>clip_video_representations.csv<br/>student_video_latent_representations.csv<br/>student_video_semantic_representations.csv"]
+    B["<b>Upstream Artifacts</b><br/>clip_text_representations.csv<br/>clip_video_representations.csv<br/>clip_video_segment_representations.csv<br/>student_video_latent_representations.csv<br/>student_video_semantic_representations.csv"]
     C["<b>Lifecycle</b><br/>shared_artifact_manifest.json (Notebook 21)<br/>shared_artifact_manifest.json (Notebook 23)<br/>student_representation_manifest.csv<br/>semantic_evaluation_manifest.csv<br/>shared_artifact_registry.json<br/>experiment_manifest.json<br/>experiment_registry.json"]
     D["<b>Controls</b><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
 end
@@ -18,6 +18,7 @@ subgraph PROCESSING["​ "]
     F["Validate Applicable Sources, Lifecycle States, Manifests and Fingerprints"]
     G["Select Development or Full VideoQA Scope"]
     H["Align Train, Validation and Test QA Records with Representations"]
+    H2["For Question Localization: Encode Pure Questions and Select One Existing Segment per Question"]
     I["Validate Representation Families, Dimensions and Split Coverage"]
     J["Construct Candidate-Level<br/>Representation Datasets"]
     K["Build Grouped Five-Choice<br/>QA Samples"]
@@ -45,6 +46,8 @@ E --> F
 F --> G
 G --> H
 H --> I
+H -. "Question localization only" .-> H2
+H2 --> I
 I --> J
 J --> K
 
@@ -78,7 +81,7 @@ classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
 classDef jsonNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 
 class A,B,C,D inputNode
-class E,F,G,H,I,J,K,L,M,N,O,P,Q,R processNode
+class E,F,G,H,H2,I,J,K,L,M,N,O,P,Q,R processNode
 class S,T outputNode
 class U jsonNode
 

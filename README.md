@@ -4,7 +4,7 @@ This repository contains the second phase of an ECE 551 Video Question Answering
 
 ## Project Status
 
-The shared full-dataset pipeline through Notebook 23 is implemented and validated. `E001_SemanticSelection` completed the student pipeline through Notebook 27, the matched `E000_CLIPBaseline` completed Notebook 27 directly from shared CLIP artifacts, `E002_StudentLatent` completed Notebook 27 through verified reuse of E001's Notebook 25 latent representation, `E003_TotalLossSelection` completed Notebooks 25–27 from E001's verified epoch-2 checkpoint, and `E004_SemanticOnly` completed the full student pipeline with reconstruction loss removed. Notebook 28 discovers and compares all eligible registered experiments without writing artifacts or changing lifecycle state.
+The shared full-dataset pipeline through Notebook 23 is implemented and validated. `E001_SemanticSelection` completed the student pipeline through Notebook 27, the matched `E000_CLIPBaseline` completed Notebook 27 directly from shared CLIP artifacts, `E002_StudentLatent` completed Notebook 27 through verified reuse of E001's Notebook 25 latent representation, `E003_TotalLossSelection` completed Notebooks 25–27 from E001's verified epoch-2 checkpoint, `E004_SemanticOnly` completed the full student pipeline with reconstruction loss removed, and `E005_QuestionOnlyMaxSegment` completed Notebook 27 using question-selected shared CLIP segment vectors. Notebook 28 discovers and compares all eligible registered experiments without writing artifacts or changing lifecycle state.
 
 | Notebook | Purpose | Status |
 |---|---|---|
@@ -14,10 +14,10 @@ The shared full-dataset pipeline through Notebook 23 is implemented and validate
 | **24 — Train Teacher-Student Autoencoder** | Train and select the teacher-guided student model. | Full dataset complete |
 | **25 — Validate Student Representations** | Generate, aggregate, validate, and promote student representations. | E001, E003, and E004 full datasets complete and persisted |
 | **26 — Semantic Recognition Evaluation** | Compare semantic discrimination, retrieval, agreement, and embedding quality. | E001, E003, and E004 full evaluations complete and persisted |
-| **27 — Representation VideoQA** | Evaluate frozen representations on NExT-QA. | E000 through E004 full evaluations complete and persisted |
+| **27 — Representation VideoQA** | Evaluate frozen representations on NExT-QA. | E000 through E005 full evaluations complete and persisted |
 | **28 — Analyze Results** | Read and compare all eligible completed experiment results. | Read-only five-experiment video-clustered comparison complete |
 
-The current results demonstrate successful student training, CLIP-target imitation, complete student representation generation, semantic evaluation, and held-out VideoQA transfer. Under the identical 8,564-question protocol, frozen CLIP reached 46.75%, E003's total-loss-selected student reached 37.42%, E004's semantic-only student reached 35.54%, the E001 semantic-selected student reached 35.45%, and the E002 internal latent reached 34.28% with their validation-selected supervised methods. E004 and E001 were statistically indistinguishable under both parameter-free cosine and supervised `interaction`, so removing reconstruction loss did not materially improve or degrade held-out VideoQA in this matched comparison.
+The current results demonstrate successful student training, CLIP-target imitation, complete student representation generation, semantic evaluation, and held-out VideoQA transfer. Under the identical 8,564-question protocol, frozen CLIP reached 46.75%, E005 question-only maximum-segment CLIP reached 45.82%, E003's total-loss-selected student reached 37.42%, E004's semantic-only student reached 35.54%, the E001 semantic-selected student reached 35.45%, and the E002 internal latent reached 34.28% with their validation-selected supervised methods. E005 and E000 were statistically indistinguishable under both parameter-free cosine and supervised `interaction`; hard single-segment localization did not reliably improve overall accuracy.
 
 ## Research Question
 
@@ -87,7 +87,7 @@ Notebook 25 applied the selected epoch-10 model to the complete dataset and pers
 
 The full representation stage completed its required validation and promotion gates. Test representations were generated, but test diagnostics were intentionally withheld until the authorized Notebook 27 evaluation.
 
-Notebook 27 completed the same full train, validation, and test scope for E000 frozen-CLIP, E001 and E004 student-semantic, E002 student-latent, and E003 checkpoint-selection representations. E000, E001, E003, and E004 selected `interaction`; E002 selected `fusion_mlp`. Each method was selected on validation data before test prediction, and every completed stage passed artifact and lifecycle validation. Notebook 28 then compared all nine compatible retained method results in memory. Exact metrics and uncertainty are maintained in [Results and Insights](docs/Results_and_Insights.md).
+Notebook 27 completed the same full train, validation, and test scope for E000 frozen-CLIP, E005 question-localized frozen CLIP, E001 and E004 student-semantic, E002 student-latent, and E003 checkpoint-selection representations. E000, E001, E003, E004, and E005 selected `interaction`; E002 selected `fusion_mlp`. Each method was selected on validation data before test prediction, and every completed stage passed artifact and lifecycle validation. Notebook 28 then compared all eleven retained method results in memory and automatically reported every valid experiment pair. Exact metrics and uncertainty are maintained in [Results and Insights](docs/Results_and_Insights.md).
 
 Teacher agreement remains an imitation metric rather than independent semantic ground truth. E004 isolates removal of reconstruction loss while retaining semantic supervision; it is not a reconstruction-only control. Part 1 reconstruction-only results therefore remain historical context rather than a matched Part 2 estimate of teacher guidance. Matched representation-family evaluations remain necessary for direct Part 2 comparisons.
 
@@ -164,7 +164,7 @@ Changing data, frame assignments, preprocessing, architecture, loss weights, opt
 
 ## Colab and CARC Execution
 
-Notebooks 21–28 support explicit `colab` and `carc` execution. The platform-aware workflow has been exercised in Colab, including full E004 execution, and the CARC initialization paths have been statically validated; CARC runtime execution remains pending.
+Notebooks 21–28 support explicit `colab` and `carc` execution. The platform-aware workflow has been exercised in Colab through the full E005 evaluation and six-experiment Notebook 28 analysis, and the CARC initialization paths have been statically validated; CARC runtime execution remains pending.
 
 Every Step 0 cell selects `EXECUTION_PLATFORM`, `RUNTIME_ROOT`, `PERSISTENT_ROOT`, and `GITHUB_TOKEN_PATH` before the shared configuration is imported. Colab uses `/content`, Google Drive, and the `GITHUB_TOKEN` secret. CARC uses its scratch runtime root, mounted persistent filesystem, and protected token file. Both platforms preserve notebook-managed repository cloning and the same artifact, manifest, and experiment methodology.
 
@@ -190,6 +190,7 @@ The isolated persistent-storage root is organized into versioned shared sets and
 ├── experiments/E002_StudentLatent
 ├── experiments/E003_TotalLossSelection
 ├── experiments/E004_SemanticOnly
+├── experiments/E005_QuestionOnlyMaxSegment
 ├── experiments/<future_experiment>
 └── development/legacy_dev100
 ```

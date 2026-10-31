@@ -6,7 +6,7 @@ This roadmap orders future work by expected scientific or performance value rela
 
 The completed experiments establish that the student learns useful CLIP-compatible information, but the strongest retained student remains 9.33 percentage points below the matched frozen-CLIP baseline. Checkpoint selection affects direct cosine utility and supervised VideoQA differently, while removing reconstruction loss does not materially change downstream accuracy.
 
-The highest-return next step is not another full training sweep. It is a gated sequence of parameter-free question-conditioned localization experiments using existing segment embeddings, beginning with a single maximum-segment condition. These experiments directly test whether E000 is limited by collapsing every video to one question-independent mean vector. A cheap frame-order diagnostic and one evidence-selected temporal or objective change follow that sequence. Broad sampling grids, loss-weight sweeps, Conv3D development, alternative teachers, and cross-dataset work should remain parked until a cheaper experiment identifies a reason to run them.
+E005 has now completed the first parameter-free localization test using existing segment embeddings. Hard selection of one question-relevant segment produced a small, nonsignificant parameter-free gain and a small, nonsignificant supervised decline relative to E000. The highest-return next step is therefore P014 top-k localization, which directly tests whether retaining several relevant segments recovers context discarded by E005. A cheap frame-order diagnostic and one evidence-selected temporal or objective change follow that test.
 
 ## What the Completed Experiments Established
 
@@ -19,6 +19,7 @@ The word *established* below means supported under the matched Part 2 protocol. 
 | 3 | `E002_StudentLatent` | E001 internal 256-dimensional latent | **34.28%** | Showed that most of E001's supervised VideoQA capability is already present in the internal latent. E001's 1.17-point advantage did not remain significant after Holm correction (`p_adjusted = 0.121776`). |
 | 4 | `E003_TotalLossSelection` | E001 epoch-2 minimum-total-loss checkpoint | **37.42%** | Established that checkpoint choice is interface-dependent: epoch 2 improves supervised VideoQA by 1.97 points, while epoch 10 remains 1.05 points better for parameter-free cosine. |
 | 5 | `E004_SemanticOnly` | Semantic supervision with reconstruction loss removed | **35.54%** | Established that reconstruction loss neither materially helped nor harmed held-out VideoQA under the matched E001/E004 comparison. It did not test a reconstruction-only student. |
+| 6 | `E005_QuestionOnlyMaxSegment` | Frozen CLIP with question-only maximum-segment selection | **45.82%** | Showed that hard single-segment localization does not significantly improve overall accuracy: parameter-free cosine rose 0.44 points, while supervised accuracy fell 0.93 points relative to E000. |
 
 ```mermaid
 flowchart TD
@@ -27,12 +28,14 @@ flowchart TD
     E002["3 — E002 internal latent<br/>34.28%: most student utility already internal"]
     E003["4 — E003 total-loss checkpoint<br/>37.42%: selection depends on evaluation interface"]
     E004["5 — E004 semantic-only<br/>35.54%: reconstruction removal had no material effect"]
+    E005["6 — E005 question-only max segment<br/>45.82%: hard localization did not improve overall accuracy"]
 
     E000 --> GAP["Student-to-teacher gap established"]
     E001 --> GAP
     E001 --> E002
     E001 --> E003
     E001 --> E004
+    E000 --> E005
 ```
 
 ## Current Scientific Position
@@ -41,6 +44,7 @@ flowchart TD
 - The 90%-retention target is 42.1%, the 95%-retention target is 44.4%, and parity is 46.75%.
 - Direct semantic alignment and supervised downstream utility must continue to be reported separately because they favor different checkpoints.
 - E004 closes the reconstruction-regularization question, but not the causal question of whether semantic teacher supervision improves over a matched reconstruction-only Part 2 student.
+- E005 ranks first under parameter-free cosine at 42.62%, but its 0.44-point advantage over E000 is not significant; its supervised result is 0.93 points below E000 and also not significant.
 - The present evidence does not justify a broad hyperparameter or architecture sweep.
 
 ## Best-Return Execution Plan
@@ -51,17 +55,17 @@ Before registering a new scientific condition, run initialization and developmen
 
 ### Priority 1 — Question-Conditioned Localization
 
-The following are five separate experiments, not sub-experiments or arms of one experiment. E005 is the next registered experiment but has not yet been executed; the remaining four retain proposal identifiers until they pass the normal definition and validation gates. Stop the sequence when a result does not justify the next experiment.
+The following are five separate experiments, not sub-experiments or arms of one experiment. E005 is complete; the remaining four retain proposal identifiers until they pass the normal definition and validation gates. Stop the sequence when a result does not justify the next experiment.
 
 #### `E005_QuestionOnlyMaxSegment`: Question-Only Maximum-Segment Localization
 
-**Status:** Next registered experiment; not yet executed.
+**Status:** Complete.
 
 **Question:** Does selecting the single segment most relevant to the question outperform E000's question-independent whole-video mean?
 
 Use existing frozen-CLIP segment embeddings. Select one segment using question-to-segment similarity, use that same segment for all five candidate answers, and keep the E000 records, text construction, scoring rule, and held-out protocol fixed.
 
-**What it can establish:** A credible improvement over E000 would show that whole-video averaging suppresses useful local evidence and would justify testing aggregation across multiple relevant moments.
+**Result:** Parameter-free cosine reached 42.62%, 0.44 points above E000, while supervised `interaction` reached 45.82%, 0.93 points below E000. Neither paired effect was significant after Holm correction. The result identifies a specific limitation: selecting one segment can discard context useful to supervised fusion.
 
 #### `P014`: Question-Only Top-k Localization
 
@@ -69,7 +73,7 @@ Use existing frozen-CLIP segment embeddings. Select one segment using question-t
 
 Average the top-k segments ranked only by question-to-segment similarity. Fix `k` using validation data before held-out evaluation; use the same selected segments for all five candidate answers.
 
-**Gate:** Run only if E005 supplies evidence that question-only localization is useful or reveals a specific single-segment limitation.
+**Gate:** Satisfied. E005 changed predictions and slightly improved parameter-free cosine, but its supervised decline indicates that the single-segment rule may discard useful context. P014 is the next recommended experiment.
 
 #### `P015`: Question-and-Answer Localization
 
@@ -162,10 +166,7 @@ Consider a GRU, attention pooling, deeper encoder, or Conv3D model only after a 
 
 ```mermaid
 flowchart TD
-    START["CARC development smoke test"] --> E005["E005 question-only maximum segment<br/>Existing CLIP embeddings"]
-    E005 --> LOC1{"Improvement or specific<br/>single-segment limitation?"}
-    LOC1 -- "Yes" --> P014["P014 question-only top-k<br/>Fixed k before held-out evaluation"]
-    LOC1 -- "No" --> P006["P006 frame-order diagnostic<br/>No retraining"]
+    E005["E005 complete<br/>Hard single-segment localization did not improve overall accuracy"] --> P014["P014 question-only top-k<br/>Retain several relevant segments"]
     P014 --> LOC2{"Question-only localization<br/>beats whole-video mean?"}
     LOC2 -- "Yes" --> P015["P015 question-and-answer localization<br/>Candidate-specific selection"]
     LOC2 -- "No" --> P006
@@ -174,7 +175,7 @@ flowchart TD
     LOC3 -- "Yes" --> P017["P017 learned question-conditioned attention"]
     LOC3 -- "No" --> P006
     P017 --> P006
-    P006 --> ORDER{"Meaningful order sensitivity?"}
+    P006["P006 frame-order diagnostic<br/>No retraining"] --> ORDER{"Meaningful order sensitivity?"}
     ORDER -- "No" --> P005["P005-A temporal Conv1D<br/>One lightweight sequence change"]
     ORDER -- "Yes" --> P008["P008-A simple pooling<br/>Fixed output width"]
     P005 --> GATE1{"Pass validation gate?"}
@@ -187,7 +188,7 @@ flowchart TD
     GATE2 -- "No" --> P007["P007 one latent-width probe"]
     FULL2 --> P007
     P007 --> P009["P009 one development-scale sampling change"]
-    P012["P012 efficiency measurements"] -. "record alongside every run" .-> E005
+    P012["P012 efficiency measurements"] -. "record alongside every run" .-> P014
     P012 -.-> P006
     P012 -.-> P005
     P012 -.-> P008
@@ -220,18 +221,17 @@ Every proposed condition must pass the following gates:
 
 ## Recommended Near-Term Sequence
 
-1. Validate the updated notebooks on CARC at development scope.
-2. Execute E005 question-only maximum-segment localization using existing frozen-CLIP segment embeddings, and begin P012 efficiency measurement alongside it.
-3. Execute P014 question-only top-k localization only if E005 supplies positive evidence or exposes a specific single-segment limitation.
-4. Execute P015 question-and-answer localization only if question-only localization improves on E000's whole-video mean.
-5. Execute P016 once to apply the winning parameter-free localization rule to the retained E003 student.
-6. Execute P017 learned attention only if local segment evidence is useful and a meaningful gap remains after parameter-free localization.
-7. Execute P006 frame-order diagnostics using existing retained checkpoints.
-8. Decide whether a matched reconstruction-only control is required for the final scientific claim.
-9. Select either P005-A or P008-A from the P006 result.
-10. Test one label-free P003 contrastive-distillation condition.
-11. Test one P007 latent-width condition only if the teacher gap remains unexplained.
-12. Test one P009 sampling condition at development scale only after the lower-cost conditions.
-13. Keep P002, P004, larger temporal architectures, P010, and P011 parked until evidence specifically justifies them.
+1. Define P014 as one question-only top-k condition with `k` fixed using validation data before held-out evaluation.
+2. Execute P015 question-and-answer localization only if P014 improves on E000's whole-video mean.
+3. Execute P016 once to apply the winning parameter-free localization rule to the retained E003 student.
+4. Execute P017 learned attention only if local segment evidence is useful and a meaningful gap remains after parameter-free localization.
+5. Execute P006 frame-order diagnostics using existing retained checkpoints.
+6. Begin P012 efficiency measurement and retain it for all later runs.
+7. Decide whether a matched reconstruction-only control is required for the final scientific claim.
+8. Select either P005-A or P008-A from the P006 result.
+9. Test one label-free P003 contrastive-distillation condition.
+10. Test one P007 latent-width condition only if the teacher gap remains unexplained.
+11. Test one P009 sampling condition at development scale only after the lower-cost conditions.
+12. Keep P002, P004, larger temporal architectures, P010, and P011 parked until evidence specifically justifies them.
 
 This order first tests whether existing segment-level evidence is being lost through question-independent averaging, then examines temporal sensitivity and focused representation improvements. It postpones changes that require new shared artifact sets, retraining, or major architecture work.
