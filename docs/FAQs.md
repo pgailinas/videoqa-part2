@@ -28,6 +28,28 @@ Yes. Part 2 recreates or verifies its required data and artifacts locally. Compl
 
 The teacher is a frozen pretrained CLIP vision encoder. The student is a smaller convolutional autoencoder with a 256-dimensional internal latent representation and a separate 512-dimensional normalized semantic head trained to approximate the CLIP target.
 
+### Do frozen CLIP and the student use the same video segmentation?
+
+Yes. Both use the same Notebook 22 six-second, non-overlapping segment records and the same eight ordered frame indices per segment resolved by Notebook 23. The student is trained against CLIP's segment-level targets, and both pipelines later mean-pool segment representations into one video-level vector. The current student gap is therefore not caused by teacher/student segmentation mismatch.
+
+### What is E007, and why does it use three-second segments instead of frame reversal?
+
+The current student independently encodes frames and then arithmetic-mean-pools the frame latents within each segment. Its video representation also mean-pools segment representations. Reversing or shuffling either order cannot change those means, so a reversal experiment has a predetermined null result and would not test a live uncertainty.
+
+`E007_CLIPThreeSecondSegments` changes the shared segment duration and matching non-overlapping stride from six seconds to three seconds while retaining eight frames per segment and every other E000 setting. It tests whether useful temporal detail is being lost before representation learning. Frozen CLIP is evaluated first because this requires new Notebook 22–23 artifacts but no student retraining. A matched three-second student becomes a separate later experiment only if E007 significantly improves on E000 under the prespecified primary comparison. Three seconds is tested before two seconds because it approximately doubles, rather than triples, the present segment and frame-processing volume.
+
+### Which notebooks and platforms does E007 use?
+
+Notebook 22 runs in Colab to create and publish the three-second segment set. Notebook 23 performs the GPU-intensive CLIP generation on CARC using local scratch and the read-only Google Drive mirror, then its checksum-verified final files are promoted through Colab. Notebook 27 runs in Colab to create the E007 experiment artifacts. Notebook 28 performs the read-only E000-versus-E007 comparison and may run on either platform. Notebook 21 is reused unchanged; Notebooks 24–26 are not part of this frozen-CLIP experiment.
+
+### How does E007 avoid overwriting the six-second artifacts?
+
+The existing Notebook 22 and 23 `set_001` directories and E000–E006 experiment directories remain immutable. E007 is expected to use new producer-local Notebook 22 and 23 `set_002` artifact sets, subject to an unused-ID registry preflight, and a new `experiments/E007_CLIPThreeSecondSegments/` directory. Notebook 22 and 23 local outputs and checkpoints must also be scoped beneath the new artifact-set ID. Completed files are checksum-verified before manifests are created, and the shared and experiment registries receive new entries rather than replacement entries.
+
+### What determines whether a three-second student experiment follows E007?
+
+E007 must exceed E000 on the primary validation-selected supervised comparison, the paired 95% video-clustered interval must exclude zero, and the Holm-adjusted cluster-permutation `p` value must be below 0.05. If that gate fails, the project does not retrain the student on three-second segments and does not automatically proceed to two-second segments.
+
 ### Does teacher agreement prove semantic correctness?
 
 No. Teacher agreement measures how closely the student imitates frozen CLIP. It does not prove that either model correctly understands the video, and it can reproduce the teacher’s errors or limitations. Candidate discrimination, retrieval, and VideoQA provide additional evidence.
@@ -126,7 +148,7 @@ Persistent writes require explicit authorization and a validated full-dataset ru
 
 ### Where can I find the latest conclusions?
 
-See [Results and Insights](Results_and_Insights.md). The matched E000–E005 Notebook 28 comparison is complete. Frozen CLIP reached 46.75%, E005 question-only maximum-segment CLIP reached 45.82%, E003's total-loss-selected student reached 37.42%, E004's semantic-only student reached 35.54%, E001's semantic-selected student reached 35.45%, and the E002 student latent reached 34.28% with their validation-selected supervised methods. E005 and E000 were statistically indistinguishable under both retained interfaces, so hard single-segment localization did not reliably improve overall accuracy.
+See the [Experiment Roadmap](Experiment_Roadmap.md) for the latest completed comparison and its effect on execution order, and [Results and Insights](Results_and_Insights.md) for the detailed retained evidence. The matched E000–E006 Notebook 28 analysis is complete. Frozen CLIP reached 46.75%, E006 question-only top-2 CLIP reached 46.57%, E005 question-only maximum-segment CLIP reached 45.82%, E003's total-loss-selected student reached 37.42%, E004's semantic-only student reached 35.54%, E001's semantic-selected student reached 35.45%, and the E002 student latent reached 34.28% with their validation-selected supervised methods. E006 recovered most of E005's supervised loss, but E000, E005, and E006 remained statistically indistinguishable in the prespecified localization comparisons.
 
 ---
 
