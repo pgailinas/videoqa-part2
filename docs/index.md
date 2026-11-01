@@ -19,7 +19,7 @@ The project uses a teacher-student learning framework:
 
 The student-training videos do not require additional manual annotation. However, CLIP acquired semantic knowledge through prior image-text training, so its generated embeddings are treated as supervisory targets rather than independent ground truth.
 
-> **Project status:** Active experimentation. See [Results and Insights](Results_and_Insights.md) for execution status, measured outcomes, and current downstream readiness.
+> **Project status:** Eight experiments (`E000`–`E007`) are complete. E007 found no benefit from replacing six-second frozen-CLIP segments with three-second segments, so the localization and denser-sampling branches are closed. See [Results and Insights](Results_and_Insights.md) for measured outcomes and [Experiment Roadmap](Experiment_Roadmap.md) for the next controlled condition.
 
 ## Research Question
 
@@ -41,7 +41,9 @@ The project does not claim unrestricted natural-language description of arbitrar
 
 Measured outcomes, completed-run summaries, artifact counts, selected checkpoints, interpretation, and downstream readiness are maintained exclusively on the [Results and Insights page](Results_and_Insights.md).
 
-Notebooks 21–28 support explicit Colab and CARC initialization. Their platform-aware paths have been runtime-validated in Colab; the CARC paths are implemented and statically validated but remain pending their first CARC execution.
+Notebooks 21–28 support explicit Colab and CARC initialization. Their platform-aware paths have been runtime-validated in Colab. CARC runtime validation is complete for the full Notebook 23 E007 generation path and the Notebook 24 development reference run; other notebook paths retain the platform status recorded on their individual description pages.
+
+The current matched reference remains `E000_CLIPBaseline` at 46.75% held-out supervised VideoQA accuracy. E007 reached 46.47% after doubling segment density with three-second non-overlapping windows, and the paired adjusted comparison was nonsignificant. The result rules out segment duration alone, under whole-video mean pooling, as the next supported bottleneck.
 
 ## Training Objective
 
@@ -105,13 +107,13 @@ The experimental program treats each retained condition as a separately register
 | Experiment type | Purpose |
 |---|---|
 | Frozen-CLIP baseline (`E000`) | Establish the matched reference under the identical Part 2 VideoQA protocol. |
-| Question-localized frozen CLIP (`E005`) | Test whether selecting question-relevant segment vectors improves upon question-independent whole-video pooling. |
+| Question-localized frozen CLIP (`E005`–`E006`) | Test whether selecting one or two question-relevant segment vectors improves upon question-independent whole-video pooling. |
 | Student-latent evaluation (`E002`) | Measure task information retained in E001's internal latent independently of its semantic projection interface. |
 | Total-loss checkpoint selection | Select a trained student using validation total loss. |
 | Semantic checkpoint selection | Select a trained student using validation semantic criteria. |
 | Reconstruction-only student | Establish a matched student experiment without semantic teacher loss. |
 | Reconstruction-loss ablation | Measure whether reconstruction supports generalization or information retention. |
-| Controlled sampling comparison | Evaluate segment duration and frame-sampling policies. |
+| Controlled sampling comparison | E007 completed the three-second duration test without improving E000; denser sampling follow-ups are parked. |
 | Temporal-objective experiment | Test whether explicit temporal supervision improves order-sensitive measures. |
 | Alternative student architecture | Evaluate additional architectural complexity only when justified by earlier experiments. |
 

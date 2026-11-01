@@ -30,25 +30,25 @@ The teacher is a frozen pretrained CLIP vision encoder. The student is a smaller
 
 ### Do frozen CLIP and the student use the same video segmentation?
 
-Yes. Both use the same Notebook 22 six-second, non-overlapping segment records and the same eight ordered frame indices per segment resolved by Notebook 23. The student is trained against CLIP's segment-level targets, and both pipelines later mean-pool segment representations into one video-level vector. The current student gap is therefore not caused by teacher/student segmentation mismatch.
+Yes for the matched student experiments and E000 reference. E000–E006 use Notebook 22 and 23 `set_001`: the same six-second, non-overlapping segment records and eight ordered frame indices per segment. The student is trained against CLIP's matched segment-level targets, and both pipelines later mean-pool segment representations into one video-level vector. E007 is a separate frozen-CLIP sampling experiment that uses three-second `set_002` artifacts; no student was trained on those segments because E007 did not pass its improvement gate.
 
 ### What is E007, and why does it use three-second segments instead of frame reversal?
 
 The current student independently encodes frames and then arithmetic-mean-pools the frame latents within each segment. Its video representation also mean-pools segment representations. Reversing or shuffling either order cannot change those means, so a reversal experiment has a predetermined null result and would not test a live uncertainty.
 
-`E007_CLIPThreeSecondSegments` changes the shared segment duration and matching non-overlapping stride from six seconds to three seconds while retaining eight frames per segment and every other E000 setting. It tests whether useful temporal detail is being lost before representation learning. Frozen CLIP is evaluated first because this requires new Notebook 22–23 artifacts but no student retraining. A matched three-second student becomes a separate later experiment only if E007 significantly improves on E000 under the prespecified primary comparison. Three seconds is tested before two seconds because it approximately doubles, rather than triples, the present segment and frame-processing volume.
+`E007_CLIPThreeSecondSegments` changed the shared segment duration and matching non-overlapping stride from six seconds to three seconds while retaining eight frames per segment and every other E000 setting. It tested whether useful temporal detail was being lost before representation learning. E007 reached 46.47% supervised accuracy versus 46.75% for E000 and 42.15% parameter-free accuracy versus 42.18% for E000. The prespecified paired comparison was nonsignificant after Holm correction, so the experiment did not justify a matched three-second student or an automatic two-second condition. Frame reversal remains uninformative for the current model because arithmetic mean pooling is permutation-invariant.
 
 ### Which notebooks and platforms does E007 use?
 
-Notebook 22 runs in Colab to create and publish the three-second segment set. Notebook 23 performs the GPU-intensive CLIP generation on CARC using local scratch and the read-only Google Drive mirror, then its checksum-verified final files are promoted through Colab. Notebook 27 runs in Colab to create the E007 experiment artifacts. Notebook 28 performs the read-only E000-versus-E007 comparison and may run on either platform. Notebook 21 is reused unchanged; Notebooks 24–26 are not part of this frozen-CLIP experiment.
+Notebook 22 ran in Colab and published the three-second segment `set_002`. Notebook 23 performed full GPU-intensive CLIP generation on CARC using local scratch and the read-only Google Drive mirror; its checksum-verified files were then promoted through Colab. Notebook 27 created the E007 experiment artifacts in Colab, and Notebook 28 completed the read-only E000-versus-E007 comparison in Colab. Notebook 21 was reused unchanged; Notebooks 24–26 were not part of this frozen-CLIP experiment.
 
 ### How does E007 avoid overwriting the six-second artifacts?
 
-The existing Notebook 22 and 23 `set_001` directories and E000–E006 experiment directories remain immutable. E007 is expected to use new producer-local Notebook 22 and 23 `set_002` artifact sets, subject to an unused-ID registry preflight, and a new `experiments/E007_CLIPThreeSecondSegments/` directory. Notebook 22 and 23 local outputs and checkpoints must also be scoped beneath the new artifact-set ID. Completed files are checksum-verified before manifests are created, and the shared and experiment registries receive new entries rather than replacement entries.
+The existing Notebook 22 and 23 `set_001` directories and E000–E006 experiment directories remain immutable. E007 created producer-local Notebook 22 and 23 `set_002` artifact sets after unused-ID preflight and created only `experiments/E007_CLIPThreeSecondSegments/`. Notebook 22 and 23 local outputs and checkpoints were scoped beneath `set_002`. Completed files were checksum-verified before manifests were created, and the shared and experiment registries received new entries rather than replacement entries.
 
 ### What determines whether a three-second student experiment follows E007?
 
-E007 must exceed E000 on the primary validation-selected supervised comparison, the paired 95% video-clustered interval must exclude zero, and the Holm-adjusted cluster-permutation `p` value must be below 0.05. If that gate fails, the project does not retrain the student on three-second segments and does not automatically proceed to two-second segments.
+The prespecified gate required E007 to exceed E000 on the primary validation-selected supervised comparison, the paired 95% video-clustered interval to exclude zero in E007's favor, and the Holm-adjusted cluster-permutation `p` value to be below 0.05. E007 was instead 0.28 percentage points lower and had `p_adjusted = 1.0`. The gate failed, so the project will not retrain the student on three-second segments and will not automatically proceed to two-second segments.
 
 ### Does teacher agreement prove semantic correctness?
 
@@ -120,7 +120,7 @@ Development mode uses deterministic subsets for inexpensive debugging and valida
 
 ### Can the notebooks be run out of order?
 
-Normally, no. Notebooks 21–23 create the shared inputs. Student experiments follow `24 → 25 → 26 → 27`. Frozen-CLIP experiments such as E000 and E005 begin at Notebook 27 because they use shared CLIP artifacts directly. Notebook 28 can then examine all eligible completed experiments. A later producing notebook may run independently only when all applicable upstream artifacts, manifests, and fingerprints are present and compatible.
+Normally, no. Notebooks 21–23 create the shared inputs. Student experiments follow `24 → 25 → 26 → 27`. Frozen-CLIP experiments such as E000 and E005–E007 begin at Notebook 27 because they use shared CLIP artifacts directly. Notebook 28 can then examine all eligible completed experiments. A later producing notebook may run independently only when all applicable upstream artifacts, manifests, and fingerprints are present and compatible.
 
 ### Are preflight cells still required?
 
@@ -140,7 +140,7 @@ Notebooks 21–28 explicitly support `colab` and `carc`. Colab uses `/content`, 
 
 ### Does CARC support mean the notebooks have been run on CARC?
 
-Not yet. The CARC initialization paths are implemented and statically validated. The platform-aware notebooks have been runtime-validated in Colab; documentation should not describe them as CARC-runtime-validated until each relevant path completes successfully on CARC.
+CARC runtime validation is now complete for the full Notebook 23 E007 generation path and for the Notebook 24 development reference run. Notebook 23 generated 80,065 three-second segment representations for 5,440 videos on CARC without the prior odd-geometry scaler warnings, completed 55 checkpoint shards, and passed all artifact validation gates before Colab promotion. This does not imply that every notebook and every full experiment path has run on CARC; each notebook's description records its own platform status.
 
 ### When are persistent writes allowed?
 
@@ -148,7 +148,7 @@ Persistent writes require explicit authorization and a validated full-dataset ru
 
 ### Where can I find the latest conclusions?
 
-See the [Experiment Roadmap](Experiment_Roadmap.md) for the latest completed comparison and its effect on execution order, and [Results and Insights](Results_and_Insights.md) for the detailed retained evidence. The matched E000–E006 Notebook 28 analysis is complete. Frozen CLIP reached 46.75%, E006 question-only top-2 CLIP reached 46.57%, E005 question-only maximum-segment CLIP reached 45.82%, E003's total-loss-selected student reached 37.42%, E004's semantic-only student reached 35.54%, E001's semantic-selected student reached 35.45%, and the E002 student latent reached 34.28% with their validation-selected supervised methods. E006 recovered most of E005's supervised loss, but E000, E005, and E006 remained statistically indistinguishable in the prespecified localization comparisons.
+See the [Experiment Roadmap](Experiment_Roadmap.md) for the latest completed comparison and its effect on execution order, and [Results and Insights](Results_and_Insights.md) for the detailed retained evidence. The matched E000–E007 Notebook 28 analysis is complete. Frozen CLIP reached 46.75%, E006 question-only top-2 CLIP reached 46.57%, E007 three-second CLIP reached 46.47%, E005 question-only maximum-segment CLIP reached 45.82%, E003's total-loss-selected student reached 37.42%, E004's semantic-only student reached 35.54%, E001's semantic-selected student reached 35.45%, and the E002 student latent reached 34.28% with their validation-selected supervised methods. E005–E007 did not significantly improve on E000, so the localization and denser-sampling branches are closed.
 
 ---
 
@@ -368,7 +368,7 @@ Not necessarily. Renaming presentation labels does not invalidate already verifi
 
 ### What does Notebook 27 do?
 
-[Notebook 27](27_Representation_VideoQA.md) evaluates representation-based VideoQA using an explicitly selected latent, semantic, or frozen-CLIP video representation. It can also select one existing CLIP segment per question. It adapts the Part 1 Notebook 07 evaluation approach while enforcing Part 2 experiment manifests, representation identities, validation-only method selection, frozen test prediction, and test-authorization rules.
+[Notebook 27](27_Representation_VideoQA.md) evaluates representation-based VideoQA using an explicitly selected latent, semantic, or frozen-CLIP video representation. It can also select one existing CLIP segment per question or average a configured number of top-ranked segments. It adapts the Part 1 Notebook 07 evaluation approach while enforcing Part 2 experiment manifests, representation identities, validation-only method selection, frozen test prediction, and test-authorization rules.
 
 ### Why must Notebook 27 identify latent and semantic representations explicitly?
 
@@ -384,7 +384,7 @@ Only after the experiment configuration, selected model, representation family, 
 
 ### Does Notebook 27 evaluate one experiment or all experiments?
 
-One experiment at a time. A conventional student run writes metrics tied to its Notebook 25 representation fingerprints. A derived run such as E002 may register a new experiment while referencing a verified immutable representation from its source experiment. E000 and E005 create frozen-CLIP experiments directly from shared Notebook 21 and 23 artifacts. Notebook 28 later discovers and compares all eligible completed forms.
+One experiment at a time. A conventional student run writes metrics tied to its Notebook 25 representation fingerprints. A derived run such as E002 may register a new experiment while referencing a verified immutable representation from its source experiment. E000 and E005–E007 create frozen-CLIP experiments directly from shared Notebook 21 and 23 artifacts. Notebook 28 later discovers and compares all eligible completed forms.
 
 ---
 

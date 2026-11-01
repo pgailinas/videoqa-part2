@@ -15,7 +15,7 @@ has_toc: false
 
 > **Implementation status:** Complete. Notebook 23 implements frame-aligned CLIP video representation generation, validation, resumable checkpointing, and immutable shared artifact sets.
 
-> **Execution-platform status:** Colab development execution was revalidated after the platform update; CARC initialization is implemented and statically validated, pending its first CARC execution.
+> **Execution-platform status:** Notebook 23 completed full E007 `set_002` generation on CARC for 5,440 videos and 80,065 three-second segments. The run completed 55 checkpoint shards, passed all representation validations without odd-geometry scaler warnings, and promoted its checksum-verified final artifacts through Colab. Colab development execution remains validated for the standard path.
 
 ## 1. Purpose
 

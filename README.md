@@ -4,7 +4,7 @@ This repository contains the second phase of an ECE 551 Video Question Answering
 
 ## Project Status
 
-The shared full-dataset pipeline through Notebook 23 is implemented and validated. `E001_SemanticSelection` completed the student pipeline through Notebook 27, the matched `E000_CLIPBaseline` completed Notebook 27 directly from shared CLIP artifacts, `E002_StudentLatent` completed Notebook 27 through verified reuse of E001's Notebook 25 latent representation, `E003_TotalLossSelection` completed Notebooks 25–27 from E001's verified epoch-2 checkpoint, `E004_SemanticOnly` completed the full student pipeline with reconstruction loss removed, and `E005_QuestionOnlyMaxSegment` completed Notebook 27 using question-selected shared CLIP segment vectors. Notebook 28 discovers and compares all eligible registered experiments without writing artifacts or changing lifecycle state.
+The shared full-dataset pipeline through Notebook 23 is implemented and validated. `E001_SemanticSelection` completed the student pipeline through Notebook 27, the matched `E000_CLIPBaseline` completed Notebook 27 directly from shared CLIP artifacts, `E002_StudentLatent` completed Notebook 27 through verified reuse of E001's Notebook 25 latent representation, `E003_TotalLossSelection` completed Notebooks 25–27 from E001's verified epoch-2 checkpoint, and `E004_SemanticOnly` completed the full student pipeline with reconstruction loss removed. The frozen-CLIP experiments `E005_QuestionOnlyMaxSegment`, `E006_QuestionOnlyTop2Segments`, and `E007_CLIPThreeSecondSegments` also completed Notebook 27. Notebook 28 discovers and compares all eligible registered experiments without writing artifacts or changing lifecycle state.
 
 | Notebook | Purpose | Status |
 |---|---|---|
@@ -14,10 +14,10 @@ The shared full-dataset pipeline through Notebook 23 is implemented and validate
 | **24 — Train Teacher-Student Autoencoder** | Train and select the teacher-guided student model. | Full dataset complete |
 | **25 — Validate Student Representations** | Generate, aggregate, validate, and promote student representations. | E001, E003, and E004 full datasets complete and persisted |
 | **26 — Semantic Recognition Evaluation** | Compare semantic discrimination, retrieval, agreement, and embedding quality. | E001, E003, and E004 full evaluations complete and persisted |
-| **27 — Representation VideoQA** | Evaluate frozen representations on NExT-QA. | E000 through E005 full evaluations complete and persisted |
-| **28 — Analyze Results** | Read and compare all eligible completed experiment results. | Read-only five-experiment video-clustered comparison complete |
+| **27 — Representation VideoQA** | Evaluate frozen representations on NExT-QA. | E000 through E007 full evaluations complete and persisted |
+| **28 — Analyze Results** | Read and compare all eligible completed experiment results. | Read-only eight-experiment, fifteen-method video-clustered comparison complete |
 
-The current results demonstrate successful student training, CLIP-target imitation, complete student representation generation, semantic evaluation, and held-out VideoQA transfer. Under the identical 8,564-question protocol, frozen CLIP reached 46.75%, E005 question-only maximum-segment CLIP reached 45.82%, E003's total-loss-selected student reached 37.42%, E004's semantic-only student reached 35.54%, the E001 semantic-selected student reached 35.45%, and the E002 internal latent reached 34.28% with their validation-selected supervised methods. E005 and E000 were statistically indistinguishable under both parameter-free cosine and supervised `interaction`; hard single-segment localization did not reliably improve overall accuracy.
+The current results demonstrate successful student training, CLIP-target imitation, complete student representation generation, semantic evaluation, and held-out VideoQA transfer. Under the identical 8,564-question protocol, frozen CLIP reached 46.75%, E006 question-only top-2 CLIP reached 46.57%, E007 three-second CLIP reached 46.47%, E005 question-only maximum-segment CLIP reached 45.82%, E003's total-loss-selected student reached 37.42%, E004's semantic-only student reached 35.54%, the E001 semantic-selected student reached 35.45%, and the E002 internal latent reached 34.28% with their validation-selected supervised methods. E005–E007 were statistically indistinguishable from E000 in their prespecified comparisons; neither question-only localization nor three-second segmentation reliably improved overall accuracy.
 
 ## Research Question
 
@@ -54,8 +54,10 @@ CLIP is not executed or fine-tuned during student training. Notebook 23 generate
 | NExT-QA videos | 5,440 |
 | NExT-QA annotations | 47,692 |
 | CLIP question-answer representations | 238,460 |
-| Video segments | 41,231 |
-| CLIP segment teacher representations | 41,231 |
+| Six-second video segments (`set_001`) | 41,231 |
+| Three-second video segments (`set_002`) | 80,065 |
+| Six-second CLIP segment teacher representations (`set_001`) | 41,231 |
+| Three-second CLIP segment representations (`set_002`) | 80,065 |
 | CLIP video representations | 5,440 |
 
 ### Selected E001 Teacher-Guided Student
@@ -87,7 +89,7 @@ Notebook 25 applied the selected epoch-10 model to the complete dataset and pers
 
 The full representation stage completed its required validation and promotion gates. Test representations were generated, but test diagnostics were intentionally withheld until the authorized Notebook 27 evaluation.
 
-Notebook 27 completed the same full train, validation, and test scope for E000 frozen-CLIP, E005 question-localized frozen CLIP, E001 and E004 student-semantic, E002 student-latent, and E003 checkpoint-selection representations. E000, E001, E003, E004, and E005 selected `interaction`; E002 selected `fusion_mlp`. Each method was selected on validation data before test prediction, and every completed stage passed artifact and lifecycle validation. Notebook 28 then compared all eleven retained method results in memory and automatically reported every valid experiment pair. Exact metrics and uncertainty are maintained in [Results and Insights](docs/Results_and_Insights.md).
+Notebook 27 completed the same full train, validation, and test scope for E000 frozen CLIP, E005 and E006 question-localized frozen CLIP, E007 three-second frozen CLIP, E001 and E004 student-semantic, E002 student-latent, and E003 checkpoint-selection representations. E000, E001, and E003–E007 selected `interaction`; E002 selected `fusion_mlp`. Each method was selected on validation data before test prediction, and every completed stage passed artifact and lifecycle validation. Notebook 28 then compared all fifteen retained method results across eight experiments in memory and reported 49 valid paired comparisons. Exact metrics and uncertainty are maintained in [Results and Insights](docs/Results_and_Insights.md).
 
 Teacher agreement remains an imitation metric rather than independent semantic ground truth. E004 isolates removal of reconstruction loss while retaining semantic supervision; it is not a reconstruction-only control. Part 1 reconstruction-only results therefore remain historical context rather than a matched Part 2 estimate of teacher guidance. Matched representation-family evaluations remain necessary for direct Part 2 comparisons.
 

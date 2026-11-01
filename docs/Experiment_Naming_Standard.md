@@ -51,8 +51,10 @@ The inventory distinguishes assigned experiment IDs from planned conditions and 
 | `E003` | `E003_TotalLossSelection` | Evaluates the retained epoch-2 checkpoint selected by minimum validation total loss. Comparison with E001 isolates the downstream value of semantic checkpoint selection while holding the original training run fixed. | Notebooks 25–27 using verified E001 Notebook 24 lineage | Complete |
 | `E004` | `E004_SemanticOnly` | Removes reconstruction loss while retaining semantic teacher supervision. Comparison with E001 tests whether reconstruction regularizes semantic learning or competes with it under the matched Part 2 protocol. | Notebooks 24–27 | Complete |
 | `E005` | `E005_QuestionOnlyMaxSegment` | Replaces E000's question-independent whole-video mean with the single CLIP segment most similar to a pure question embedding. It tests hard question-conditioned localization without video re-encoding or student training. | Notebook 27 using verified Notebook 21 and 23 shared artifacts | Complete |
+| `E006` | `E006_QuestionOnlyTop2Segments` | Averages the two CLIP segments most similar to each pure question. Comparison with E005 tests whether retaining more localized context recovers the loss from hard single-segment selection. | Notebook 27 using verified Notebook 21 and 23 `set_001` artifacts | Complete |
+| `E007` | `E007_CLIPThreeSecondSegments` | Replaces E000's six-second non-overlapping segments with three-second segments while retaining whole-video mean pooling. It tests whether finer input granularity preserves useful temporal evidence. | Notebooks 22, 23, and 27 using separately versioned `set_002` artifacts | Complete |
 
-E000 through E005 are assigned immutable identities with completed manifests and registry entries. Remaining planned names become immutable when their manifests and registry entries are created. Derived experiments must record their source experiment, source stage, source artifact or checkpoint fingerprint, and the exact factor changed. They must not copy upstream artifacts in a way that obscures their lineage.
+E000 through E007 are assigned immutable identities with completed manifests and registry entries. Remaining planned names become immutable when their manifests and registry entries are created. Derived experiments must record their source experiment, source stage, source artifact or checkpoint fingerprint, and the exact factor changed. They must not copy upstream artifacts in a way that obscures their lineage.
 
 ### Future Proposal Identifiers
 
@@ -63,14 +65,14 @@ E000 through E005 are assigned immutable identities with completed manifests and
 | `P003` | Contrastive or ranking objective | Tests whether direct candidate separation is more effective than cosine imitation alone. |
 | `P004` | Hard-negative training | Tests whether emphasizing difficult incorrect answers improves the negative answer margin. |
 | `P005` | Sequence-aware temporal encoder | Tests whether an order-sensitive architecture improves temporal and causal VideoQA. |
-| `P006` | Frame-order diagnostics | Measures behavior under original, reversed, and shuffled frame order. |
+| `P006` | Frame-order diagnostics | Parked for the current mean-pooled model because reversal and shuffling cannot change arithmetic frame or segment means. |
 | `P007` | Increased student capacity | Tests whether compression or limited capacity is the principal source of the CLIP gap. |
 | `P008` | Alternative temporal pooling | Compares mean pooling with attention, recurrent, or learned pooling while holding the frame encoder fixed. |
-| `P009` | Segment and frame-sampling study | Tests whether temporal coverage or sampling density limits representation quality. |
+| `P009` | Segment and frame-sampling study | First controlled condition completed as E007; three-second segmentation did not improve E000, so denser follow-ups are parked. |
 | `P010` | Alternative teacher or ensemble | Determines whether the findings are specific to the selected CLIP teacher. |
 | `P011` | Cross-dataset evaluation | Tests whether the learned representations generalize beyond NExT-QA. |
 | `P012` | Compute-efficiency comparison | Quantifies accuracy, runtime, storage, and inference cost relative to frozen CLIP. |
-| `P014` | Question-only top-k localization | Tests whether averaging several question-relevant segments recovers context discarded by E005's single-segment rule. |
+| `P014` | Question-only top-k localization | Completed as E006; top-2 averaging recovered most of E005's supervised loss but did not improve significantly on E000. |
 | `P015` | Question-and-answer localization | Tests candidate-specific segment selection after a question-only localization rule succeeds. |
 | `P016` | Student localization transfer | Applies the winning parameter-free localization rule to the retained E003 student without retraining it. |
 | `P017` | Learned question-conditioned attention | Tests whether trained attention improves upon parameter-free segment selection. |

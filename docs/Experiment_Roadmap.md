@@ -6,9 +6,9 @@ This roadmap orders future work by expected scientific or performance value rela
 
 The completed experiments establish that the student learns useful CLIP-compatible information, but the strongest retained student remains 9.33 percentage points below the matched frozen-CLIP baseline. Checkpoint selection affects direct cosine utility and supervised VideoQA differently, while removing reconstruction loss does not materially change downstream accuracy.
 
-E005 and E006 have now completed the question-only localization sequence. E006 recovered most of the supervised performance lost by E005, but neither top-1 nor top-2 localization improved significantly upon E000 whole-video averaging. The localization branch therefore stops at its prespecified gate.
+E005 and E006 completed the question-only localization sequence without a significant improvement upon E000 whole-video averaging. E007 then tested the next upstream question by replacing six-second segments with three-second non-overlapping segments. It reached 46.47% supervised accuracy versus 46.75% for E000 and 42.15% parameter-free accuracy versus 42.18% for E000; neither comparison supported an improvement. The localization and sampling branches therefore both stop at their prespecified gates.
 
-The next highest-return question is whether the current six-second segmentation discards useful temporal detail before either CLIP or the student can represent it. A frame-reversal experiment is not informative for the current student because it mean-pools frame latents within segments and mean-pools segment representations within videos; both operations are permutation-invariant. The next experiment is therefore `E007_CLIPThreeSecondSegments`, a three-second, non-overlapping frozen-CLIP baseline. It tests the value of finer temporal granularity before paying the substantially higher cost of retraining a matched student.
+The next highest-return live question is whether an order-sensitive student can exploit temporal relationships that the current independent frame encoder and arithmetic mean pooling necessarily discard. A frame-reversal experiment remains uninformative for the existing model because both frame and segment means are permutation-invariant. The next proposed controlled condition is therefore `P005-A`, one lightweight temporal Conv1D block on the retained six-second sampling scheme.
 
 ## What the Completed Experiments Established
 
@@ -23,6 +23,7 @@ The word *established* below means supported under the matched Part 2 protocol. 
 | 5 | `E004_SemanticOnly` | Semantic supervision with reconstruction loss removed | **35.54%** | Established that reconstruction loss neither materially helped nor harmed held-out VideoQA under the matched E001/E004 comparison. It did not test a reconstruction-only student. |
 | 6 | `E005_QuestionOnlyMaxSegment` | Frozen CLIP with question-only maximum-segment selection | **45.82%** | Showed that hard single-segment localization does not significantly improve overall accuracy: parameter-free cosine rose 0.44 points, while supervised accuracy fell 0.93 points relative to E000. |
 | 7 | `E006_QuestionOnlyTop2Segments` | Frozen CLIP with question-only top-2 segment averaging | **46.57%** | Showed that retaining a second relevant segment recovers most of E005's supervised loss, but remains statistically indistinguishable from both E005 and E000. |
+| 8 | `E007_CLIPThreeSecondSegments` | Frozen CLIP with three-second non-overlapping segments | **46.47%** | Showed that doubling segment density did not improve E000 under whole-video mean pooling; the sampling branch stops without a matched three-second student. |
 
 ```mermaid
 flowchart TD
@@ -33,6 +34,7 @@ flowchart TD
     E004["5 — E004 semantic-only<br/>35.54%: reconstruction removal had no material effect"]
     E005["6 — E005 question-only max segment<br/>45.82%: hard localization did not improve overall accuracy"]
     E006["7 — E006 question-only top-2<br/>46.57%: more context recovered, no significant gain"]
+    E007["8 — E007 three-second CLIP<br/>46.47%: denser sampling, no significant gain"]
 
     E000 --> GAP["Student-to-teacher gap established"]
     E001 --> GAP
@@ -41,6 +43,7 @@ flowchart TD
     E001 --> E004
     E000 --> E005
     E005 --> E006
+    E000 --> E007
 ```
 
 ## Current Scientific Position
@@ -51,7 +54,8 @@ flowchart TD
 - E004 closes the reconstruction-regularization question, but not the causal question of whether semantic teacher supervision improves over a matched reconstruction-only Part 2 student.
 - E005 ranks first under parameter-free cosine at 42.62%, but its 0.44-point advantage over E000 is not significant; its supervised result is 0.93 points below E000 and also not significant.
 - E006 reached 46.57% supervised accuracy, 0.75 points above E005 and 0.19 points below E000. Both differences are nonsignificant after correction. Its parameter-free result of 42.45% is also statistically tied with E005 and E000.
-- The current student already uses the same Notebook 22 segments and exact Notebook 23 frame assignments as frozen CLIP. The unresolved sampling question is therefore whether the shared six-second boundaries are too coarse, not whether teacher and student inputs are mismatched.
+- E007 reached 46.47% supervised accuracy, 0.28 points below E000, and 42.15% parameter-free accuracy, 0.02 points below E000. Both adjusted paired p-values were 1.0. Three-second segmentation therefore did not justify a matched student or a denser two-second follow-up.
+- The current student already uses the same Notebook 22 `set_001` segments and exact Notebook 23 frame assignments as the E000 frozen-CLIP reference. E007 ruled out six-second segment duration alone as the next supported bottleneck under whole-video mean pooling.
 - Reversing the current frame or segment order cannot diagnose temporal sensitivity: mean pooling makes the current representation mathematically invariant to those permutations.
 - The present evidence does not justify a broad hyperparameter or architecture sweep.
 
@@ -59,7 +63,7 @@ flowchart TD
 
 ### Prerequisite — Validate the CARC Workflow
 
-Before registering a new scientific condition, run initialization and development-scope smoke tests on CARC. This is platform validation, not a new experiment. It must not create new persistent experiment artifacts or change scientific settings.
+**Status:** Complete for the E007 generation path. Notebook 23 generated all 80,065 three-second segment representations for 5,440 videos on CARC, passed its full validation suite, and promoted checksum-verified artifacts through Colab. Notebook 24 also completed its CARC development reference run. Other notebooks remain platform-validated only to the extent recorded on their individual description pages.
 
 ### Priority 1 — Question-Conditioned Localization
 
@@ -111,25 +115,27 @@ Train one question-conditioned attention mechanism while holding the underlying 
 
 ### Priority 2 — `E007_CLIPThreeSecondSegments`
 
-**Status:** Defined; notebook implementation and execution pending.
+**Status:** Complete; primary gate not satisfied.
 
 **Question:** Does reducing the shared fixed-duration segmentation from six seconds to three seconds improve frozen-CLIP VideoQA by preserving finer temporal evidence?
 
-**Why this comes next:** The student and frozen CLIP already consume the same six-second segments and exact eight-frame assignments. E005 and E006 show that selecting fewer existing segments is not better than averaging the full set. The next unresolved upstream limitation is therefore whether each six-second segment is itself too coarse.
+**Why it was run:** The student and frozen CLIP already consumed the same six-second segments and exact eight-frame assignments. E005 and E006 showed that selecting fewer existing segments was not better than averaging the full set, leaving segment duration as the next unresolved upstream limitation.
 
 **Single intended change:** Reduce segment duration and matching non-overlapping stride from six seconds to three seconds. Duration and stride move together to preserve the existing no-overlap policy; they define one segmentation-scheme change.
 
 **Matched controls:** Keep eight uniformly sampled frames per segment, the frozen CLIP model and revision, frame and segment mean pooling, normalization, Notebook 21 `set_001` text representations, NExT-QA splits, downstream learned methods, optimization settings, random seed, held-out protocol, and statistical procedures fixed relative to E000.
 
-**Artifact lineage:** Notebook 22 creates a new three-second segment set, expected to be `set_002`; Notebook 23 consumes that exact set and creates a new CLIP-video set, also expected to be producer-local `set_002`. Both IDs must pass an unused-ID preflight before creation. Notebook 27 reads Notebook 21 text `set_001` and Notebook 23 video `set_002`, then creates only `experiments/E007_CLIPThreeSecondSegments/`. Local Notebook 22 and 23 output and checkpoint directories must also be scoped by artifact-set ID so scratch files from `set_001` cannot be replaced or reused.
+**Artifact lineage:** Notebook 22 created the immutable three-second segment `set_002`, containing 80,065 segments across 5,440 videos. Notebook 23 consumed that exact set on CARC, generated and validated the matching CLIP-video `set_002`, and promoted it through Colab. Notebook 27 reused Notebook 21 text `set_001` and created only `experiments/E007_CLIPThreeSecondSegments/`. The six-second `set_001` artifacts and E000–E006 experiment directories remained unchanged.
 
-**Execution platforms:** Run Notebook 22 in Colab to publish the new segment set. Run the GPU-intensive Notebook 23 generation on CARC with the Google Drive mirror read-only and all generated files and checkpoints in CARC scratch. Transfer the four checksum-verified final representation files to Colab and use an explicit promotion-only path to create the canonical Notebook 23 set, manifest, and registry entry. Run Notebook 27 in Colab so E007 is persisted through the established workflow. Notebook 28 remains read-only and may run on either platform.
+**Execution platforms:** Notebook 22 published the segment set in Colab. Notebook 23 completed the GPU-intensive full generation on CARC in approximately 85 minutes, after which the four checksum-verified representation files were promoted through the Colab-only path. Notebook 27 persisted E007 in Colab, and Notebook 28 completed the read-only eight-experiment comparison in Colab.
 
 **Primary comparison:** E000 whole-video frozen CLIP versus E007 three-second whole-video frozen CLIP under the validation-selected supervised interface. The matched parameter-free comparison is retained as secondary supporting evidence; all other compatible pairs remain exploratory.
 
 **Why three seconds before two seconds:** Three-second windows double the approximate segment and frame-processing volume relative to six seconds; two-second windows would roughly triple it. Three seconds is the lower-cost intermediate test and supplies a clear stopping gate before a denser condition is considered.
 
-**Gate:** Proceed to a separate matched three-second student experiment only if E007 exceeds E000 on the primary supervised comparison, the paired 95% video-clustered interval excludes zero, and the Holm-adjusted cluster-permutation `p` value is below 0.05. Otherwise stop this sampling branch: do not retrain the student and do not automatically proceed to two-second segments.
+**Result:** E007 selected `interaction` and reached 0.464736 supervised accuracy versus 0.467539 for E000, a difference of −0.002803 in E007's direction. The paired cluster-permutation p-value was 0.592681 and the prespecified Holm-adjusted value was 1.0. Parameter-free cosine was likewise nearly unchanged and slightly lower: 0.421532 for E007 versus 0.421766 for E000, with `p_adjusted = 1.0`.
+
+**Gate:** Not satisfied. E007 did not exceed E000, and the adjusted paired test was not significant. Stop the sampling branch: do not train a matched three-second student and do not automatically proceed to two-second segments, overlap, or another denser sampling condition.
 
 #### Why `P006` Frame Reversal Was Removed from the Execution Queue
 
@@ -139,7 +145,7 @@ Temporal order becomes experimentally meaningful only after an order-sensitive c
 
 ### Concurrent Measurement — `P012`: Compute-Efficiency Baseline
 
-Record runtime, peak GPU memory, artifact storage, and inference throughput for E000 and the retained student while executing E007 and later experiments. This adds little incremental effort and provides the evidence needed to discuss whether student compression offers a practical benefit despite lower accuracy.
+Record runtime, peak GPU memory, artifact storage, and inference throughput for E000 and the retained student during later experiments. E007 established a full Notebook 23 CARC generation time of approximately 85 minutes for 80,065 segment representations, but a complete matched efficiency comparison remains open.
 
 P012 is a measurement lane, not an accuracy-optimization gate, and should not delay the next scientific experiment.
 
@@ -151,9 +157,9 @@ This is high scientific value but high compute cost. It should not block optimiz
 
 ### Priority 3 — `P005-A`: Lightweight Sequence-Aware Encoder
 
-The implementation review already establishes that the current student is order-blind: independent frame encoding followed by arithmetic mean pooling cannot retain order. A separate reversal run is unnecessary. After the three-second sampling branch is resolved, test one modest temporal Conv1D block while holding the active segmentation, frame encoder, latent width, loss, optimizer, frame assignments, and evaluation protocol fixed.
+The implementation review establishes that the current student is order-blind: independent frame encoding followed by arithmetic mean pooling cannot retain order. A separate reversal run is unnecessary. E007 resolved the three-second sampling branch without improvement, so test one modest temporal Conv1D block while retaining the six-second `set_001` sampling scheme, frame encoder, latent width, loss, optimizer, frame assignments, and evaluation protocol.
 
-This follows the sampling test because E007 first asks whether useful evidence is absent from the current inputs; changing the student architecture first would make an improvement ambiguous between better temporal data and better temporal modeling.
+This now follows E007 because denser input segmentation did not improve frozen CLIP. A successful sequence-aware condition would therefore test temporal modeling rather than combine it with a sampling change.
 
 #### `P005-A`: Lightweight Sequence-Aware Encoder
 
@@ -181,7 +187,7 @@ This answers whether the 256-dimensional bottleneck is limiting the student. A d
 
 ### Priority 6 — Conditional Sampling Follow-Ups
 
-Consider two-second segments, overlap, or a different frames-per-segment value only after the three-second condition supplies evidence that denser temporal sampling is valuable. Each must be a separate experiment with one intended sampling change.
+**Status:** Parked. E007 did not supply evidence that denser temporal sampling is valuable. Do not proceed automatically to two-second segments, overlap, or a different frames-per-segment value. Any future revival requires a new hypothesis and prespecified gate rather than extension of the closed E007 branch.
 
 Sampling changes require new Notebook 22 and 23 shared artifact sets, so they carry substantially higher preparation and storage cost. Promote a condition to a full run only after it passes a prespecified validation gate.
 
@@ -195,11 +201,9 @@ Consider a GRU, attention pooling, deeper encoder, or Conv3D model only after a 
 flowchart TD
     E005["E005 complete<br/>Top-1 localization did not improve E000"] --> E006["E006 complete<br/>Top-2 recovered context but did not improve E000"]
     E006 --> STOPLOC["Stop localization branch<br/>P015–P017 gates not satisfied"]
-    STOPLOC --> E007["E007 three-second frozen-CLIP baseline<br/>Test finer input granularity first"]
-    E007 --> FINE{"Significant primary improvement<br/>over E000?"}
-    FINE -- "Yes" --> STUDENT3["Separate matched three-second student experiment"]
-    FINE -- "No" --> P005
-    STUDENT3 --> P005["P005-A temporal Conv1D<br/>One order-sensitive change"]
+    STOPLOC --> E007["E007 complete<br/>Three-second segmentation did not improve E000"]
+    E007 --> STOPSAMP["Stop sampling branch<br/>No three-second student or automatic two-second run"]
+    STOPSAMP --> P005["P005-A temporal Conv1D<br/>One order-sensitive change on six-second inputs"]
     P005 --> GATE1{"Pass validation gate?"}
     GATE1 -- "No" --> P003["P003 label-free contrastive distillation"]
     GATE1 -- "Yes" --> FULL1["Complete retained run and Notebook 28 comparison"]
@@ -208,9 +212,8 @@ flowchart TD
     GATE2 -- "Yes" --> FULL2["Complete retained run and Notebook 28 comparison"]
     GATE2 -- "No" --> P007["P007 one latent-width probe"]
     FULL2 --> P007
-    P007 --> LATER["Conditional two-second, overlap,<br/>or frames-per-segment experiment"]
-    P012["P012 efficiency measurements"] -. "record alongside every run" .-> E007
-    P012 -.-> P005
+    P007 --> LATER["Reassess parked proposals<br/>only with new supporting evidence"]
+    P012["P012 efficiency measurements"] -. "record alongside every run" .-> P005
     P012 -.-> P003
 ```
 
@@ -241,15 +244,12 @@ Every proposed condition must pass the following gates:
 
 ## Recommended Near-Term Sequence
 
-1. Implement E007 as one three-second, non-overlapping frozen-CLIP condition and generate new Notebook 22–23 artifact sets without modifying `set_001`.
-2. Compare E007 with E000 before retraining any student.
-3. Train one matched three-second student as a separate experiment only if the frozen-CLIP gate passes.
-4. Begin P012 efficiency measurement and retain it for all later runs.
-5. Test P005-A as one lightweight order-sensitive Conv1D condition after the active sampling scheme is selected.
-6. Test one label-free P003 contrastive-distillation condition.
-7. Decide whether a matched reconstruction-only control is required for the final scientific claim.
-8. Test one P007 latent-width condition only if the teacher gap remains unexplained.
-9. Consider one two-second, overlap, or frames-per-segment condition only if E007 passes its primary gate; never combine them.
-10. Keep P002, P004, P006, P008, larger temporal architectures, P010, P011, and P015–P017 parked until evidence specifically justifies them.
+1. Record E007 as a completed null result and keep the three-second student and denser sampling follow-ups closed.
+2. Begin P012 efficiency measurement and retain it for all later runs.
+3. Define P005-A as one lightweight order-sensitive Conv1D condition on the six-second `set_001` inputs.
+4. Test one label-free P003 contrastive-distillation condition after the P005-A gate is resolved.
+5. Decide whether a matched reconstruction-only control is required for the final scientific claim.
+6. Test one P007 latent-width condition only if the teacher gap remains unexplained.
+7. Keep two-second segmentation, overlap, frames-per-segment changes, P002, P004, P006, P008, larger temporal architectures, P010, P011, and P015–P017 parked until new evidence specifically justifies them.
 
-This order first closes the completed localization branch, then tests whether finer temporal evidence exists in the frozen teacher before incurring student-training cost. It evaluates the upstream sampling bottleneck before changing the architecture, uses a three-second midpoint before the more expensive two-second alternative, and rejects frame reversal because the current mean-pooled implementation is already known to be permutation-invariant.
+This order reflects the completed evidence: localization and denser three-second sampling did not improve E000, so the next controlled question moves from input granularity to order-sensitive temporal modeling. It retains the six-second inputs to isolate the architecture change and continues to reject frame reversal because the current mean-pooled implementation is mathematically permutation-invariant.

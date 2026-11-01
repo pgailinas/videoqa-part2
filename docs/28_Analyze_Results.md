@@ -15,7 +15,7 @@ has_toc: false
 
 > **Implementation status:** Complete. The read-only notebook validates conventional, baseline, and derived experiments, reconstructs complete held-out results, performs cluster-aware all-experiment analysis, and presents prespecified and exploratory comparisons without writing artifacts or updating lifecycle state. Execution outcomes are maintained in [Results and Insights](Results_and_Insights.md).
 
-> **Execution-platform status:** The platform-aware notebook completed the six-experiment E000–E005 read-only examination in Colab; CARC initialization is implemented and statically validated, pending its first CARC examination run.
+> **Execution-platform status:** The platform-aware notebook completed the eight-experiment E000–E007 read-only examination in Colab, analyzing fifteen retained method results and 49 paired comparisons. CARC initialization is implemented and statically validated, pending its first CARC examination run.
 
 ## 1. Purpose
 
@@ -62,8 +62,8 @@ Step 0 contains only read-only discovery and uncertainty controls. Canonical pat
 |---|---:|---|
 | `INCLUDE_EXPERIMENTS` | `()` | Discovers every registered experiment when empty or restricts examination to exact canonical names. |
 | `EXCLUDE_EXPERIMENTS` | `()` | Removes named experiments before eligibility validation. |
-| `PRIMARY_COMPARISONS` | E001/E003 and E000/E005 | Declares the checkpoint-selection and question-localization comparisons. |
-| `SECONDARY_COMPARISONS` | E000/E001, E000/E002, and E001/E002 | Declares supporting teacher-reference and representation-interface comparisons. |
+| `PRIMARY_COMPARISONS` | E001/E003, E000/E005, E005/E006, and E000/E007 | Declares the checkpoint-selection, localization, and segment-duration comparisons. |
+| `SECONDARY_COMPARISONS` | E000/E001, E000/E002, E000/E006, and E001/E002 | Declares supporting teacher-reference, localization-reference, and representation-interface comparisons. |
 | `REPORT_EXPLORATORY_ALL_PAIRS` | `True` | Displays every remaining compatible pair with an explicit exploratory label. |
 | `BOOTSTRAP_REPLICATES` | `2000` | Sets the replicate count for video-clustered accuracy and paired-difference intervals. |
 | `PERMUTATION_REPLICATES` | `5000` | Sets the replicate count for cluster-aware omnibus and paired sign-flip tests. |
