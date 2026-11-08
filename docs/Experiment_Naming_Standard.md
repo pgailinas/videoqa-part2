@@ -53,8 +53,9 @@ The inventory distinguishes assigned experiment IDs from planned conditions and 
 | `E005` | `E005_QuestionOnlyMaxSegment` | Replaces E000's question-independent whole-video mean with the single CLIP segment most similar to a pure question embedding. It tests hard question-conditioned localization without video re-encoding or student training. | Notebook 27 using verified Notebook 21 and 23 shared artifacts | Complete |
 | `E006` | `E006_QuestionOnlyTop2Segments` | Averages the two CLIP segments most similar to each pure question. Comparison with E005 tests whether retaining more localized context recovers the loss from hard single-segment selection. | Notebook 27 using verified Notebook 21 and 23 `set_001` artifacts | Complete |
 | `E007` | `E007_CLIPThreeSecondSegments` | Replaces E000's six-second non-overlapping segments with three-second segments while retaining whole-video mean pooling. It tests whether finer input granularity preserves useful temporal evidence. | Notebooks 22, 23, and 27 using separately versioned `set_002` artifacts | Complete |
+| `E008` | `E008_Conv3DAutoencoder` | Replaces independent Conv2D frame encoding and mean pooling with a clip-wise Conv3D teacher-student autoencoder while retaining the matched six-second inputs, teacher targets, losses, latent interfaces, splits, and evaluation protocol. | Notebooks 24–27; Colab pilot before full CARC training | Planned |
 
-E000 through E007 are assigned immutable identities with completed manifests and registry entries. Remaining planned names become immutable when their manifests and registry entries are created. Derived experiments must record their source experiment, source stage, source artifact or checkpoint fingerprint, and the exact factor changed. They must not copy upstream artifacts in a way that obscures their lineage.
+E000 through E007 are assigned immutable identities with completed manifests and registry entries. E008 is a specifically planned identity and becomes immutable when its manifest and registry entry are created. Remaining planned names become immutable when their manifests and registry entries are created. Derived experiments must record their source experiment, source stage, source artifact or checkpoint fingerprint, and the exact factor changed. They must not copy upstream artifacts in a way that obscures their lineage.
 
 ### Future Proposal Identifiers
 
@@ -64,7 +65,7 @@ E000 through E007 are assigned immutable identities with completed manifests and
 | `P002` | Semantic-loss weight sweep | Determines whether the present reconstruction-to-semantic balance contributes to the teacher-performance gap. |
 | `P003` | Contrastive or ranking objective | Tests whether direct candidate separation is more effective than cosine imitation alone. |
 | `P004` | Hard-negative training | Tests whether emphasizing difficult incorrect answers improves the negative answer margin. |
-| `P005` | Sequence-aware temporal encoder | Tests whether an order-sensitive architecture improves temporal and causal VideoQA. |
+| `P005` | Sequence-aware temporal encoder | Promoted to the planned `E008_Conv3DAutoencoder` condition, which tests whether joint clip-wise spatio-temporal encoding improves VideoQA. |
 | `P006` | Frame-order diagnostics | Parked for the current mean-pooled model because reversal and shuffling cannot change arithmetic frame or segment means. |
 | `P007` | Increased student capacity | Tests whether compression or limited capacity is the principal source of the CLIP gap. |
 | `P008` | Alternative temporal pooling | Compares mean pooling with attention, recurrent, or learned pooling while holding the frame encoder fixed. |

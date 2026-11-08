@@ -8,7 +8,7 @@ The completed experiments establish that the student learns useful CLIP-compatib
 
 E005 and E006 completed the question-only localization sequence without a significant improvement upon E000 whole-video averaging. E007 then tested the next upstream question by replacing six-second segments with three-second non-overlapping segments. It reached 46.47% supervised accuracy versus 46.75% for E000 and 42.15% parameter-free accuracy versus 42.18% for E000; neither comparison supported an improvement. The localization and sampling branches therefore both stop at their prespecified gates.
 
-The next highest-return live question is whether an order-sensitive student can exploit temporal relationships that the current independent frame encoder and arithmetic mean pooling necessarily discard. A frame-reversal experiment remains uninformative for the existing model because both frame and segment means are permutation-invariant. The next proposed controlled condition is therefore `P005-A`, one lightweight temporal Conv1D block on the retained six-second sampling scheme.
+The next highest-return live question is whether an order-sensitive student can exploit temporal relationships that the current independent frame encoder and arithmetic mean pooling necessarily discard. A frame-reversal experiment remains uninformative for the existing model because both frame and segment means are permutation-invariant. The next planned controlled condition is `E008_Conv3DAutoencoder`, a clip-wise Conv3D teacher-student autoencoder using the retained six-second sampling scheme. E008 will be validated first in Colab and then scaled to CARC only after its implementation and resource gates pass.
 
 ## What the Completed Experiments Established
 
@@ -155,17 +155,21 @@ Run a matched reconstruction-only Part 2 condition only if the final research cl
 
 This is high scientific value but high compute cost. It should not block optimization work when the project goal is performance improvement rather than causal attribution.
 
-### Priority 3 — `P005-A`: Lightweight Sequence-Aware Encoder
+### Priority 3 — `E008_Conv3DAutoencoder`
 
-The implementation review establishes that the current student is order-blind: independent frame encoding followed by arithmetic mean pooling cannot retain order. A separate reversal run is unnecessary. E007 resolved the three-second sampling branch without improvement, so test one modest temporal Conv1D block while retaining the six-second `set_001` sampling scheme, frame encoder, latent width, loss, optimizer, frame assignments, and evaluation protocol.
+**Status:** Planned; implementation has not started.
 
-This now follows E007 because denser input segmentation did not improve frozen CLIP. A successful sequence-aware condition would therefore test temporal modeling rather than combine it with a sampling change.
+**Question:** Does replacing independent Conv2D frame encoding and arithmetic mean pooling with joint Conv3D clip encoding improve teacher-guided segment representations and held-out VideoQA?
 
-#### `P005-A`: Lightweight Sequence-Aware Encoder
+**Single intended change:** Replace the current frame-wise Conv2D encoder/decoder and mean-pooled segment latent with a clip-wise Conv3D autoencoder. Preserve a 256-dimensional segment latent, a normalized 512-dimensional semantic output, and reconstruction of all eight input frames.
 
-Use one modest temporal Conv1D block while holding the frame encoder, latent width, loss, optimizer, frame assignments, and evaluation protocol fixed.
+**Matched controls:** Retain the six-second Notebook 22 `set_001` segments, the exact eight ordered Notebook 23 frame assignments, 128 x 128 RGB preprocessing, frozen CLIP teacher targets, reconstruction and cosine-alignment objectives, loss weights, data splits, checkpoint-selection policy, downstream evaluation, and random seed. Report parameter count, runtime, throughput, and peak GPU memory so any accuracy change is interpreted with its compute cost.
 
-Do not begin with a GRU or Conv3D model. Those are higher-effort follow-ups that require positive evidence from the smaller sequence-aware condition.
+**Implementation scope:** Notebook 24 will select `framewise_conv2d_mean` or `clipwise_conv3d` through one explicit architecture configuration and will include architecture-specific shape, gradient, checkpoint, and resume checks. Notebook 25 will rebuild the architecture recorded by the checkpoint and export the same required segment-latent and semantic interfaces. Notebooks 26–28 require only E008 configuration, lineage, and comparison integration when the existing output contract is preserved. Notebooks 22 and 23 remain unchanged.
+
+**Execution gate:** Run a Colab pilot first to verify forward and backward execution, small-batch overfitting, reconstruction and semantic losses, checkpoint compatibility, resumption, and memory feasibility. Proceed to the full CARC run only after those checks pass. Test annotations remain excluded from training, checkpoint selection, and implementation decisions.
+
+**Primary comparison:** Compare E008 with E003 under the matched evaluation protocol. The architecture is the intended changed factor; E008 must not introduce a simultaneous sampling, objective, latent-width, or localization change.
 
 #### Later alternative — `P008-A`: Simple Alternative Pooling
 
@@ -193,7 +197,7 @@ Sampling changes require new Notebook 22 and 23 shared artifact sets, so they ca
 
 ### Priority 7 — Larger Follow-Ups
 
-Consider a GRU, attention pooling, deeper encoder, or Conv3D model only after a lower-cost predecessor produces a credible improvement. Each architecture must be a separate experiment with one intended factor changed.
+Consider a GRU, attention pooling, deeper encoder, or larger Conv3D variant only after E008 produces interpretable evidence. Each architecture must be a separate experiment with one intended factor changed.
 
 ## Decision Flow
 
@@ -203,8 +207,8 @@ flowchart TD
     E006 --> STOPLOC["Stop localization branch<br/>P015–P017 gates not satisfied"]
     STOPLOC --> E007["E007 complete<br/>Three-second segmentation did not improve E000"]
     E007 --> STOPSAMP["Stop sampling branch<br/>No three-second student or automatic two-second run"]
-    STOPSAMP --> P005["P005-A temporal Conv1D<br/>One order-sensitive change on six-second inputs"]
-    P005 --> GATE1{"Pass validation gate?"}
+    STOPSAMP --> E008["E008 Conv3D autoencoder<br/>Joint clip encoding on six-second inputs"]
+    E008 --> GATE1{"Colab implementation and validation gates pass?"}
     GATE1 -- "No" --> P003["P003 label-free contrastive distillation"]
     GATE1 -- "Yes" --> FULL1["Complete retained run and Notebook 28 comparison"]
     FULL1 --> P003
@@ -213,7 +217,7 @@ flowchart TD
     GATE2 -- "No" --> P007["P007 one latent-width probe"]
     FULL2 --> P007
     P007 --> LATER["Reassess parked proposals<br/>only with new supporting evidence"]
-    P012["P012 efficiency measurements"] -. "record alongside every run" .-> P005
+    P012["P012 efficiency measurements"] -. "record alongside every run" .-> E008
     P012 -.-> P003
 ```
 
@@ -224,7 +228,7 @@ flowchart TD
 | `P002` — Semantic-loss weight sweep | Park unless training diagnostics show a gradient-scale imbalance | E004 found no material downstream change even when reconstruction weight was reduced to zero, so an undirected intermediate sweep has low expected return. |
 | `P004` — Hard-negative answer training | Park pending a leakage-free definition | Using incorrect NExT-QA answers during representation training would introduce task supervision and change the scientific premise. |
 | `P006` — Frame reversal or shuffling | Do not run for the current mean-pooled student | Reordering cannot change an arithmetic mean, so the proposed manipulation has a predetermined null result and does not test a live uncertainty. |
-| GRU and Conv3D variants of `P005` | Park behind P005-A | High implementation and compute cost without evidence that a smaller order-sensitive model helps. |
+| GRU, attention, and larger Conv3D variants | Park behind E008 | E008 must first isolate whether joint spatio-temporal autoencoding provides useful evidence. |
 | Multiple simultaneous `P007` capacity changes | Do not run | Wider latent, deeper encoder, and stronger semantic head test different hypotheses and cannot be interpreted when combined. |
 | Full `P009` sampling grid | Do not run initially | It requires multiple new shared artifact sets and can consume substantial compute before identifying whether sampling is limiting performance. |
 | `P010` — Alternative teacher or ensemble | Long-term | Tests teacher dependence and adds major artifact-generation cost; it does not isolate the current student bottleneck. |
@@ -246,10 +250,11 @@ Every proposed condition must pass the following gates:
 
 1. Record E007 as a completed null result and keep the three-second student and denser sampling follow-ups closed.
 2. Begin P012 efficiency measurement and retain it for all later runs.
-3. Define P005-A as one lightweight order-sensitive Conv1D condition on the six-second `set_001` inputs.
-4. Test one label-free P003 contrastive-distillation condition after the P005-A gate is resolved.
-5. Decide whether a matched reconstruction-only control is required for the final scientific claim.
-6. Test one P007 latent-width condition only if the teacher gap remains unexplained.
-7. Keep two-second segmentation, overlap, frames-per-segment changes, P002, P004, P006, P008, larger temporal architectures, P010, P011, and P015–P017 parked until new evidence specifically justifies them.
+3. Implement E008 as one clip-wise Conv3D autoencoder condition on the six-second `set_001` inputs, beginning with a Colab pilot.
+4. Scale E008 to CARC only after the Colab implementation, validation, checkpoint, and memory gates pass.
+5. Test one label-free P003 contrastive-distillation condition after the E008 gate is resolved.
+6. Decide whether a matched reconstruction-only control is required for the final scientific claim.
+7. Test one P007 latent-width condition only if the teacher gap remains unexplained.
+8. Keep two-second segmentation, overlap, frames-per-segment changes, P002, P004, P006, P008, larger temporal architectures, P010, P011, and P015–P017 parked until new evidence specifically justifies them.
 
-This order reflects the completed evidence: localization and denser three-second sampling did not improve E000, so the next controlled question moves from input granularity to order-sensitive temporal modeling. It retains the six-second inputs to isolate the architecture change and continues to reject frame reversal because the current mean-pooled implementation is mathematically permutation-invariant.
+This order reflects the completed evidence: localization and denser three-second sampling did not improve E000, so the next controlled question moves from input granularity to order-sensitive spatio-temporal modeling. E008 retains the six-second inputs to isolate the architecture change and continues to reject frame reversal for the current mean-pooled implementation because that model is mathematically permutation-invariant.
