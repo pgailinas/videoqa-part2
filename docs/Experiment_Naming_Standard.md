@@ -53,9 +53,10 @@ The inventory distinguishes assigned experiment IDs from planned conditions and 
 | `E005` | `E005_QuestionOnlyMaxSegment` | Replaces E000's question-independent whole-video mean with the single CLIP segment most similar to a pure question embedding. It tests hard question-conditioned localization without video re-encoding or student training. | Notebook 27 using verified Notebook 21 and 23 shared artifacts | Complete |
 | `E006` | `E006_QuestionOnlyTop2Segments` | Averages the two CLIP segments most similar to each pure question. Comparison with E005 tests whether retaining more localized context recovers the loss from hard single-segment selection. | Notebook 27 using verified Notebook 21 and 23 `set_001` artifacts | Complete |
 | `E007` | `E007_CLIPThreeSecondSegments` | Replaces E000's six-second non-overlapping segments with three-second segments while retaining whole-video mean pooling. It tests whether finer input granularity preserves useful temporal evidence. | Notebooks 22, 23, and 27 using separately versioned `set_002` artifacts | Complete |
-| `E008` | `E008_Conv3DAutoencoder` | Replaces independent Conv2D frame encoding and mean pooling with a clip-wise Conv3D teacher-student autoencoder while retaining the matched six-second inputs, teacher targets, losses, latent interfaces, splits, and evaluation protocol. | Notebooks 24–27; Colab pilot before full CARC training | Planned |
+| `E008` | `E008_Conv3DAutoencoder` | Replaces independent Conv2D frame encoding and mean pooling with a clip-wise Conv3D teacher-student autoencoder while retaining the matched six-second inputs, teacher targets, losses, latent interfaces, splits, and evaluation protocol. It did not improve upon E003 in held-out supervised VideoQA. | Notebooks 24–27 | Complete |
+| `E009` | `E009_QuestionConditionedTemporalAttention` | Reuses E003's frozen ordered segment-level semantic representations and replaces fixed whole-video aggregation with learned question-and-answer-conditioned temporal attention. It tests whether candidate-specific soft evidence selection can recover temporal information hidden by arithmetic mean pooling and hard top-k localization. | Notebook 27 using verified E003 Notebook 25 lineage | Planned |
 
-E000 through E007 are assigned immutable identities with completed manifests and registry entries. E008 is a specifically planned identity and becomes immutable when its manifest and registry entry are created. Remaining planned names become immutable when their manifests and registry entries are created. Derived experiments must record their source experiment, source stage, source artifact or checkpoint fingerprint, and the exact factor changed. They must not copy upstream artifacts in a way that obscures their lineage.
+E000 through E008 are assigned immutable identities with completed manifests and registry entries. E009 is the next specifically planned identity and becomes immutable when its manifest and registry entry are created. Remaining planned names become immutable when their manifests and registry entries are created. Derived experiments must record their source experiment, source stage, source artifact or checkpoint fingerprint, and the exact factor changed. They must not copy upstream artifacts in a way that obscures their lineage. E009 must reference E003's immutable Notebook 25 segment-semantic artifact rather than copying or relabeling it.
 
 ### Future Proposal Identifiers
 
@@ -65,7 +66,7 @@ E000 through E007 are assigned immutable identities with completed manifests and
 | `P002` | Semantic-loss weight sweep | Determines whether the present reconstruction-to-semantic balance contributes to the teacher-performance gap. |
 | `P003` | Contrastive or ranking objective | Tests whether direct candidate separation is more effective than cosine imitation alone. |
 | `P004` | Hard-negative training | Tests whether emphasizing difficult incorrect answers improves the negative answer margin. |
-| `P005` | Sequence-aware temporal encoder | Promoted to the planned `E008_Conv3DAutoencoder` condition, which tests whether joint clip-wise spatio-temporal encoding improves VideoQA. |
+| `P005` | Sequence-aware temporal encoder | Completed as `E008_Conv3DAutoencoder`; joint clip-wise Conv3D encoding did not improve held-out supervised VideoQA relative to E003. |
 | `P006` | Frame-order diagnostics | Parked for the current mean-pooled model because reversal and shuffling cannot change arithmetic frame or segment means. |
 | `P007` | Increased student capacity | Tests whether compression or limited capacity is the principal source of the CLIP gap. |
 | `P008` | Alternative temporal pooling | Compares mean pooling with attention, recurrent, or learned pooling while holding the frame encoder fixed. |
@@ -74,9 +75,9 @@ E000 through E007 are assigned immutable identities with completed manifests and
 | `P011` | Cross-dataset evaluation | Tests whether the learned representations generalize beyond NExT-QA. |
 | `P012` | Compute-efficiency comparison | Quantifies accuracy, runtime, storage, and inference cost relative to frozen CLIP. |
 | `P014` | Question-only top-k localization | Completed as E006; top-2 averaging recovered most of E005's supervised loss but did not improve significantly on E000. |
-| `P015` | Question-and-answer localization | Tests candidate-specific segment selection after a question-only localization rule succeeds. |
+| `P015` | Question-and-answer localization | Incorporated into planned `E009_QuestionConditionedTemporalAttention` as candidate-specific soft evidence selection rather than hard segment selection. |
 | `P016` | Student localization transfer | Applies the winning parameter-free localization rule to the retained E003 student without retraining it. |
-| `P017` | Learned question-conditioned attention | Tests whether trained attention improves upon parameter-free segment selection. |
+| `P017` | Learned question-conditioned attention | Promoted to planned `E009_QuestionConditionedTemporalAttention`, using frozen E003 ordered segment representations and downstream VideoQA supervision. |
 
 Proposal identifiers may be reordered, combined, or retired without affecting the experiment registry. When a proposal is approved for retained execution, it receives the next available `E###` identifier rather than reusing its `P###` number.
 
