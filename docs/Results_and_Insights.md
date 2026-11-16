@@ -122,6 +122,31 @@ E004's stronger validation diagnostics did not yield E003's stronger supervised 
 | E002 | Supervised fusion MLP | 2,936 | **34.28%** | 33.16–35.38% | **73.3%** |
 | E008 | Supervised fusion MLP | 2,905 | **33.92%** | 32.80–35.09% | **72.6%** |
 
+### Question-Type Diagnostics
+
+Notebook 28 also separates held-out accuracy by the NExT-QA question-type codes `CH`, `CW`, `DC`, `DL`, `DO`, `TC`, `TN`, and `TP`. These plots are descriptive diagnostics: the notebook does not compute question-type confidence intervals or hypothesis tests, and its saved output does not print the underlying per-type counts and accuracies as a table. Exact percentages are therefore not inferred from bar heights.
+
+The displayed results support four conclusions:
+
+1. `DL` is the strongest question type across both method families, while the other types are substantially more difficult.
+2. E000 and the E005–E007 frozen-CLIP variants preserve broadly similar type-by-type profiles. Their small changes do not reveal a consistent question-type advantage for hard localization or denser segmentation.
+3. The student-derived parameter-free methods remain well below the frozen-CLIP group on the largest visual gaps, especially `CH`, `CW`, `DL`, `DO`, `TC`, `TN`, and `TP`; `DC` is comparatively compressed.
+4. In the supervised comparison, E009 does not visibly exceed its E003 reference on any displayed question type. The temporal-attention result is therefore not explained by an offsetting gain confined to one question category.
+
+<a href="images/graphs/28_question_type_accuracy_parameter_free.png" target="_blank">
+  <img src="images/graphs/28_question_type_accuracy_parameter_free.png" width="1000" alt="Parameter-free held-out VideoQA accuracy by NExT-QA question type for eligible E000 through E008 experiments">
+</a>
+
+*Parameter-free question-type accuracy. E002 and E009 are absent because those experiments do not define a parameter-free method.*
+
+<a href="images/graphs/28_question_type_accuracy_supervised.png" target="_blank">
+  <img src="images/graphs/28_question_type_accuracy_supervised.png" width="1000" alt="Validation-selected supervised held-out VideoQA accuracy by NExT-QA question type for E000 through E009">
+</a>
+
+*Validation-selected supervised question-type accuracy, including E009 question-conditioned temporal attention.*
+
+These diagnostics reinforce, but do not replace, the all-question paired comparisons below. Per-type inferential claims would require exporting the computed counts and accuracies and adding video-clustered uncertainty within each question type.
+
 ### Secondary Chance-Adjusted Index
 
 | Experiment | Parameter-free chance-adjusted CLIP-relative | Supervised chance-adjusted CLIP-relative |
