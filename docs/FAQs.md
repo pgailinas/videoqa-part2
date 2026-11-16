@@ -32,24 +32,6 @@ The teacher is a frozen pretrained CLIP vision encoder. The student is a smaller
 
 Yes for the matched student experiments and E000 reference. E000–E006 and E008 use Notebook 22 and 23 `set_001`: the same six-second, non-overlapping segment records and eight ordered frame indices per segment. E009 reuses E003's verified `set_001`-derived segment-semantic representations. The fixed-aggregation conditions mean-pool segments into one video vector, while E009 retains the ordered segment sequence for attention. E007 alone uses the three-second `set_002` artifacts; no student was trained on those segments because E007 did not pass its improvement gate.
 
-### What is E007, and why does it use three-second segments instead of frame reversal?
-
-The established E001/E003 Conv2D student independently encodes frames and arithmetic-mean-pools the frame latents within each segment. Its fixed video representation also mean-pools segment representations. Reversing or shuffling either order cannot change those means, so a reversal test on that pipeline has a predetermined null result and would not test a live uncertainty. E008 and E009 subsequently supplied separate order-sensitive Conv3D and attention conditions.
-
-`E007_CLIPThreeSecondSegments` changed the shared segment duration and matching non-overlapping stride from six seconds to three seconds while retaining eight frames per segment and every other E000 setting. It tested whether useful temporal detail was being lost before representation learning. E007 reached 46.47% supervised accuracy versus 46.75% for E000 and 42.15% parameter-free accuracy versus 42.18% for E000. The prespecified paired comparison was nonsignificant after Holm correction, so the experiment did not justify a matched three-second student or an automatic two-second condition. Frame reversal remains uninformative for the mean-pooled Conv2D condition because arithmetic mean is permutation-invariant.
-
-### Which notebooks and platforms does E007 use?
-
-Notebook 22 ran in Colab and published the three-second segment `set_002`. Notebook 23 performed full GPU-intensive CLIP generation on CARC using local scratch and the read-only Google Drive mirror; its checksum-verified files were then promoted through Colab. Notebook 27 created the E007 experiment artifacts in Colab, and Notebook 28 completed the read-only E000-versus-E007 comparison in Colab. Notebook 21 was reused unchanged; Notebooks 24–26 were not part of this frozen-CLIP experiment.
-
-### How does E007 avoid overwriting the six-second artifacts?
-
-The existing Notebook 22 and 23 `set_001` directories and E000–E006 experiment directories remain immutable. E007 created producer-local Notebook 22 and 23 `set_002` artifact sets after unused-ID preflight and created only `experiments/E007_CLIPThreeSecondSegments/`. Notebook 22 and 23 local outputs and checkpoints were scoped beneath `set_002`. Completed files were checksum-verified before manifests were created, and the shared and experiment registries received new entries rather than replacement entries.
-
-### What determines whether a three-second student experiment follows E007?
-
-The prespecified gate required E007 to exceed E000 on the primary validation-selected supervised comparison, the paired 95% video-clustered interval to exclude zero in E007's favor, and the Holm-adjusted cluster-permutation `p` value to be below 0.05. E007 was instead 0.28 percentage points lower and had `p_adjusted = 1.0`. The gate failed, so the project will not retrain the student on three-second segments and will not automatically proceed to two-second segments.
-
 ### Does teacher agreement prove semantic correctness?
 
 No. Teacher agreement measures how closely the student imitates frozen CLIP. It does not prove that either model correctly understands the video, and it can reproduce the teacher’s errors or limitations. Candidate discrimination, retrieval, and VideoQA provide additional evidence.
@@ -94,9 +76,9 @@ It means the full-scope stage was generated, validated, persisted to its canonic
 
 Normally, no. Completed full-scope stages are treated as immutable. If a scientific setting, selected model, input fingerprint, or output contract changes, the corrected work should receive a new experiment identity or another explicitly versioned artifact set rather than silently replacing the completed evidence.
 
-### Why do notebook defaults disable full runs and Google Drive writes?
+### Why are full runs and persistent writes separately authorized?
 
-The safe defaults make accidental expensive computation and persistent overwrites less likely. A user must deliberately enable the full scope and persistent writes after confirming the experiment name, source artifact sets, and run settings.
+Full-scope computation and persistent promotion are separate controls so an execution can be validated before it changes the retained artifact collection. A full run may use authorized recovery storage, but final promotion still requires compatible inputs, a valid experiment identity, successful validation gates, and explicit write authorization.
 
 ### Where should the original NExT-QA video archive be stored?
 
@@ -140,7 +122,7 @@ Notebooks 21–28 explicitly support `colab` and `carc`. Colab uses `/content`, 
 
 ### Does CARC support mean the notebooks have been run on CARC?
 
-CARC runtime validation is now complete for the full Notebook 23 E007 generation path and for the Notebook 24 development reference run. Notebook 23 generated 80,065 three-second segment representations for 5,440 videos on CARC without the prior odd-geometry scaler warnings, completed 55 checkpoint shards, and passed all artifact validation gates before Colab promotion. This does not imply that every notebook and every full experiment path has run on CARC; each notebook's description records its own platform status.
+No. CARC runtime validation is complete for the full Notebook 23 E007 generation path and the Notebook 24 development reference run, but not for every notebook and full experiment path. Each notebook description records its own platform status.
 
 ### When are persistent writes allowed?
 
@@ -148,7 +130,7 @@ Persistent writes require explicit authorization and a validated full-dataset ru
 
 ### Where can I find the latest conclusions?
 
-See the [Experiment Roadmap](Experiment_Roadmap.md) for completed branch decisions and future priorities, and [Results and Insights](Results_and_Insights.md) for the full retained evidence. The matched E000–E009 Notebook 28 analysis covers ten experiments, eighteen methods, and 73 compatible paired comparisons. Frozen CLIP remains strongest at 46.75% supervised accuracy. E003 is the strongest student at 37.42%; E009 temporal attention reached 36.71%, and E008 Conv3D reached 33.92%. E005–E007 did not improve frozen CLIP, E008 did not improve E003, and E009 failed its prespecified E003 improvement criterion.
+See [Results and Insights](Results_and_Insights.md) for the canonical quantitative evidence and [Experiment Roadmap](Experiment_Roadmap.md) for completed branch decisions and future priorities.
 
 ---
 
@@ -352,7 +334,7 @@ Not necessarily. Automatic mixed precision can detect non-finite gradients, skip
 
 ### What does Notebook 25 do?
 
-[Notebook 25](25_Validate_Student_Representations.md) restores the selected frozen student, generates frame-derived segment representations, aggregates video representations, validates schemas and coverage, computes authorized diagnostics, and persists the completed experiment representation stage.
+[Notebook 25](25_Validate_Student_Representations.md) restores the selected frozen student, generates segment-level latent and semantic representations, aggregates video representations, validates schemas and coverage, computes authorized diagnostics, and persists the completed experiment representation stage.
 
 ### What representations does Notebook 25 produce?
 
@@ -366,9 +348,9 @@ No. Notebook 25 proves that the selected model can generate complete, finite, co
 
 It records the selected-model file checksum, model-state and configuration fingerprints, source epoch when available, upstream artifact identities, and representation configuration. Provenance should be confirmed from those fields rather than from the experiment folder name alone.
 
-### Why are Notebook 25 inference shards local by default?
+### Why does Notebook 25 use resumable inference shards?
 
-Local shards provide efficient recovery during the active runtime without creating many persistent intermediate files. Only an explicitly authorized full run may persist its validated final representation stage or Drive-based recovery shards.
+Shards allow compatible inference work to resume without recomputing completed segments. Their location is selected for the execution platform and run: active-runtime storage limits persistent traffic, while authorized recovery storage can protect a long full run. Final artifact promotion remains a separate validated action.
 
 ### Can Notebook 25 resume after a disconnect?
 
@@ -460,7 +442,7 @@ Notebook 28 discovers every eligible registered experiment by default, reconstru
 
 ### Does Notebook 28 write results or update experiment lifecycle state?
 
-No. Notebook 28 is a read-only examination. It reads the canonical Notebook 26 and 27 handoffs, presents tables and figures in the notebook, and performs no Google Drive writes, artifact creation, manifest changes, or registry changes. Exporting the rendered notebook to HTML or PDF is a separate manual presentation action.
+No. Notebook 28 is a read-only examination. It reads the canonical Notebook 26 and 27 handoffs, presents tables and figures in the notebook, and performs no persistent writes, artifact creation, manifest changes, or registry changes. Exporting the rendered notebook to HTML or PDF is a separate manual presentation action.
 
 ### Why are formal comparisons deferred to Notebook 28?
 

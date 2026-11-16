@@ -43,8 +43,6 @@ Measured outcomes, completed-run summaries, artifact counts, selected checkpoint
 
 Notebooks 21–28 support explicit Colab and CARC initialization. Their platform-aware paths have been runtime-validated in Colab. CARC runtime validation is complete for the full Notebook 23 E007 generation path and the Notebook 24 development reference run; other notebook paths retain the platform status recorded on their individual description pages.
 
-The matched reference is `E000_CLIPBaseline` at 46.75% held-out supervised accuracy. The strongest student is E003 at 37.42%, or 80.0% of E000's raw supervised accuracy. E009 reached 36.71% and did not improve upon E003; E008 reached 33.92%. The completed temporal sequence rules out these specific sampling, Conv3D, and attention mechanisms rather than temporal modeling in general.
-
 ## Training Objective
 
 The implemented student objective combines reconstruction and semantic distillation:
@@ -69,46 +67,13 @@ Part 2 uses coordinated text, video, student-training, and evaluation workflows.
 
 Dashed arrows show external NExT-QA input data, dotted arrows show artifacts passed between notebooks, and solid arrows show notebook execution paths. Notebook 21 independently creates the shared CLIP text representations. Notebooks 22 and 23 prepare the aligned video inventory and frozen CLIP segment and video representations. From those common inputs, the project supports whole-video and question-localized frozen-CLIP evaluation, a derived student-latent evaluation, and a student-semantic workflow that includes training, representation generation, and semantic evaluation. Notebook 27 produces the held-out VideoQA results, and Notebook 28 performs the final read-only comparison of eligible methods and experiments.
 
-| Notebook | Purpose |
-|---|---|
-| **21 – CLIP Text Representations** | Generate reusable NExT-QA question-and-answer embeddings. |
-| **22 – Prepare Video Segments** | Define deterministic video segments, frame identifiers, sampling policies, and provenance. |
-| **23 – CLIP Video Representations** | Cache frozen CLIP vision embeddings aligned with the exact frames and segments used by the student. |
-| **24 – Train Teacher-Student Autoencoder** | Train every configured epoch, retain checkpoints, and select the student using the experiment's validation criterion. |
-| **25 – Validate Student Representations** | Generate, aggregate, validate, fingerprint, and save student representations for one experiment. |
-| **26 – Semantic Recognition Evaluation** | Generate semantic benchmark diagnostics for one experiment. |
-| **27 – Representation VideoQA** | Generate and persist held-out NExT-QA results for an existing student experiment, a lineage-verified derived representation experiment, or a frozen-CLIP whole-video or question-localized condition. |
-| **28 – Analyze Results** | Read, validate, and compare every eligible registered experiment without writing artifacts or lifecycle state. |
-
-The principal workflow sequences are:
-
-```text
-CLIP baseline:    21 + (22 → 23) → 27 → 28
-CLIP localization: 21 + (22 → 23) → 27 → 28
-Derived latent:   21 + (22 → 23 → 24 → 25) → 27 → 28
-Student semantic: 21 + (22 → 23 → 24 → 25 → 26) → 27 → 28
-```
-
-Notebook 21 can run independently of the 22 → 23 video-representation sequence. Notebook 26 supplies additional semantic evidence to Notebook 28 when applicable; Notebook 27 results are required for every analyzed experiment. Each notebook remains independently runnable, while shared configuration, standardized schemas, provenance fingerprints, validation gates, resumable checkpoints, and artifact manifests preserve compatibility across notebook boundaries.
+The [Notebooks page](Notebooks.md) provides the authoritative notebook index, responsibilities, dependencies, and links to the eight notebook description pages. Each notebook remains independently runnable, while shared configuration, standardized schemas, provenance fingerprints, validation gates, resumable checkpoints, and artifact manifests preserve compatibility across notebook boundaries.
 
 ## Experiment Design
 
 The experimental program treats each retained condition as a separately registered experiment. `E000_CLIPBaseline` is the reserved frozen-CLIP reference, while trained and derived student conditions use sequential positive experiment IDs. Derived conditions preserve verified lineage to immutable source artifacts rather than duplicating them.
 
-| Experiment type | Purpose |
-|---|---|
-| Frozen-CLIP baseline (`E000`) | Establish the matched reference under the identical Part 2 VideoQA protocol. |
-| Question-localized frozen CLIP (`E005`–`E006`) | Test whether selecting one or two question-relevant segment vectors improves upon question-independent whole-video pooling. |
-| Student-latent evaluation (`E002`) | Measure task information retained in E001's internal latent independently of its semantic projection interface. |
-| Total-loss checkpoint selection | Select a trained student using validation total loss. |
-| Semantic checkpoint selection | Select a trained student using validation semantic criteria. |
-| Reconstruction-only student | Potential future matched control for the causal value of semantic teacher supervision. |
-| Reconstruction-loss ablation (`E004`) | Found no material held-out change after removing reconstruction loss. |
-| Controlled sampling comparison | E007 completed the three-second duration test without improving E000; denser sampling follow-ups are parked. |
-| Order-sensitive student (`E008`) | Conv3D encoding did not improve upon E003. |
-| Temporal attention (`E009`) | Candidate-conditioned soft attention did not improve upon E003. |
-
-Architecture, sampling, loss weights, and other major variables will not be changed simultaneously when a controlled comparison requires causal interpretation.
+The [Experiments page](Experiments.md) indexes the completed conditions and their evidence pages. The [Experiment Roadmap](Experiment_Roadmap.md) records the experimental progression, completed branch decisions, parked work, and recommended next studies. Controlled comparisons change one major factor at a time when causal interpretation is required.
 
 ## Evaluation Strategy
 
@@ -132,26 +97,7 @@ Parameter-free CLIP-text cosine similarity is the primary shared-space VideoQA e
 
 ### Temporal Evaluation
 
-Temporal diagnostics may include original, shuffled, and reversed frame order. Sensitivity to frame order will not, by itself, be treated as proof of correct temporal understanding; results will be compared with independently labeled action or temporal measures where available.
-
-The current student encodes frames independently and uses mean pooling. It therefore has no explicit mechanism for retaining frame order, which is an important limitation to test before introducing a temporal objective or sequence-aware architecture.
-
-### Additional Measures
-
-The project reports or plans to report:
-
-- candidate-answer accuracy and mean reciprocal rank;
-- teacher-student cosine agreement;
-- positive-versus-negative similarity separation;
-- text-to-video and video-to-text retrieval;
-- embedding-collapse diagnostics;
-- reconstruction quality;
-- accuracy by NExT-QA reasoning category;
-- paired uncertainty intervals;
-- GPU memory use;
-- processing throughput;
-- cache and artifact sizes; and
-- total training cost.
+E007 tested shorter frozen-CLIP segments, E008 introduced order-sensitive clip-wise Conv3D encoding, and E009 applied candidate-conditioned temporal attention to ordered E003 segment representations. None improved its prespecified reference. These results constrain the tested interfaces, not temporal modeling in general; future temporal claims still require controlled comparisons and independently meaningful temporal evidence.
 
 ## Development Principles
 
