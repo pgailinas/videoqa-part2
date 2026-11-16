@@ -1,16 +1,65 @@
 ---
-title: Notebook Description Page Standard
+title: Notebook Documentation Standard
 nav_exclude: true
 has_toc: true
 ---
 
-# Notebook Description Page Standard
+# Notebook Documentation Standard
 
 ## Purpose
 
-This document defines the standard structure, order, numbering, and appearance of the Markdown description pages for the Part 2 notebooks. It is the single source of truth for creating new pages and revising existing pages.
+This document defines the internal Markdown standard for the Part 2 notebooks and the structure, order, numbering, and appearance of their Markdown description pages. It is the single source of truth for creating or revising either documentation layer.
 
-The standard applies to Notebook Description pages stored in `docs/`. It does not yet define the internal Markdown and code-cell structure of the Colab notebooks.
+Executable notebook code is authoritative for implemented behavior. Retained executed outputs are authoritative for observed results. Internal notebook Markdown explains the executable workflow, while description pages explain how the notebook fits into the project without duplicating every cell.
+
+## Documentation Authority
+
+When documentation sources disagree, use this order:
+
+1. Executable notebook code for implemented behavior, configuration, validation gates, and artifact handling.
+2. Retained executed outputs for observed counts, metrics, completion state, and runtime evidence.
+3. Internal notebook Markdown for the cell-by-cell explanation of the implementation.
+4. Notebook description pages for the stable project-facing explanation.
+5. Project synthesis pages for cross-notebook and cross-experiment interpretation.
+
+Do not change executable code merely to make it agree with older prose. Record an apparent code defect separately and correct the documentation only after the intended behavior is established.
+
+## Internal Notebook Markdown Standard
+
+Every notebook must begin with one overview Markdown cell containing only the sections that apply to that notebook:
+
+1. `# Notebook Overview — <Functional Title>`
+2. `## Purpose`
+3. `## Inputs`
+4. `## Outputs` or `## Presentation Results` for a read-only notebook
+5. `## Processing Workflow`
+6. `## Downstream Consumers`, `## Interpretation Boundary`, or the applicable lifecycle policy
+
+The overview must identify the active scientific condition when the checked-in Step 0 configuration targets a specific experiment or artifact set. It must distinguish reusable implementation behavior from run-specific authorization flags and must not present a development default as a retained scientific result.
+
+Place one explanatory Markdown cell immediately before each major code cell. Use the heading form:
+
+```markdown
+### 🔷 Step N — Action-Oriented Title
+```
+
+The explanation beneath the heading must:
+
+- state what the following code cell performs and why the operation exists;
+- name important inputs, outputs, validation gates, and lifecycle effects;
+- describe conditional branches explicitly, including when a method is not applicable;
+- match the active code paths and supported configurations;
+- distinguish train, validation, and held-out test uses;
+- avoid duplicating line-by-line implementation details that are clear from the code; and
+- avoid embedding changing result tables that belong in `Results_and_Insights.md` or an experiment page.
+
+Internal Markdown may report a retained execution status when supported by an executed notebook or immutable artifacts, but quantitative results must remain traceable to those outputs. Safe checked-in defaults such as disabled persistent writes do not invalidate a separately retained authorized full execution.
+
+Use platform-neutral terms such as “persistent storage” when behavior applies to both Google Drive and CARC. Retain a variable's historical name, such as `ENABLE_GOOGLE_DRIVE_WRITES`, only when referring to the literal code identifier.
+
+Attention weights, teacher agreement, reconstruction quality, pretrained embeddings, and other model-derived diagnostics must not be described as independent ground truth. State the relevant interpretation boundary in the overview or before the affected analysis.
+
+Before revising a description page, verify every internal Markdown cell against the corresponding code cell. After revision, recheck that Markdown-only changes did not alter code, execution counts, or outputs.
 
 ## Required Page Structure
 
