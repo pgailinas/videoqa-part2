@@ -124,14 +124,25 @@ E004's stronger validation diagnostics did not yield E003's stronger supervised 
 
 ### Question-Type Diagnostics
 
-Notebook 28 also separates held-out accuracy by the NExT-QA question-type codes `CH`, `CW`, `DC`, `DL`, `DO`, `TC`, `TN`, and `TP`. These plots are descriptive diagnostics: the notebook does not compute question-type confidence intervals or hypothesis tests, and its saved output does not print the underlying per-type counts and accuracies as a table. Exact percentages are therefore not inferred from bar heights.
+Notebook 28 also separates held-out accuracy by the NExT-QA question-type codes `CH`, `CW`, `DC`, `DL`, `DO`, `TC`, `TN`, and `TP`. These plots are descriptive diagnostics: the notebook does not compute question-type confidence intervals or hypothesis tests, and its saved output does not print the complete cross-experiment per-type table. Exact E003 and E009 values below come instead from their retained Notebook 27 outputs, which report the underlying counts and accuracies.
 
 The displayed results support four conclusions:
 
 1. `DL` is the strongest question type across both method families, while the other types are substantially more difficult.
 2. E000 and the E005–E007 frozen-CLIP variants preserve broadly similar type-by-type profiles. Their small changes do not reveal a consistent question-type advantage for hard localization or denser segmentation.
 3. The student-derived parameter-free methods remain well below the frozen-CLIP group on the largest visual gaps, especially `CH`, `CW`, `DL`, `DO`, `TC`, `TN`, and `TP`; `DC` is comparatively compressed.
-4. In the supervised comparison, E009 does not visibly exceed its E003 reference on any displayed question type. The temporal-attention result is therefore not explained by an offsetting gain confined to one question category.
+4. E009 exceeds E003 descriptively on `DO` and `TP`, but trails it on the other six types. The largest positive difference occurs for `TP`, which contains only 93 held-out questions.
+
+| Question type | Questions | E003 correct | E003 accuracy | E009 correct | E009 accuracy | E009 minus E003 |
+|---|---:|---:|---:|---:|---:|---:|
+| `CH` | 1,173 | 400 | 34.10% | 382 | 32.57% | −1.53 points |
+| `CW` | 3,329 | 1,168 | 35.09% | 1,139 | 34.21% | −0.87 points |
+| `DC` | 322 | 150 | 46.58% | 147 | 45.65% | −0.93 points |
+| `DL` | 483 | 290 | 60.04% | 286 | 59.21% | −0.83 points |
+| `DO` | 600 | 262 | 43.67% | 278 | 46.33% | +2.67 points |
+| `TC` | 1,165 | 445 | 38.20% | 422 | 36.22% | −1.97 points |
+| `TN` | 1,399 | 461 | 32.95% | 455 | 32.52% | −0.43 points |
+| `TP` | 93 | 29 | 31.18% | 35 | 37.63% | +6.45 points |
 
 <a href="images/graphs/28_question_type_accuracy_parameter_free.png" target="_blank">
   <img src="images/graphs/28_question_type_accuracy_parameter_free.png" width="1000" alt="Parameter-free held-out VideoQA accuracy by NExT-QA question type for eligible E000 through E008 experiments">
@@ -145,7 +156,7 @@ The displayed results support four conclusions:
 
 *Validation-selected supervised question-type accuracy, including E009 question-conditioned temporal attention.*
 
-These diagnostics reinforce, but do not replace, the all-question paired comparisons below. Per-type inferential claims would require exporting the computed counts and accuracies and adding video-clustered uncertainty within each question type.
+These diagnostics show limited category-specific redistribution rather than uniform degradation, but they do not replace the all-question paired comparisons below. Per-type inferential claims would require video-clustered uncertainty and multiplicity-aware testing within question type.
 
 ### Secondary Chance-Adjusted Index
 

@@ -51,7 +51,7 @@ The E004 run passed exact pairing, split isolation, semantic-normalization, chec
 
 ## Statistical Comparisons
 
-E004 was 0.40 percentage points lower than E001 parameter-free and 0.09 points higher supervised. These exploratory paired comparisons did not show a supported difference. E004 also remained substantially below the matching E000 baseline in both method families.
+E004 was 0.41 percentage points lower than E001 parameter-free and 0.09 points higher supervised. These exploratory paired comparisons did not show a supported difference. E004 also remained substantially below the matching E000 baseline in both method families.
 
 ## Interpretation
 
