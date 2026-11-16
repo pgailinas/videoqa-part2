@@ -12,94 +12,54 @@ This roadmap records completed branch decisions and orders possible future work 
 
 E000 through E009 are complete. Frozen CLIP remains the strongest supervised condition at 46.75%. E003 is the strongest student at 37.42%, equal to 80.0% of E000's raw supervised accuracy.
 
-The final temporal sequence produced three valid negative results:
+E005 and E006 close the tested hard-localization branch. E007 found no benefit from denser fixed segmentation, E008's order-sensitive Conv3D student did not improve E003, and E009's candidate-conditioned temporal attention reached 36.71%, 0.71 percentage points below E003, and failed its prespecified improvement criterion. These controlled negative results rule out the tested mechanisms, not temporal modeling in general.
 
-- E007 found no benefit from replacing six-second CLIP segments with three-second segments under whole-video mean pooling.
-- E008's order-sensitive Conv3D autoencoder did not improve upon E003 and was 3.50 percentage points lower supervised.
-- E009's candidate-conditioned temporal attention reached 36.71%, 0.71 points below E003, and failed its prespecified improvement criterion.
-
-These results close the tested localization, sampling-density, Conv3D, and temporal-attention branches. They do not establish that all temporal modeling is ineffective.
-
-## Completed Evidence Sequence
-
-| Experiment | Held-out supervised accuracy | Branch conclusion |
-|---|---:|---|
-| `E000_CLIPBaseline` | **46.75%** | Matched frozen-CLIP reference. |
-| `E001_SemanticSelection` | **35.45%** | Teacher-guided student transfers useful information but retains a large CLIP gap. |
-| `E002_StudentLatent` | **34.28%** | Most E001 supervised capability is already present internally. |
-| `E003_TotalLossSelection` | **37.42%** | Checkpoint preference depends on the evaluation interface; strongest student. |
-| `E004_SemanticOnly` | **35.54%** | Removing reconstruction causes no material held-out change. |
-| `E005_QuestionOnlyMaxSegment` | **45.82%** | Hard top-one localization does not improve E000. |
-| `E006_QuestionOnlyTop2Segments` | **46.57%** | A second segment restores context but does not improve E000. |
-| `E007_CLIPThreeSecondSegments` | **46.47%** | Denser fixed segmentation does not improve E000. |
-| `E008_Conv3DAutoencoder` | **33.92%** | The tested order-sensitive student does not improve E003. |
-| `E009_QuestionConditionedTemporalAttention` | **36.71%** | The tested learned attention interface does not improve E003. |
-
-See [Results and Insights](Results_and_Insights.md) for parameter-free results, CLIP-relative indices, confidence intervals, and multiplicity-adjusted comparisons. See the individual [experiment pages](Experiment_Documentation_Standard.md) for controlled changes and validation evidence.
+See [Experiments](Experiments.md) for the experiment-centered evidence pages and [Results and Insights](Results_and_Insights.md) for absolute and CLIP-relative results, confidence intervals, question-type diagnostics, and multiplicity-adjusted comparisons.
 
 ## Branch Dispositions
 
-| Branch | Experiments | Disposition | Reason |
+| Branch | Experiments | Disposition | Evidence and follow-up boundary |
 |---|---|---|---|
-| Student checkpoint selection | E001, E003 | Complete | Direct cosine and supervised utility favor different checkpoints. |
-| Reconstruction regularization | E001, E004 | Complete | Removing reconstruction did not materially change held-out performance. |
+| Student checkpoint selection | E001, E003 | Complete | Direct cosine and supervised utility favor different checkpoints; preserve both evaluation interfaces. |
+| Reconstruction regularization | E001, E004 | Complete | Removing reconstruction did not materially change held-out performance. A reconstruction-only student would be a distinct causal control, not an extension of E004. |
 | Internal versus semantic interface | E001, E002 | Complete | The internal latent retains most supervised capability. |
-| Hard question-only localization | E005, E006 | Stop | Neither top-one nor top-two selection improved E000 significantly. |
-| Fixed sampling density | E007 | Stop | Three-second segments did not improve six-second E000. |
-| Conv3D student architecture | E008 | Stop | More expensive clip-wise encoding did not improve E003. |
-| Candidate-conditioned temporal attention | E009 | Stop current design | The primary E009-over-E003 criterion failed. |
+| Hard question-only localization | E005, E006 | Stop | Neither top-one nor top-two selection improved E000 significantly; do not extend the same rule with additional top-k values. |
+| Fixed sampling density | E007 | Stop | Three-second segments did not improve six-second E000; do not continue with denser or overlapping segments without a new mechanism and hypothesis. |
+| Conv3D student architecture | E008 | Stop | The tested clip-wise encoding did not improve E003; do not pursue incremental depth, width, or residual scaling. |
+| Candidate-conditioned temporal attention | E009 | Stop current design | The primary E009-over-E003 criterion failed; minor post-test tuning would require a new prespecified condition. |
+| Undirected semantic-loss sweep | — | Park | A sweep has lower value than an objective tied to the observed candidate-ranking failure. |
+| Frame reversal under mean pooling | — | Do not run | Arithmetic mean is invariant to frame order, so the result is predetermined. |
 
-## Highest-Value Future Priorities
+## Next Decision Sequence
 
-### 1. Candidate-Ranking Representation Objective
+1. Draft the final paper from the verified E000–E009 documentation and synthesis.
+2. Measure training time, inference throughput, peak memory, storage, and parameter count for E000, E003, E008, and E009. This read-only efficiency analysis may not require a new experiment identity if it uses immutable retained evidence without changing a condition.
+3. Decide whether the paper requires a matched reconstruction-only student to estimate the causal contribution of semantic teacher supervision. E004 removes reconstruction and therefore answers the opposite ablation; a reconstruction-only run would require a new identity and the matched current pipeline.
+4. If another performance experiment is justified, prespecify a candidate-ranking, contrastive, or hard-negative representation objective before assigning the next `E###` identity.
+5. Preserve the completed negative evidence rather than reopening stopped branches through incremental tuning.
 
-The student is trained to imitate CLIP cosine geometry, yet every evaluated student has a negative validation top-answer margin on average. A contrastive, ranking, or hard-negative objective would target the observed failure more directly than another architecture-only change.
+## Longer-Term Research Opportunities
 
-Before promotion, specify whether VideoQA labels remain downstream-only or whether the representation learner may use NExT-QA candidate supervision. Those are scientifically different conditions.
+### Candidate-Ranking Representation Objective
 
-### 2. Compute-Efficiency Comparison
+The reported student-semantic conditions E003, E004, and E008 have negative mean validation top-answer margins. A ranking or hard-negative objective would target that observed failure more directly than another architecture-only change. Before promotion, specify whether NExT-QA candidate labels remain downstream-only or become representation-learning supervision; those are scientifically different conditions.
 
-Measure training time, inference throughput, peak memory, storage, and parameter count for E000, E003, E008, and E009. The student is less accurate than frozen CLIP, so practical value depends on whether it provides a meaningful efficiency advantage.
+### Alternative Teacher
 
-This is descriptive measurement and may not require a new experiment identity if it reads immutable retained artifacts without changing a condition.
+An alternative teacher would test whether the retained student gap is specific to CLIP. This requires a new teacher-artifact lineage and a matched evaluation design.
 
-### 3. Matched Reconstruction-Only Control
+### Cross-Dataset Evaluation
 
-A Part 2 reconstruction-only student remains useful if the final paper requires a causal estimate of semantic teacher supervision. E004 removes reconstruction and therefore answers the opposite ablation. A reconstruction-only run must receive a new identity and use the matched current pipeline.
+Evaluation beyond NExT-QA would test transfer and generalization. It requires a separately defined dataset mapping, label policy, evaluation protocol, and success criterion.
 
-### 4. Alternative Teacher or Cross-Dataset Evaluation
+## Future-Experiment Gates
 
-An alternative teacher tests whether the observed gap is CLIP-specific. Cross-dataset evaluation tests generalization beyond NExT-QA. Both are scientifically valuable but require substantial new artifacts or evaluation design and should follow the lower-cost efficiency analysis.
+The complete requirements remain in the [Experiment Documentation Standard](Experiment_Documentation_Standard.md). At minimum, every future condition must:
 
-## Proposals to Keep Parked
-
-| Proposal | Disposition | Reason |
-|---|---|---|
-| Semantic-loss weight sweep | Park | An undirected sweep has lower value than an objective tied to the observed negative answer margin. |
-| Additional Conv3D scaling | Stop | E008 did not justify deeper, wider, or residual variants. |
-| Denser or overlapping segments | Stop | E007 failed the continuation gate. |
-| More question-only top-k rules | Stop | E005 and E006 did not establish a winning hard-localization rule. |
-| Same E009 attention with minor tuning | Stop | The retained result is a valid negative experiment; post-test tuning would require a new prespecified condition. |
-| Frame reversal for mean-pooled models | Do not run | Arithmetic mean is invariant to ordering, so the result is predetermined. |
-
-## Promotion and Stopping Rules
-
-Every future condition must pass these gates:
-
-1. **Definition:** State one hypothesis, intended changed factor, matched controls, source lineage, and success criterion.
-2. **Development:** Verify correctness, compatibility, determinism, resource feasibility, and split isolation without consulting held-out results.
-3. **Validation:** Fix the retained configuration or checkpoint using permitted validation evidence.
-4. **Full run:** Assign the next available experiment identity, execute the complete scope, and preserve immutable artifacts and fingerprints.
-5. **Evaluation:** Use the common Notebook 27 protocol and retain both parameter-free and supervised interfaces when scientifically applicable.
-6. **Comparison:** Rerun Notebook 28 read-only and distinguish prespecified from exploratory comparisons.
-7. **Stopping:** Retire a branch after a controlled condition fails its gate unless the failure exposes a specific new uncertainty.
-
-## Recommended Sequence
-
-1. Complete the documentation and final paper synthesis from E000–E009.
-2. Measure compute efficiency from the retained artifacts and runs.
-3. Decide whether the paper requires the matched reconstruction-only causal control.
-4. If another performance experiment is justified, prespecify a candidate-ranking or hard-negative objective before assigning the next `E###` identity.
-5. Treat alternative teachers and cross-dataset evaluation as longer-term extensions.
-
-This ordering preserves the completed negative evidence rather than reopening closed branches through incremental tuning.
+1. define one hypothesis, changed factor, matched control, source lineage, and success criterion before receiving an experiment identity;
+2. pass deterministic development, compatibility, resource, and split-isolation checks without consulting held-out results;
+3. freeze configuration and checkpoint choices using permitted validation evidence;
+4. execute the complete scope and preserve immutable artifacts and fingerprints;
+5. use the common Notebook 27 protocol, retaining parameter-free and supervised interfaces when scientifically applicable;
+6. rerun Notebook 28 read-only and distinguish prespecified from exploratory comparisons; and
+7. stop the branch after a failed controlled gate unless the failure identifies a specific new uncertainty.
