@@ -1,6 +1,7 @@
 ---
 title: E006 — Question-Only Top-2 Segments
-nav_order: 16
+parent: Experiments
+nav_order: 6
 has_toc: true
 ---
 

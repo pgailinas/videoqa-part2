@@ -1,6 +1,7 @@
 ---
 title: E005 — Question-Only Maximum Segment
-nav_order: 15
+parent: Experiments
+nav_order: 5
 has_toc: true
 ---
 

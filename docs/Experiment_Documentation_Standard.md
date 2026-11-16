@@ -35,14 +35,15 @@ Use Jekyll front matter followed by one first-level heading:
 ```yaml
 ---
 title: E009 — Question-Conditioned Temporal Attention
-nav_order: 19
+parent: Experiments
+nav_order: 9
 has_toc: true
 ---
 
 # E009 — Question-Conditioned Temporal Attention
 ```
 
-Use a reader-facing title containing the experiment ID and expanded short label. Assign `nav_order` as 10 plus the numeric experiment ID, so E000 through E009 occupy navigation positions 10 through 19 and remain ahead of Notebook 21 through Notebook 28.
+Use a reader-facing title containing the experiment ID and expanded short label. Every experiment page is a child of the `Experiments` landing page. Set `parent: Experiments` and assign `nav_order` from the numeric experiment ID, so E000 through E009 occupy child positions 0 through 9. The landing page owns top-level navigation position 10.
 
 ## Documentation Authority
 

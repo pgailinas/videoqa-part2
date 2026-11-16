@@ -1,5 +1,6 @@
 ---
 title: 23 CLIP Video Representations
+parent: Notebooks
 nav_order: 23
 has_toc: false
 ---

@@ -1,5 +1,6 @@
 ---
 title: 22 Prepare Video Segments
+parent: Notebooks
 nav_order: 22
 has_toc: false
 ---

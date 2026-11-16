@@ -1,5 +1,6 @@
 ---
 title: 21 CLIP Text Representations
+parent: Notebooks
 nav_order: 21
 has_toc: false
 ---

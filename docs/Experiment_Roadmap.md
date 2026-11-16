@@ -1,3 +1,9 @@
+---
+title: Experiment Roadmap
+nav_order: 2
+has_toc: true
+---
+
 # Experiment Roadmap
 
 This roadmap records completed branch decisions and orders possible future work by scientific value, implementation effort, and compute cost. It is a planning document, not the canonical experiment registry. A future proposal receives the next available `E###` identity only after its hypothesis, controlled change, success criterion, and artifact lineage are finalized.

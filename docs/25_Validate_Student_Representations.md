@@ -1,5 +1,6 @@
 ---
 title: 25 Validate Student Representations
+parent: Notebooks
 nav_order: 25
 has_toc: false
 ---

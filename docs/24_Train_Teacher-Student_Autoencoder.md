@@ -1,5 +1,6 @@
 ---
 title: 24 Train Teacher-Student Autoencoder
+parent: Notebooks
 nav_order: 24
 has_toc: false
 ---

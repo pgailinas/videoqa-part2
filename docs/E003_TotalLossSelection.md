@@ -1,6 +1,7 @@
 ---
 title: E003 — Total-Loss Selection
-nav_order: 13
+parent: Experiments
+nav_order: 3
 has_toc: true
 ---
 

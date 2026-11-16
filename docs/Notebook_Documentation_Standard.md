@@ -103,13 +103,15 @@ Begin every page with Jekyll front matter, one first-level title, the standard C
 ```yaml
 ---
 title: NN Notebook Title
+parent: Notebooks
 nav_order: NN
 has_toc: false
 ---
 ```
 
 - Replace `NN` with the two-digit notebook number.
-- Use the same notebook number for `nav_order` so pages appear in workflow order.
+- Set `parent: Notebooks` so notebook pages appear beneath the Notebooks landing page.
+- Use the same notebook number for `nav_order` so child pages appear in workflow order.
 - Match the title to the notebook filename and visible page title.
 - Do not define the same `nav_order` for multiple notebook pages.
 
@@ -256,6 +258,7 @@ Copy the following template when creating or restructuring a Notebook Descriptio
 ```markdown
 ---
 title: NN Notebook Title
+parent: Notebooks
 nav_order: NN
 has_toc: false
 ---

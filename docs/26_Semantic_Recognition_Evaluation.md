@@ -1,5 +1,6 @@
 ---
 title: 26 Semantic Recognition Evaluation
+parent: Notebooks
 nav_order: 26
 has_toc: false
 ---

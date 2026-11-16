@@ -1,6 +1,7 @@
 ---
 title: E001 — Semantic Selection
-nav_order: 11
+parent: Experiments
+nav_order: 1
 has_toc: true
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: E004 — Semantic Only
-nav_order: 14
+parent: Experiments
+nav_order: 4
 has_toc: true
 ---
 

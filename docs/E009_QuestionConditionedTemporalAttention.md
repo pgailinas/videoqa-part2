@@ -1,6 +1,7 @@
 ---
 title: E009 — Question-Conditioned Temporal Attention
-nav_order: 19
+parent: Experiments
+nav_order: 9
 has_toc: true
 ---
 

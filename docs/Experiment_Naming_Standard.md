@@ -1,3 +1,9 @@
+---
+title: Experiment Naming Standard
+nav_exclude: true
+has_toc: true
+---
+
 # Experiment Naming Standard
 
 An experiment is one uniquely identified scientific condition with its own canonical artifacts and lifecycle manifest. Newly trained student experiments normally begin with Notebook 24 and proceed through Notebook 27. A derived experiment may begin later when it records verified lineage to an immutable source artifact. Frozen-CLIP conditions such as `E000_CLIPBaseline` and `E005_QuestionOnlyMaxSegment` begin in Notebook 27 because they consume shared CLIP representations directly. Notebook 28 is a read-only examination of every eligible registered experiment and is not an experiment stage.

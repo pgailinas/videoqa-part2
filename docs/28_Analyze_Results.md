@@ -1,5 +1,6 @@
 ---
 title: 28 Analyze Results
+parent: Notebooks
 nav_order: 28
 has_toc: false
 ---

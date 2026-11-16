@@ -134,6 +134,8 @@ Notebook 21 can run independently of the 22 → 23 video-representation sequence
 The primary documentation pages are available under [`docs/`](docs/):
 
 - [Project home](docs/index.md)
+- [Experiments](docs/Experiments.md)
+- [Notebooks](docs/Notebooks.md)
 - [Notebook 21](docs/21_CLIP_Text_Representations.md)
 - [Notebook 22](docs/22_Prepare_Video_Segments.md)
 - [Notebook 23](docs/23_CLIP_Video_Representations.md)

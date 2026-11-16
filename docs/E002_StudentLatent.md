@@ -1,6 +1,7 @@
 ---
 title: E002 — Student Latent
-nav_order: 12
+parent: Experiments
+nav_order: 2
 has_toc: true
 ---
 

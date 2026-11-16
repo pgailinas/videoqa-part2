@@ -1,6 +1,7 @@
 ---
 title: E007 — CLIP Three-Second Segments
-nav_order: 17
+parent: Experiments
+nav_order: 7
 has_toc: true
 ---
 

@@ -31,10 +31,17 @@ videoqa-part2/
 │       └── videos/
 ├── docs/
 │   ├── index.md
+│   ├── Experiments.md
+│   ├── Notebooks.md
+│   ├── Experiment_Roadmap.md
 │   ├── Project_Directory_Structure.md
 │   ├── Experiment_Naming_Standard.md
+│   ├── Experiment_Documentation_Standard.md
 │   ├── Notebook_Documentation_Standard.md
 │   ├── Results_and_Insights.md
+│   ├── E000_CLIPBaseline.md
+│   ├── ...
+│   ├── E009_QuestionConditionedTemporalAttention.md
 │   ├── 21_CLIP_Text_Representations.md
 │   ├── 22_Prepare_Video_Segments.md
 │   ├── 23_CLIP_Video_Representations.md

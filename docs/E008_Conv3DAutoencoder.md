@@ -1,6 +1,7 @@
 ---
 title: E008 — Conv3D Autoencoder
-nav_order: 18
+parent: Experiments
+nav_order: 8
 has_toc: true
 ---
 

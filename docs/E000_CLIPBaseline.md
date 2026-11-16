@@ -1,6 +1,7 @@
 ---
 title: E000 — Frozen CLIP Baseline
-nav_order: 10
+parent: Experiments
+nav_order: 0
 has_toc: true
 ---
 
