@@ -6,7 +6,7 @@ has_toc: true
 
 # Frequently Asked Questions
 
-This page answers common questions about the Part 2 research design, notebook workflow, representations, experiments, and artifacts. Questions are divided into **General** and **Notebook Functions**.
+This page answers common questions about the Part 2 research design, experiments, results, notebook workflow, representations, and artifacts. Questions are divided into **General**, **Experiments and Results**, and **Notebook Functions**.
 
 ---
 
@@ -149,6 +149,70 @@ Persistent writes require explicit authorization and a validated full-dataset ru
 ### Where can I find the latest conclusions?
 
 See the [Experiment Roadmap](Experiment_Roadmap.md) for completed branch decisions and future priorities, and [Results and Insights](Results_and_Insights.md) for the full retained evidence. The matched E000–E009 Notebook 28 analysis covers ten experiments, eighteen methods, and 73 compatible paired comparisons. Frozen CLIP remains strongest at 46.75% supervised accuracy. E003 is the strongest student at 37.42%; E009 temporal attention reached 36.71%, and E008 Conv3D reached 33.92%. E005–E007 did not improve frozen CLIP, E008 did not improve E003, and E009 failed its prespecified E003 improvement criterion.
+
+---
+
+## Experiments and Results
+
+### What is the difference between an experiment and a notebook?
+
+An experiment is one scientific condition with an immutable identity, configuration, lineage, and result. A notebook is reusable implementation machinery that can produce or evaluate multiple experiments. For example, Notebook 27 evaluates E000 through E009, while each experiment page explains one condition and its controlled comparison. See the [Experiments index](Experiments.md) and [Notebooks index](Notebooks.md).
+
+### Why is E000 the reference baseline?
+
+[E000](E000_CLIPBaseline.md) evaluates frozen CLIP under the same 8,564-question held-out protocol used by every retained experiment. It therefore supplies the matched reference for absolute gaps and CLIP-relative performance. The differently scoped Part 1 CLIP result remains historical context rather than the Part 2 denominator.
+
+### Which student experiment performed best?
+
+[E003](E003_TotalLossSelection.md) is the strongest supervised student at 37.42%. It reuses E001's epoch-2 minimum-validation-total-loss checkpoint. E001 remains higher under parameter-free cosine, demonstrating that direct CLIP-space utility and learned downstream utility can prefer different checkpoints.
+
+### What does CLIP-relative performance mean?
+
+It expresses an experiment's accuracy as a percentage of the matching E000 method-family result, with E000 defined as 100%. Parameter-free results use E000 parameter-free cosine as their denominator; supervised results use E000 supervised accuracy. The underlying absolute accuracy is always retained, and statistical tests operate on paired absolute correctness rather than normalized percentages.
+
+### Why is the chance-adjusted CLIP-relative score shown only on Results and Insights?
+
+The chance-adjusted index is a secondary synthesis measure that compares improvement above the 20% five-choice chance level. Keeping it on [Results and Insights](Results_and_Insights.md) prevents individual experiment pages from accumulating competing headline metrics. It is descriptive and is not used for confidence intervals, hypothesis tests, or success decisions.
+
+### Why do E001 and E003 favor different checkpoints?
+
+[E001](E001_SemanticSelection.md) selected epoch 10 using validation candidate discrimination, while [E003](E003_TotalLossSelection.md) uses epoch 2, which minimized validation total loss. Epoch 10 is higher under parameter-free cosine, but epoch 2 is significantly higher with supervised interaction scoring. The result shows that reconstruction loss, teacher cosine, direct candidate separation, and learned task adaptation measure different properties.
+
+### What does E002 reveal about the student latent?
+
+[E002](E002_StudentLatent.md) evaluates E001's 256-dimensional internal latent without retraining the student. It retains most of E001's supervised VideoQA capability, and the retained E001 advantage does not remain significant after correction. Useful task information therefore exists before the 512-dimensional semantic projection head.
+
+### Did removing reconstruction loss help in E004?
+
+No supported improvement was observed. [E004](E004_SemanticOnly.md) is nearly tied with E001 under both retained interfaces. It shows that reconstruction regularization neither materially helped nor harmed held-out VideoQA in this matched ablation. It does not answer whether semantic teacher supervision helps relative to a reconstruction-only student.
+
+### Did question-based localization help in E005 or E006?
+
+Not reliably. [E005](E005_QuestionOnlyMaxSegment.md) slightly increased the parameter-free point estimate but reduced supervised accuracy. [E006](E006_QuestionOnlyTop2Segments.md) restored most of that supervised loss. Neither condition significantly improved upon E000 after correction, so the hard question-only localization branch stopped.
+
+### What did E007 establish about three-second segments?
+
+[E007](E007_CLIPThreeSecondSegments.md) showed that doubling frozen-CLIP segment density from six-second to three-second windows did not improve whole-video mean-pooled VideoQA. This closes the tested fixed-sampling branch, but it does not establish that temporal resolution is irrelevant to every order-sensitive model.
+
+### Is E008 actually temporal and order-sensitive?
+
+Yes. [E008](E008_Conv3DAutoencoder.md) jointly encodes each ordered eight-frame clip with Conv3D and therefore differs from the permutation-invariant Conv2D temporal mean used by E001 and E003. Its later arithmetic mean across segment representations remains segment-order invariant. E008 successfully validated the architecture but did not improve upon E003.
+
+### Did E009 temporal attention improve performance?
+
+No. [E009](E009_QuestionConditionedTemporalAttention.md) learned finite, candidate-specific attention over E003's ordered segment sequence, but its held-out accuracy was 0.71 percentage points below E003. The prespecified E009-over-E003 success criterion failed, and the paired difference was not statistically significant.
+
+### Do the E007–E009 results show that temporal information is irrelevant?
+
+No. They rule out three specific tested mechanisms: denser segmentation under fixed mean pooling, the tested Conv3D autoencoder, and the tested downstream attention interface. They do not rule out every temporal objective, sequence architecture, teacher, or dataset. Negative results should be interpreted at the scope of their controlled changes.
+
+### Why are some notebook stages marked not applicable?
+
+A stage is not applicable when the experiment legitimately begins later in the workflow. E000 and E005–E007 use shared frozen-CLIP artifacts directly in Notebook 27. E002 reuses E001's verified latent, and E009 reuses E003's verified ordered segment representations. Marking earlier stages not applicable makes the lineage explicit without duplicating immutable artifacts.
+
+### What experiment should come next?
+
+No additional experiment has been assigned. The [Experiment Roadmap](Experiment_Roadmap.md) prioritizes compute-efficiency measurement and, if another performance experiment is justified, a prespecified candidate-ranking or hard-negative objective. A matched reconstruction-only control remains useful only if the final paper requires a causal estimate of semantic teacher supervision.
 
 ---
 
