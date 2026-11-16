@@ -14,9 +14,7 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. Notebook 23 implements frame-aligned CLIP video representation generation, validation, resumable checkpointing, and immutable shared artifact sets.
-
-> **Execution-platform status:** Notebook 23 completed full E007 `set_002` generation on CARC for 5,440 videos and 80,065 three-second segments. The run completed 55 checkpoint shards, passed all representation validations without odd-geometry scaler warnings, and promoted its checksum-verified final artifacts through Colab. Colab development execution remains validated for the standard path.
+> **Implementation status:** Complete. Notebook 23 implements frame-aligned CLIP video representation generation, validation, resumable checkpointing, and checksum-verified CARC-to-Colab promotion into immutable shared artifact sets.
 
 ## 1. Purpose
 
@@ -83,6 +81,15 @@ Colab reads `GITHUB_TOKEN` from Colab Secrets and mounts Google Drive when requi
 
 Shared settings are loaded from `src/videoqa_part2_config.py`; execution controls are defined in Step 0.
 
+The notebook has two explicit lifecycle modes:
+
+| Setting | Purpose |
+|---|---|
+| `WORKFLOW_MODE` | Selects GPU-backed `generate` behavior or checksum-verified `promote` behavior. |
+| `PROMOTION_SOURCE_DIR` | In promotion mode, identifies the transferred directory containing the four generated CSVs and `carc_generation_manifest.json`. |
+| `SOURCE_SEGMENT_ARTIFACT_SET_ID` | Selects the immutable Notebook 22 input set. |
+| `CLIP_VIDEO_ARTIFACT_SET_ID` | Selects the Notebook 23 destination set. |
+
 | Setting | Implemented configuration |
 |---|---|
 | Source segment artifact set | `SOURCE_SEGMENT_ARTIFACT_SET_ID` |
@@ -105,7 +112,7 @@ Shared settings are loaded from `src/videoqa_part2_config.py`; execution control
 
 Step 0 also controls `REQUIRE_CUDA`, `DEVELOPMENT_SUBSET_SIZE`, `GENERATE_FULL_DATASET`, `VERBOSE`, checkpoint enablement and resume, `CHECKPOINT_INTERVAL_VIDEOS`, `CHECKPOINT_STORAGE`, `ENABLE_GOOGLE_DRIVE_WRITES`, and `CREATE_NEW_ARTIFACT_SET`. The notebook validates the Notebook 22 set manifest and resolved inventory rather than relying on a directory label as proof of scope.
 
-### 3.1 Execution Modes
+### 3.1 Dataset Scope
 
 #### Development mode
 
@@ -117,7 +124,15 @@ Full-dataset mode processes every selected Notebook 22 record across the `train`
 
 Generating representations for a split does not authorize using that split for model training. Notebook 24 must train only on permitted training records; validation and test representations remain reserved for their defined evaluation roles.
 
-### 3.2 Future Enhancement — Pin the CLIP Model Revision
+### 3.2 Generation and Promotion Modes
+
+In `generate` mode, the notebook performs CLIP inference, validation, local serialization, and checkpoint completion. For a validated full-dataset CARC run, Step 12 writes `carc_generation_manifest.json` beside the four CSV files. That transport manifest records the source and destination set identities, source-manifest and source-metadata fingerprints, representation configuration, checkpoint identity, artifact sizes, and artifact checksums. The implemented E007 path refuses direct persistent promotion from CARC generation mode.
+
+In `promote` mode, Colab loads the selected Notebook 22 shared set, then Step 12 validates the transferred files against `carc_generation_manifest.json`. Promotion requires full scope, persistent-write authorization, new-set authorization, an absent destination set, exact artifact inventory and canonical relative paths, a complete source checkpoint, and matching sizes, checksums, set identities, and source fingerprints. It stages the four CSVs, atomically creates the immutable destination, writes its manifest, registers it, and verifies the promoted checksums. Promotion mode does not rerun CLIP inference.
+
+The promotion workflow runs only notebook Steps 0, 1, and 12. Steps 2–11 and 13 belong to generation and reporting and must not be rerun merely to publish transferred artifacts.
+
+### 3.3 Future Enhancement — Pin the CLIP Model Revision
 
 The notebook loads the configured Hugging Face CLIP model by model name, records the resolved repository revision, preserves that revision in representation provenance, and rejects incompatible checkpoint data.
 
@@ -133,6 +148,8 @@ A future enhancement should configure and pin an explicit Hugging Face repositor
 
 Question-answer labels and Notebook 21 text embeddings are not required for generation. Split labels are retained for provenance and downstream split enforcement.
 
+Generation additionally requires the source videos, CLIP model, and a CUDA-capable runtime when `REQUIRE_CUDA=True`. Promotion instead requires the transferred four CSVs and matching `carc_generation_manifest.json`; it does not require source-video restoration or CLIP inference.
+
 ## 5. Processing Workflow
 
 <a href="images/workflows/23_CLIP_Video_Representations_workflow.png" target="_blank">
@@ -141,8 +158,8 @@ Question-answer labels and Notebook 21 text embeddings are not required for gene
 
 ### 5.1 Implemented Processing Workflow
 
-1. Configure dataset scope, CUDA use, checkpointing, resume behavior, checkpoint storage, and artifact promotion.
-2. Initialize the selected persistent-storage interface, prepare the execution environment, restore or reuse the NExT-QA video cache, and load Notebook 22 metadata.
+1. Configure workflow mode, dataset scope, source and destination sets, CUDA use, checkpointing, resume behavior, checkpoint storage, and artifact authorization.
+2. Prepare the execution environment and load the verified Notebook 22 shared set. In generation mode, restore or reuse the NExT-QA video cache; in promotion mode, validate the transferred source directory instead.
 3. Define the aligned representation, deterministic sampling, boundary-resolution, pooling, checkpoint, and artifact policies.
 4. Verify Python, PyTorch, CUDA, Transformers, OpenCV, Pillow, tqdm, and the required CLIP classes.
 5. Select either all Notebook 22 segments or every segment belonging to a deterministic evaluation-split development sample.
@@ -157,8 +174,10 @@ Question-answer labels and Notebook 21 text embeddings are not required for gene
 14. Run the complete validation suite and stop before saving if any check fails.
 15. Save, reload, and verify the segment representations, video representations, validation report, and summary locally.
 16. Inspect reproducible samples and split-level coverage.
-17. For an explicitly authorized full-dataset run, stage all four artifacts beneath the persistent root, verify their sizes and SHA-256 checksums, and create or verify the immutable shared set.
+17. In full-dataset generation mode, write a transport manifest for the four verified local CSVs. In authorized promotion mode, validate the transferred inventory and fingerprints, stage the four artifacts beneath the persistent root, and atomically create the immutable shared set and registry entry.
 18. Report the completed configuration, boundary resolution, checkpoint status, fingerprints, artifact sizes, promotion status, and downstream uses.
+
+Items 3–16 and 18 describe the generation branch. The promotion branch executes only configuration, initialization, and item 17's transferred-artifact validation and publication behavior.
 
 ### 5.2 Representation Levels
 
@@ -199,13 +218,13 @@ Checkpointing is enabled by default. Complete videos are committed in shards aft
 
 The checkpoint manifest records the run identity, committed shards, completed videos and segments, timing, and completion status. Resume is allowed only when the source, resolved inputs, configuration, model revision, and checkpoint compatibility metadata match the active run.
 
-Development checkpoints may be stored locally. Persistent checkpointing is recommended for full-dataset generation:
+Checkpoints are stored beneath the selected artifact set and dataset mode. The checked-in CARC generation path uses local scratch:
 
 ```text
-VideoQA_Part2/shared/notebook_23_clip_video/<artifact_set_id>/checkpoints/
+<RUNTIME_ROOT>/videoqa-part2/outputs/shared/notebook_23_clip_video/<artifact_set_id>/checkpoints/<dataset_mode>/<checkpoint_run_sha256>/
 ```
 
-Checkpoint shards are recovery data rather than downstream representation artifacts. Notebook 23 retains them after successful completion; they may be archived or removed after final artifact promotion has been verified.
+When `CHECKPOINT_STORAGE="google_drive"` is explicitly authorized, the equivalent persistent checkpoint root is `<PERSISTENT_ROOT>/VideoQA_Part2/shared/notebook_23_clip_video/<artifact_set_id>/checkpoints/<dataset_mode>/`. Checkpoint shards are recovery data rather than promoted downstream representation artifacts. They may be archived or removed after final artifact promotion has been verified.
 
 ## 6. Validation
 
@@ -238,7 +257,7 @@ Run-specific coverage, boundary-resolution counts, generation timing, artifact s
 Notebook 23 creates four retained artifacts under the local directory:
 
 ```text
-<RUNTIME_ROOT>/videoqa-part2/outputs/representations/clip/video/
+<RUNTIME_ROOT>/videoqa-part2/outputs/shared/notebook_23_clip_video/<artifact_set_id>/
 ```
 
 | Artifact | Purpose | Location |
@@ -247,6 +266,7 @@ Notebook 23 creates four retained artifacts under the local directory:
 | `clip_video_representations.csv` | One derived CLIP representation per video. | Local video output; promoted `representations/` |
 | `clip_video_representation_validation.csv` | Complete structural, numerical, alignment, provenance, and checkpoint validation results. | Local video output; promoted `representations/` |
 | `clip_video_representation_summary.csv` | Configuration, fingerprints, counts, timing, checkpoint, validation, and artifact summary. | Local video output; promoted `representations/` |
+| `carc_generation_manifest.json` | Transport inventory, provenance fingerprints, sizes, and checksums for a validated full-dataset generation run. | Local output in full generation mode; consumed but not promoted in promotion mode |
 | `shared_artifact_manifest.json` | Artifact-set identity, provenance, relative paths, sizes, and checksums. | Promoted artifact-set root only |
 | `shared_artifact_registry.json` | Canonical registration of the completed immutable shared set. | Part 2 shared root for promoted sets only |
 
@@ -256,13 +276,13 @@ Validated full-dataset artifacts are promoted to the shared persistent directory
 <PERSISTENT_ROOT>/VideoQA_Part2/shared/notebook_23_clip_video/<artifact_set_id>/
 ```
 
-Only the four CSV files are retained for local development runs. Creation uses staging, verifies file sizes and SHA-256 checksums, writes `shared_artifact_manifest.json`, and registers the immutable set in `shared/shared_artifact_registry.json`. These lifecycle files are created or verified only for an explicitly authorized full-run promotion; a completed set is verified rather than replaced.
+Development runs retain the four CSV files locally and do not create a transport manifest. A validated full generation run also creates `carc_generation_manifest.json`. Promotion uses staging, verifies file sizes and SHA-256 checksums, writes `shared_artifact_manifest.json`, and registers the immutable set in `shared/shared_artifact_registry.json`. The implemented promotion path refuses to overwrite or re-register an existing destination set.
 
 ### 7.1 Downstream Uses
 
 #### Teacher-guided student training
 
-Notebook 24 will use the aligned segment-level CLIP representations as frozen semantic targets. CLIP parameters remain unchanged; gradients update only the student components defined by the active experiment. Student inputs must use the exact resolved segment frame indices persisted by Notebook 23.
+Notebook 24 uses the aligned segment-level CLIP representations as frozen semantic targets. CLIP parameters remain unchanged; gradients update only the student components defined by the active experiment. Student inputs must use the exact resolved segment frame indices persisted by Notebook 23.
 
 #### Frozen-CLIP reference
 

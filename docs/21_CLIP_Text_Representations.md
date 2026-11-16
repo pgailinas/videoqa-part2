@@ -16,8 +16,6 @@ has_toc: false
 
 > **Implementation status:** Complete. Notebook 21 implements validated CLIP text generation with versioned, immutable shared artifact sets.
 
-> **Execution-platform status:** Colab development execution was revalidated after the platform update; CARC initialization is implemented and statically validated, pending its first CARC execution.
-
 ## 1. Purpose
 
 Notebook 21 generates reusable, normalized CLIP text representations for NExT-QA multiple-choice question-answer candidates.
@@ -147,7 +145,8 @@ Notebook 21 validates the generated dataset before the completed files are saved
 - `question_answer` text type for every record;
 - expected representation row count;
 - numeric embedding columns;
-- missing embedding values;
+- missing or nonfinite embedding values;
+- unit normalization within the implemented tolerance;
 - duplicate record identifiers; and
 - generated embedding dimensionality.
 

@@ -4,6 +4,7 @@ parent: Notebooks
 nav_order: 22
 has_toc: false
 ---
+
 # 22 Prepare Video Segments
 
 <p>
@@ -15,8 +16,6 @@ has_toc: false
 
 > **Implementation status:** Complete. Notebook 22 implements deterministic segment-metadata generation, validation, and immutable shared artifact sets.
 
-> **Execution-platform status:** Colab development execution was revalidated after the platform update; CARC initialization is implemented and statically validated, pending its first CARC execution.
-
 ## 1. Purpose
 
 This notebook generates standardized metadata describing fixed-duration video segments rather than duplicating video content. The resulting metadata includes video identifiers, dataset splits, timestamps, representative frames, and segment properties for the complete NExT-QA dataset. Although the generated artifact is named `training_metadata.csv`, it intentionally includes all dataset splits, allowing downstream notebooks to select the appropriate subsets for training, validation, or future benchmark evaluation without regenerating the metadata.
@@ -26,6 +25,8 @@ The resulting metadata supports Part 2 autoencoder and teacher-student alignment
 ## 2. Scope and Dependencies
 
 Notebook 22 generates deterministic segment metadata for downstream representation generation, teacher-student alignment, training, and evaluation. It does not export video clips or generate learned representations. Although the output is named training_metadata.csv, it contains all dataset splits; downstream training must use only training-split records.
+
+Notebook 23 consumes one explicitly selected Notebook 22 artifact set and generates aligned frozen-CLIP segment and video representations. Notebooks 24 and 25 use the selected segmentation condition to construct student inputs and derived representations. Changing the duration, stride, minimum retained duration, or source-video inventory creates a different segmentation condition and requires a new artifact-set identity.
 
 ## 3. Configuration
 
@@ -47,6 +48,9 @@ Step 0 contains only execution-specific controls. Notebook 22 does not require G
 | `GENERATE_FULL_DATASET` | Selects development-subset or complete generation. |
 | `DEVELOPMENT_SUBSET_SIZE` | Sets the development video count. |
 | `SEGMENT_ARTIFACT_SET_ID` | Selects the versioned Notebook 22 shared set. |
+| `SEGMENT_DURATION_SEC` | Sets the target fixed-window duration. |
+| `SEGMENT_STRIDE_SEC` | Sets the interval between consecutive window starts. |
+| `MIN_SEGMENT_DURATION_SEC` | Sets the minimum duration retained for a final partial window. |
 | `SAMPLE_VIDEO_COUNT` | Sets the number of source videos inspected before generation. |
 | `VERBOSE` | Controls detailed progress output. |
 | `ENABLE_GOOGLE_DRIVE_WRITES` | Authorizes persistent access for a complete run. |
@@ -60,8 +64,10 @@ The current configuration uses top-level fixed-duration windows. Short final win
 
 | Parameter | Current configuration |
 | --- | --- |
-| Target segment duration | 6 seconds |
-| Segment stride | 6 seconds |
+| Experiment condition | E007 denser fixed segmentation |
+| Artifact set | `set_002` |
+| Target segment duration | 3 seconds |
+| Segment stride | 3 seconds |
 | Segment overlap | None |
 | Minimum retained duration | 1 second |
 | Video processing scope | All inventory videos by default |
@@ -69,20 +75,21 @@ The current configuration uses top-level fixed-duration windows. Short final win
 | Representative frame | Midpoint frame index |
 | Motion and scene-change scoring | Disabled; constant placeholders |
 
-These values come from the dedicated Part 2 configuration. The generator uses `DEFAULT_MIN_SEGMENT_DURATION_SEC`; the separate 4–8-second duration settings are not enforced by this generation path. Adaptive segmentation, ranking, and computed scoring are not implemented by this notebook.
+The checked-in Step 0 cell declares these E007 values explicitly and restores them after loading the shared configuration, so the general six-second defaults do not replace the active condition. Adaptive segmentation, ranking, and computed scoring are not implemented by this notebook. The earlier six-second condition remains the separate immutable `set_001` artifact set.
 
 ## 4. Required Inputs
 
-- NExT-QA videos: the immutable Part 1 archive beneath the configured persistent root when available, with the configured public Hugging Face archive as fallback
-- NExT-QA annotations: `train.csv`, `val.csv`, and `test.csv`
-- Run configuration: `src/videoqa_part2_config.py` and Notebook Step 0
+- NExT-QA videos: the immutable Part 1 archive beneath the configured persistent root when available, with the configured public Hugging Face archive as fallback.
+- NExT-QA annotations: `train.csv`, `val.csv`, and `test.csv`.
+- Run configuration: `src/videoqa_part2_config.py` and Notebook Step 0.
+- Private-repository access through the Colab `GITHUB_TOKEN` secret or protected CARC token file.
 
 ## 5. Processing Workflow
 
 The following diagram summarizes the notebook workflow, including the required inputs, primary processing stages, and generated output artifacts.
 
 <a href="images/workflows/22_Prepare_Video_Segments_workflow.png" target="_blank">
-  <img src="images/workflows/22_Prepare_Video_Segments_workflow.png" width="800">
+  <img src="images/workflows/22_Prepare_Video_Segments_workflow.png" width="800" alt="Notebook 22 deterministic video-segment metadata workflow">
 </a>
 
 ### 5.1 Processing Summary
@@ -153,7 +160,7 @@ Videos with failed property inspections stop generation. Ambiguous or missing sp
 
 ## 7. Generated Artifacts
 
-Local artifacts are generated under `<RUNTIME_ROOT>/videoqa-part2/outputs/shared/notebook_22_segments/`.
+Local artifacts are isolated by set under `<RUNTIME_ROOT>/videoqa-part2/outputs/shared/notebook_22_segments/<artifact_set_id>/`.
 
 | Artifact | Purpose | Location |
 |---|---|---|
