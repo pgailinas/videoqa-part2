@@ -227,7 +227,7 @@ VideoQA_Part2/
 │   └── legacy_dev100/
 ```
 
-### Google Drive Directory Purposes
+### Persistent Storage Directory Purposes
 
 | Directory | Purpose |
 |---|---|
@@ -395,7 +395,7 @@ Detailed configuration, artifacts, and results remain in each experiment's manif
 
 ## Relationship Between Storage Locations
 
-| GitHub Repository | Hugging Face Dataset Repository | Part 1 Read-Only Dataset Source | Part 2 Google Drive Storage |
+| GitHub Repository | Hugging Face Dataset Repository | Part 1 Read-Only Dataset Source | Part 2 Persistent Storage |
 |---|---|---|---|
 | Version-controlled notebooks | Public tutorial archives | Immutable NExT-QA video archive | Shared upstream artifacts |
 | Shared Python modules | NExT-QA video archive fallback | — | Experiment manifests and registry |
@@ -404,7 +404,7 @@ Detailed configuration, artifacts, and results remain in each experiment's manif
 | Configuration and path helpers | Large-file distribution | — | Semantic and VideoQA results |
 | Source history | — | — | — |
 
-Notebooks connect these storage roles. They execute version-controlled code from GitHub, restore NExT-QA videos from a local cache, the read-only Part 1 archive, or the Hugging Face fallback, write temporary outputs locally, and promote only validated artifacts to Part 2 Google Drive storage.
+Notebooks connect these storage roles. They execute version-controlled code from GitHub, restore NExT-QA videos from a local cache, the read-only Part 1 archive, or the Hugging Face fallback, write temporary outputs locally, and promote only validated artifacts to Part 2 persistent storage.
 
 ## Legacy Artifact Transition
 
@@ -453,7 +453,7 @@ The configuration and Notebooks 21–28 use shared-set and experiment-aware help
 
 - GitHub is authoritative for code and documentation.
 - The Part 1 NExT-QA archive is an immutable, read-only external dataset input.
-- Part 2 Google Drive storage is authoritative for persistent generated artifacts.
+- Part 2 persistent storage is authoritative for generated artifacts retained beyond a runtime.
 - Hugging Face is used for public large-file distribution.
 - Shared artifact sets and experiment-specific artifacts remain separate.
 - Notebooks 21–23 generate a new shared set only when their exact inputs or configuration change.

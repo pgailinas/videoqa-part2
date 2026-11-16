@@ -197,7 +197,7 @@ Document the user-controlled execution settings and the important shared configu
 
 ### 4. Required Inputs
 
-List the datasets, configuration modules, upstream artifacts, models, credentials, and runtime resources required to execute the notebook. Distinguish required inputs from optional services such as persistent Google Drive writes.
+List the datasets, configuration modules, upstream artifacts, models, credentials, and runtime resources required to execute the notebook. Distinguish required inputs from optional services such as persistent-storage writes.
 
 ### 5. Processing Workflow
 

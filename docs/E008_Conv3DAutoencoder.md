@@ -64,7 +64,7 @@ Mixed-precision training skipped some optimizer updates when scaled gradients we
 | Validation video teacher cosine | 0.8206 |
 | Validation candidate accuracy in Notebook 26 | 26.08% |
 | Matching CLIP benchmark candidate accuracy | 44.16% |
-| Validation CLIP-relative performance | 59.1% |
+| Validation accuracy / CLIP benchmark accuracy | 59.1% |
 
 ### Held-Out VideoQA
 
@@ -74,6 +74,8 @@ Mixed-precision training skipped some optimizer updates when scaled gradients we
 | Validation-selected supervised fusion MLP | 2,905 / 8,564 | 33.92% | 32.80–35.09% | 72.6% |
 
 CLIP-relative performance uses the matching E000 method-family result as 100%: 42.18% for parameter-free cosine and 46.75% for supervised evaluation.
+
+The 59.1% validation ratio above compares Notebook 26 candidate accuracy with its matching validation CLIP benchmark. It is distinct from the held-out, E000-based CLIP-relative performance reported for the two VideoQA method families.
 
 ## Statistical Comparisons
 

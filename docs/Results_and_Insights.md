@@ -14,7 +14,7 @@ This page is the project-wide synthesis. Individual experiment pages preserve ea
 
 | Experiment | Controlled question | Outcome |
 |---|---|---|
-| [E000 — CLIP Baseline](E000_CLIPBaseline.md) | What is the matched frozen-CLIP reference? | 46.75% supervised accuracy and the reference for relative reporting. |
+| [E000 — Frozen CLIP Baseline](E000_CLIPBaseline.md) | What is the matched frozen-CLIP reference? | 46.75% supervised accuracy and the reference for relative reporting. |
 | [E001 — Semantic Selection](E001_SemanticSelection.md) | Can a teacher-guided student expose useful CLIP-compatible information? | Useful transfer, but substantially below E000. |
 | [E002 — Student Latent](E002_StudentLatent.md) | Does E001's internal latent retain VideoQA information? | Retained most E001 supervised capability. |
 | [E003 — Total-Loss Selection](E003_TotalLossSelection.md) | Does semantic checkpoint selection beat minimum-loss selection? | The preferred checkpoint reversed by evaluation interface. |

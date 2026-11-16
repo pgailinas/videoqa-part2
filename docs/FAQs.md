@@ -290,9 +290,9 @@ The CLIP teacher target is meaningful only when it describes the same sampled vi
 
 Notebook 23 encodes the assigned frames, aggregates them into segment representations, and then aggregates aligned segment representations into a video representation. The summaries record the dimensions, coverage, and aggregation policy used at each level.
 
-### Should Notebook 23 shards be written to Google Drive?
+### Should Notebook 23 shards be written to persistent storage?
 
-Local shards are preferred during ordinary processing because they reduce persistent-storage traffic. Drive shards are appropriate only when explicitly authorized recovery across runtime loss is worth the added I/O and storage. Final verified full-scope artifacts are promoted separately.
+Local shards are preferred during ordinary processing because they reduce persistent-storage traffic. Persistent shards are appropriate only when explicitly authorized recovery across runtime loss is worth the added I/O and storage. Final verified full-scope artifacts are promoted separately.
 
 ### Does resuming Notebook 23 change the resulting representation corpus?
 
