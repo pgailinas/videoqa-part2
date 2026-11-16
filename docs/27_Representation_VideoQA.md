@@ -13,13 +13,13 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. The notebook supports frozen-CLIP whole-video and question-localized evaluation, existing student-semantic experiments, and derived student-latent experiments with validation-only learned-method selection, frozen held-out test prediction, verified provenance, and canonical persistence. Execution outcomes are maintained in [Results and Insights](Results_and_Insights.md).
+> **Implementation status:** Complete. The notebook supports frozen-CLIP whole-video and question-localized evaluation, existing student-semantic experiments, derived student-latent experiments, and E009 candidate-conditioned temporal attention over frozen E003 segment representations. Execution outcomes are maintained in [Results and Insights](Results_and_Insights.md).
 
 > **Execution-platform status:** The platform-aware notebook has completed full Colab VideoQA evaluations; CARC initialization is implemented and statically validated, pending its first CARC evaluation run.
 
 ## 1. Purpose
 
-Notebook 27 is the canonical producer of representation-based VideoQA results. It aligns NExT-QA records with immutable CLIP text representations and a selected video representation family, evaluates parameter-free cosine scoring when dimensions match, trains and selects a supervised prediction method on validation data, freezes the selected method, and evaluates the held-out test split.
+Notebook 27 is the canonical producer of representation-based VideoQA results. It aligns NExT-QA records with immutable CLIP text representations and either a fixed video vector or an ordered segment sequence, evaluates parameter-free cosine only when the scientific condition defines that interface, trains and selects a supervised prediction method on validation data, freezes the selected method, and evaluates the held-out test split.
 
 The notebook supports the following experiment paths:
 
@@ -29,6 +29,7 @@ The notebook supports the following experiment paths:
 - creation of `E005_QuestionOnlyMaxSegment`, which encodes each pure question with frozen CLIP and selects one existing Notebook 23 segment vector for all five candidate answers;
 - creation of `E006_QuestionOnlyTop2Segments`, which averages the two most question-relevant segment vectors; or
 - creation of `E007_CLIPThreeSecondSegments`, which uses verified Notebook 22 and 23 `set_002` three-second artifacts with whole-video mean pooling.
+- creation of `E009_QuestionConditionedTemporalAttention`, which reuses E003's immutable ordered segment-semantic representations and learns candidate-specific soft temporal attention without updating E003.
 
 Notebook 28 subsequently reads these retained results without changing them.
 
@@ -40,7 +41,9 @@ Notebook 27 is responsible for:
 - validating shared and experiment-specific provenance;
 - aligning train, validation, and test QA records with text and video representations;
 - constructing five-choice candidate and grouped-question datasets;
-- generating parameter-free cosine predictions when representation dimensions match;
+- generating parameter-free cosine predictions when the configured condition defines that interface;
+- constructing padded, masked, variable-length segment batches for E009;
+- learning E009 candidate-conditioned temporal attention while keeping E003 representations frozen;
 - training enabled supervised fusion candidates on the training split;
 - selecting the learned method exclusively from validation accuracy;
 - freezing all evaluated methods before test-label access;
@@ -48,9 +51,9 @@ Notebook 27 is responsible for:
 - saving, reloading, hashing, and conditionally persisting canonical artifacts; and
 - recording the immutable `notebook_27_videoqa` stage.
 
-For an existing student-semantic representation, the notebook consumes the completed Notebook 25 representation stage and validates the Notebook 26 lifecycle handoff. A derived student-latent experiment validates its source experiment, completed source Notebook 25 stage, exact latent artifact fingerprint, source configuration identity, and shared-input agreement; its own Notebooks 24–26 stages are `not_applicable`. For E000 and E005–E007, Notebooks 24–26 are also `not_applicable`, and the experiments are created and completed by Notebook 27 from shared artifacts.
+For an existing student-semantic representation, the notebook consumes the completed Notebook 25 representation stage and validates the Notebook 26 lifecycle handoff. A derived student-latent experiment validates its source experiment, completed source Notebook 25 stage, exact latent artifact fingerprint, source configuration identity, and shared-input agreement; its own Notebooks 24–26 stages are `not_applicable`. E009 similarly verifies E003's completed Notebook 25 stage and exact segment-semantic artifact, but records its own Notebooks 24–26 as `not_applicable` because it neither retrains E003 nor creates new representations. For E000 and E005–E007, Notebooks 24–26 are also `not_applicable`, and the experiments are created and completed by Notebook 27 from shared artifacts.
 
-The notebook does not regenerate shared question-answer or video embeddings, retrain the teacher-guided student, or perform cross-experiment analysis. E005 and E006 perform frozen CLIP text inference only to create experiment-local pure-question vectors used for segment selection. E007 consumes the separately versioned three-second Notebook 23 vectors directly.
+The notebook does not regenerate shared question-answer or video embeddings, retrain the teacher-guided student, or perform cross-experiment analysis. E005 and E006 perform frozen CLIP text inference only to create experiment-local pure-question vectors used for segment selection. E007 consumes the separately versioned three-second Notebook 23 vectors directly. E009 attention weights are model diagnostics and are not independently verified temporal ground truth.
 
 ## 3. Configuration
 
@@ -74,15 +77,17 @@ All run-specific controls are defined in Step 0. Stable paths, filenames, suppor
 | `CREATE_NEW_EXPERIMENT` | Authorizes registration of a new canonical experiment. |
 | `SOURCE_EXPERIMENT_NAME` | Identifies the immutable source experiment for a derived representation evaluation. |
 | `SOURCE_CLIP_TEXT_ARTIFACT_SET_ID` | Selects the immutable Notebook 21 text set. |
+| `SOURCE_SEGMENT_ARTIFACT_SET_ID` | Selects the segment metadata set used to verify ordered temporal lineage. |
 | `SOURCE_CLIP_VIDEO_ARTIFACT_SET_ID` | Selects the immutable Notebook 23 video set. |
 | `VIDEO_REPRESENTATION_FAMILY` | Selects `clip`, `student_latent`, or `student_semantic`. |
-| `VIDEO_AGGREGATION_METHOD` | Selects `whole_video_mean`, `question_max_segment`, or `question_top_k_segments`. |
+| `VIDEO_AGGREGATION_METHOD` | Selects `whole_video_mean`, `question_max_segment`, `question_top_k_segments`, or `question_answer_temporal_attention`. |
 | `LOCALIZATION_TOP_K` | Selects the number of segments averaged by `question_top_k_segments`; inactive for other aggregation methods. |
 | `QUESTION_TEXT_TEMPLATE` | Defines the pure-question input used only for question-conditioned localization. |
 | `RUN_FULL_VIDEOQA_EVALUATION` | Chooses deterministic development subsets or complete splits. |
 | Development question counts | Bound train, validation, and test development scopes. |
 | `ENABLED_LEARNED_METHODS` | Defines candidates eligible for validation-only selection. |
 | Training hyperparameters | Control epochs, batch size, optimizer, hidden dimension, and dropout. |
+| Attention hyperparameters | For E009, control attention heads, layers, feed-forward dimension, sinusoidal positional encoding, and padding-mask behavior. |
 | `RANDOM_SEED` / `BOOTSTRAP_REPLICATES` | Control deterministic sampling and uncertainty estimates. |
 | `ENABLE_GOOGLE_DRIVE_WRITES` | Separately authorizes canonical persistence. |
 
@@ -120,9 +125,16 @@ Derived student-latent runs instead require the source experiment's:
 - completed Notebook 25 configuration fingerprint and artifact checksum evidence; and
 - source experiment manifest and registry entry.
 
+E009 requires the source E003 experiment's:
+
+- `student_segment_semantic_representations.csv` with `segment_id`, `segment_index`, `sampled_frame_indices`, split, video identity, and 512 semantic dimensions;
+- completed Notebook 25 representation manifest and exact artifact SHA-256;
+- source experiment manifest and registry entry; and
+- verified contiguous segment ordering for every scoped video.
+
 The derived run records the source experiment manifest SHA-256 observed at execution time together with the stable source experiment, source stage, stage-configuration, artifact, representation-family, and changed-factor fields. The execution-time manifest hash is historical provenance. If later metadata-only lifecycle maintenance changes the current source manifest hash, the completed Notebook 27 configuration and artifacts remain immutable; downstream validation must revalidate the current source manifest while comparing the stable lineage fields.
 
-E000 and E007 use their configured shared CLIP video vectors directly. E005 and E006 use shared CLIP segment vectors and create one pure-question embedding per scoped question before selecting the maximum-similarity segment or averaging the top-k segments. None requires student artifacts or a completed Notebook 26 stage.
+E000 and E007 use their configured shared CLIP video vectors directly. E005 and E006 use shared CLIP segment vectors and create one pure-question embedding per scoped question before selecting the maximum-similarity segment or averaging the top-k segments. E009 uses E003 student artifacts but does not require a local Notebook 26 stage because it is a derived representation-reuse experiment. None of these paths retrains a representation learner.
 
 ## 5. Processing Workflow
 
@@ -135,13 +147,13 @@ E000 and E007 use their configured shared CLIP video vectors directly. E005 and 
 3. Resolve an existing experiment or register an authorized baseline, localization, or derived experiment.
 4. Validate applicable lifecycle states, manifests, fingerprints, checksums, source files, and derived-source lineage.
 5. Normalize NExT-QA records, select development or full scopes, seal test labels, and validate split isolation.
-6. Load and align CLIP text vectors with the selected CLIP or student video representation family; for E005 and E006, encode pure questions and select one or the top-k existing segments per question.
+6. Load and align CLIP text vectors with the selected CLIP or student representation family; for E005 and E006, encode pure questions and select one or the top-k existing segments per question; for E009, retain every ordered E003 segment vector.
 7. Validate representation dimensions, finite values, nonzero norms, uniqueness, and complete split coverage.
-8. Construct candidate-level records and grouped five-choice samples.
-9. Generate parameter-free cosine predictions when dimensions match.
-10. Train enabled supervised candidates on training data and select a method only from validation accuracy.
-11. Freeze methods and generate test predictions before joining sealed test labels.
-12. Validate coverage and isolation, then compute accuracy, question-type results, and bootstrap intervals.
+8. Construct candidate-level records and grouped five-choice samples, padding variable-length E009 sequences only within each batch.
+9. Generate parameter-free cosine predictions only when the configured scientific condition defines that interface; E009 explicitly records it as not applicable.
+10. Train enabled supervised candidates on training data and select a method only from validation accuracy. E009 applies deterministic positional encodings and candidate-conditioned cross-attention with a valid-segment mask.
+11. Freeze methods and generate test predictions before joining sealed test labels; retain E009 attention weights and top-attended segment identifiers as diagnostics.
+12. Validate coverage, isolation, and applicable attention gates, then compute accuracy, question-type results, and bootstrap intervals.
 13. Save, reload, hash, and verify the local artifacts.
 14. For an authorized full run, persist the artifacts and atomically complete the Notebook 27 experiment stage.
 
@@ -150,23 +162,24 @@ E000 and E007 use their configured shared CLIP video vectors directly. E005 and 
 | Gate | Requirement |
 |---|---|
 | Experiment identity | Configuration, manifest, and registry identity agree, or an explicitly authorized baseline, localization, or derived experiment is registered consistently. |
-| Upstream lifecycle | Student-semantic runs require completed Notebook 25 and Notebook 26 evidence; E000, E005–E007, and derived latent-only experiments require inapplicable local upstream stages. |
+| Upstream lifecycle | Student-semantic runs require completed Notebook 25 and Notebook 26 evidence; E000, E005–E007, derived latent-only experiments, and E009 require the appropriate local upstream stages to be explicitly `not_applicable`, with E009 separately validating E003's source Notebook 25 stage. |
 | Derived-source lineage | A derived experiment identifies one registered source experiment and verifies its source stage, artifact path, size, SHA-256, configuration fingerprint, shared inputs, and stable execution-time lineage fields. |
 | Artifact integrity | All applicable upstream and generated files match recorded sizes and SHA-256 values. |
 | QA schema and isolation | Each question has five choices and a valid label, split identifiers are disjoint, and test labels remain sealed until prediction freeze. |
-| Representation alignment | Every candidate has one text vector and every question receives one video vector. E005 and E006 additionally require one question-conditioned selection shared across all five candidate answers, with the configured number of retained segments. |
+| Representation alignment | Every candidate has one text vector and every question receives either one video vector or one complete ordered segment sequence. E005 and E006 require one question-conditioned selection shared across all five candidates; E009 requires contiguous ordered E003 segments aligned to every candidate. |
+| Temporal attention | E009 attention values are finite, normalized over valid unmasked segments, aligned with segment metadata, and allowed to vary by answer candidate. Padding cannot receive attention mass. |
 | Numeric health | Representations and scores are finite and vectors are nonzero. |
 | Method selection | Learned candidates use training data and are selected only on validation accuracy. |
 | Prediction coverage | Exactly one in-range prediction exists for every scoped test annotation. |
 | Persistent promotion | Only an authorized, validated full run may create the canonical completed stage. |
 
-The parameter-free baseline is available only when video and text dimensions match. Accuracy values belong in [Results and Insights](Results_and_Insights.md).
+The parameter-free baseline is available only when video and text dimensions match and the experiment defines parameter-free cosine as a valid interface. E009 intentionally does not. Accuracy values belong in [Results and Insights](Results_and_Insights.md).
 
 ## 7. Generated Artifacts
 
 | Artifact | Purpose |
 |---|---|
-| `representation_videoqa_predictions.csv` | Frozen test predictions and candidate scores for the selected supervised and applicable parameter-free methods; localized runs also record the selected segment and localization score. |
+| `representation_videoqa_predictions.csv` | Frozen test predictions and candidate scores for the selected supervised and applicable parameter-free methods; localized runs record selected segments, while E009 records per-candidate attention weights and top-attended segment identifiers. |
 | `representation_videoqa_metrics.csv` | Overall and question-type held-out metrics with uncertainty. |
 | `representation_videoqa_summary.csv` | Completion, representation, selected-method, scope, accuracy, and persistence summary. |
 | `representation_videoqa_model.pt` | Frozen selected supervised model and configuration identity. |

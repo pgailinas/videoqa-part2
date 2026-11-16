@@ -15,7 +15,7 @@ has_toc: false
 
 > **Implementation status:** Complete. The read-only notebook validates conventional, baseline, and derived experiments, reconstructs complete held-out results, performs cluster-aware all-experiment analysis, and presents prespecified and exploratory comparisons without writing artifacts or updating lifecycle state. Execution outcomes are maintained in [Results and Insights](Results_and_Insights.md).
 
-> **Execution-platform status:** The platform-aware notebook completed the eight-experiment E000–E007 read-only examination in Colab, analyzing fifteen retained method results and 49 paired comparisons. CARC initialization is implemented and statically validated, pending its first CARC examination run.
+> **Execution-platform status:** The platform-aware notebook completed the ten-experiment E000–E009 read-only examination in Colab, analyzing eighteen retained method results and 73 paired comparisons. CARC initialization is implemented and statically validated, pending its first CARC examination run.
 
 ## 1. Purpose
 
@@ -27,7 +27,7 @@ The notebook presents per-experiment metrics, method-family omnibus tests across
 
 Notebooks 21–27 generate and persist canonical project data. Notebook 28 consumes that immutable evidence and renders a reproducible examination in the active notebook session.
 
-Notebook 26 supplies semantic-evaluation evidence for experiments that evaluate a student semantic representation. The registered frozen-CLIP baseline, frozen-CLIP localization, and derived latent-only experiments explicitly mark Notebook 26 as not applicable because none claims a student semantic interface requiring teacher-agreement evaluation. Notebook 27 supplies the frozen held-out predictions, metrics, method-selection provenance, validation report, and readiness signal required for every experiment.
+Notebook 26 supplies semantic-evaluation evidence for experiments that evaluate a student semantic representation. The registered frozen-CLIP baseline, frozen-CLIP localization, derived latent-only experiments, and derived representation-reuse experiments such as E009 explicitly mark their local Notebook 26 stage as not applicable. E009 separately verifies the E003 Notebook 25 source artifact it reuses. Notebook 27 supplies the frozen held-out predictions, metrics, method-selection provenance, validation report, and readiness signal required for every experiment.
 
 Notebook 28 is responsible for:
 
@@ -62,8 +62,8 @@ Step 0 contains only read-only discovery and uncertainty controls. Canonical pat
 |---|---:|---|
 | `INCLUDE_EXPERIMENTS` | `()` | Discovers every registered experiment when empty or restricts examination to exact canonical names. |
 | `EXCLUDE_EXPERIMENTS` | `()` | Removes named experiments before eligibility validation. |
-| `PRIMARY_COMPARISONS` | E001/E003, E000/E005, E005/E006, and E000/E007 | Declares the checkpoint-selection, localization, and segment-duration comparisons. |
-| `SECONDARY_COMPARISONS` | E000/E001, E000/E002, E000/E006, and E001/E002 | Declares supporting teacher-reference, localization-reference, and representation-interface comparisons. |
+| `PRIMARY_COMPARISONS` | E001/E003, E000/E005, E005/E006, E000/E007, E003/E008, and E009/E003 | Declares the checkpoint-selection, localization, segment-duration, Conv3D, and temporal-attention comparisons. |
+| `SECONDARY_COMPARISONS` | E000/E001, E000/E002, E000/E006, E001/E002, E001/E008, E009/E000, and E009/E006 | Declares supporting teacher-reference, representation-interface, architecture, and E009 reference comparisons. |
 | `REPORT_EXPLORATORY_ALL_PAIRS` | `True` | Displays every remaining compatible pair with an explicit exploratory label. |
 | `BOOTSTRAP_REPLICATES` | `2000` | Sets the replicate count for video-clustered accuracy and paired-difference intervals. |
 | `PERMUTATION_REPLICATES` | `5000` | Sets the replicate count for cluster-aware omnibus and paired sign-flip tests. |
@@ -99,7 +99,7 @@ No GPU is required. Notebook 28 analyzes retained tabular results and does not e
 6. Compute complete held-out accuracy, video-clustered bootstrap confidence intervals, question-type performance, choice distributions, and error summaries.
 7. Compute paired supervised-versus-parameter-free effects within each experiment using video-clustered intervals and cluster sign-flip tests.
 8. Rank experiments and run one cluster-aware omnibus test within every method family represented by at least two eligible experiments.
-9. Report the prespecified primary and secondary paired comparisons, apply Holm correction across those tests, and label any remaining compatible pairs as exploratory.
+9. Report the prespecified primary and secondary paired comparisons, apply Holm correction across those tests, evaluate E009's oriented supervised success criterion against E003, and label any remaining compatible pairs as exploratory.
 10. Display comparative accuracy and question-type figures in the notebook session.
 11. Summarize discovered experiments, eligible experiments, evaluated methods, method-family tests, experiment pairs, and paired comparisons while confirming that no persistent writes or lifecycle updates occurred.
 
@@ -109,7 +109,7 @@ No GPU is required. Notebook 28 analyzes retained tabular results and does not e
 |---|---|
 | Registry identity | Every analyzed experiment has one registry entry whose ID, path, manifest SHA-256, and experiment manifest agree. |
 | Representation lineage | Every representation family is recognized. Derived experiments verify the current registered source manifest and compare immutable Notebook 27 configuration provenance through the stable source experiment, stage, stage-configuration, artifact, representation-family, and changed-factor fields. An execution-time source-manifest hash may differ after a metadata-only lifecycle update. |
-| Notebook 26 lifecycle | Student-semantic experiments require a completed full Notebook 26 stage; frozen-CLIP and latent-only derived experiments require an explicit `not_applicable` state. |
+| Notebook 26 lifecycle | Student-semantic experiments require a completed full Notebook 26 stage; frozen-CLIP, latent-only derived, and E009 representation-reuse experiments require an explicit local `not_applicable` state. |
 | Notebook 27 lifecycle | Every experiment requires a completed full Notebook 27 stage and a positive Notebook 28 readiness signal. |
 | Artifact integrity | Every consumed report and configuration matches the size and SHA-256 recorded by its upstream manifest. |
 | Required upstream gates | Required Notebook 26 and Notebook 27 validation rows pass. |
