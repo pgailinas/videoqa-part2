@@ -80,7 +80,7 @@ Step 0 contains only run-specific controls. Stable paths, artifact names, dimens
 
 | Configuration item | Default value | Purpose |
 |---|---:|---|
-| `EXPERIMENT_NAME` | `E001_SemanticSelection` | Selects the experiment whose completed Notebook 25 stage is evaluated. |
+| `EXPERIMENT_NAME` | `E008_Conv3DAutoencoder` | Selects the experiment whose completed Notebook 25 stage is evaluated. |
 | `SOURCE_CLIP_TEXT_ARTIFACT_SET_ID` | `set_001` | Selects the compatible Notebook 21 text set. |
 | `SOURCE_CLIP_VIDEO_ARTIFACT_SET_ID` | `set_001` | Selects the compatible Notebook 23 video-reference set. |
 | `RUN_FULL_SEMANTIC_EVALUATION` | `False` | Chooses development-subset or complete validation evaluation. |
@@ -194,7 +194,7 @@ None of these outcomes alone proves that the student understands video semantics
 
 * agreement with the CLIP benchmark can reproduce teacher strengths and teacher errors;
 * validation metrics must not be used as final test-set VideoQA results;
-* mean temporal and video aggregation do not explicitly model temporal order; and
+* E008's Conv3D segment encoder is order-sensitive, but its subsequent mean aggregation across segments does not model segment order; and
 * causal or cross-experiment claims require the controlled comparisons performed in Notebook 28.
 
 ## 7. Generated Artifacts
