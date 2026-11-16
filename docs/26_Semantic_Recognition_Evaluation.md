@@ -14,10 +14,6 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. Execution requires a completed Notebook 25 stage within the same canonical experiment.
-
-> **Execution-platform status:** The platform-aware notebook has completed full Colab semantic evaluations; CARC initialization is implemented and statically validated, pending its first CARC evaluation run.
-
 ## 1. Purpose
 
 Notebook 26 evaluates whether the frozen student representations produced by Notebooks 24 and 25 preserve useful semantic structure from the original CLIP video representation space.
@@ -66,16 +62,7 @@ Each student semantic experiment runs independently through the applicable produ
 
 ## 3. Configuration
 
-The notebook supports both `colab` and `carc` execution. Step 0 defines the platform bootstrap before the shared configuration is imported:
-
-| Setting | Purpose |
-|---|---|
-| `EXECUTION_PLATFORM` | Selects `colab` or `carc`. |
-| `RUNTIME_ROOT` | Selects temporary runtime storage and the notebook-managed repository checkout location. |
-| `PERSISTENT_ROOT` | Selects Google Drive's `MyDrive` root in Colab or the equivalent persistent filesystem root on CARC. |
-| `GITHUB_TOKEN_PATH` | Remains `None` in Colab and identifies the protected GitHub token file on CARC. |
-
-Colab reads `GITHUB_TOKEN` from Colab Secrets and mounts Google Drive when required. CARC reads the token from `GITHUB_TOKEN_PATH` and uses its mounted filesystems directly. The notebook exports the selected roots as `VIDEOQA_RUNTIME_ROOT` and `VIDEOQA_PERSISTENT_ROOT` before importing `videoqa_part2_config.py`, so downstream path construction is platform-independent. `ENABLE_GOOGLE_DRIVE_WRITES` retains its historical name for compatibility; on CARC it authorizes writes beneath `PERSISTENT_ROOT` rather than Google Drive.
+The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
 Step 0 contains only run-specific controls. Stable paths, artifact names, dimensions, and shared defaults remain in `videoqa_part2_config.py`.
 

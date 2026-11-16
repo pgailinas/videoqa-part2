@@ -2,12 +2,6 @@
 
 This repository contains the second phase of an ECE 551 Video Question Answering research project. Part 2 investigates whether a compact video autoencoder can acquire CLIP-compatible semantic information from unlabeled NExT-QA video while retaining visual information useful for semantic recognition and downstream VideoQA.
 
-## Project Status
-
-The shared Notebook 21–23 pipeline and all ten registered experiments, `E000_CLIPBaseline` through `E009_QuestionConditionedTemporalAttention`, are complete. Under the common 8,564-question protocol, frozen CLIP remains strongest at 46.75% supervised accuracy and E003 is the strongest student at 37.42%.
-
-See [Results and Insights](docs/Results_and_Insights.md) for the canonical quantitative synthesis, [Experiments](docs/Experiments.md) for individual conditions, and the [Experiment Roadmap](docs/Experiment_Roadmap.md) for completed branch decisions and future priorities.
-
 ## Research Question
 
 Can a spatio-temporal autoencoder acquire CLIP-compatible semantic information from unlabeled video through teacher-guided learning while retaining video information useful for activity recognition and VideoQA?
@@ -69,9 +63,7 @@ Notebook Step 0 cells contain run-specific controls such as dataset scope, exper
 
 ## Colab and CARC Execution
 
-Notebooks 21–28 support explicit `colab` and `carc` execution. The complete retained experiment program and final Notebook 28 analysis have been exercised in Colab. CARC runtime validation includes the full Notebook 23 E007 generation path and a Notebook 24 development reference run; individual notebook pages record the remaining platform-specific execution status.
-
-Colab uses `/content`, Google Drive, and the `GITHUB_TOKEN` secret. CARC uses scratch runtime storage, a mounted persistent filesystem, and a protected token file. Both platforms follow the same artifact, manifest, fingerprint, and experiment methodology. See [Project Directory Structure](docs/Project_Directory_Structure.md) for the storage contract and platform-specific paths.
+Notebooks 21–28 support explicit `colab` and `carc` execution. Colab uses `/content`, Google Drive, and the `GITHUB_TOKEN` secret. CARC uses scratch runtime storage, a mounted persistent filesystem, and a protected token file. Both platforms follow the same artifact, manifest, fingerprint, and experiment methodology. See [Project Directory Structure](docs/Project_Directory_Structure.md) for the storage contract and platform-specific paths.
 
 ## Local Environment
 

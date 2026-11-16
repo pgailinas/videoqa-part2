@@ -14,10 +14,6 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. The notebook supports frozen-CLIP whole-video and question-localized evaluation, existing student-semantic experiments, derived student-latent experiments, and E009 candidate-conditioned temporal attention over frozen E003 segment representations. Execution outcomes are maintained in [Results and Insights](Results_and_Insights.md).
-
-> **Execution-platform status:** The platform-aware notebook has completed full Colab VideoQA evaluations; CARC initialization is implemented and statically validated, pending its first CARC evaluation run.
-
 ## 1. Purpose
 
 Notebook 27 is the canonical producer of representation-based VideoQA results. It aligns NExT-QA records with immutable CLIP text representations and either a fixed video vector or an ordered segment sequence, evaluates parameter-free cosine only when the scientific condition defines that interface, trains and selects a supervised prediction method on validation data, freezes the selected method, and evaluates the held-out test split.
@@ -58,16 +54,7 @@ The notebook does not regenerate shared question-answer or video embeddings, ret
 
 ## 3. Configuration
 
-The notebook supports both `colab` and `carc` execution. Step 0 defines the platform bootstrap before the shared configuration is imported:
-
-| Setting | Purpose |
-|---|---|
-| `EXECUTION_PLATFORM` | Selects `colab` or `carc`. |
-| `RUNTIME_ROOT` | Selects temporary runtime storage and the notebook-managed repository checkout location. |
-| `PERSISTENT_ROOT` | Selects Google Drive's `MyDrive` root in Colab or the equivalent persistent filesystem root on CARC. |
-| `GITHUB_TOKEN_PATH` | Remains `None` in Colab and identifies the protected GitHub token file on CARC. |
-
-Colab reads `GITHUB_TOKEN` from Colab Secrets and mounts Google Drive when required. CARC reads the token from `GITHUB_TOKEN_PATH` and uses its mounted filesystems directly. The notebook exports the selected roots as `VIDEOQA_RUNTIME_ROOT` and `VIDEOQA_PERSISTENT_ROOT` before importing `videoqa_part2_config.py`, so downstream path construction is platform-independent. `ENABLE_GOOGLE_DRIVE_WRITES` retains its historical name for compatibility; on CARC it authorizes writes beneath `PERSISTENT_ROOT` rather than Google Drive.
+The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
 All run-specific controls are defined in Step 0. Stable paths, filenames, supported representation families, and lifecycle locations come from `videoqa_part2_config.py`.
 

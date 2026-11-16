@@ -53,7 +53,7 @@ The explanation beneath the heading must:
 - avoid duplicating line-by-line implementation details that are clear from the code; and
 - avoid embedding changing result tables that belong in `Results_and_Insights.md` or an experiment page.
 
-Internal Markdown may report a retained execution status when supported by an executed notebook or immutable artifacts, but quantitative results must remain traceable to those outputs. Safe checked-in defaults such as disabled persistent writes do not invalidate a separately retained authorized full execution.
+Quantitative results must remain traceable to retained outputs. Safe checked-in defaults such as disabled persistent writes do not invalidate a separately retained authorized full execution.
 
 Use platform-neutral terms such as “persistent storage” when behavior applies to both Google Drive and CARC. Retain a variable's historical name, such as `ENABLE_GOOGLE_DRIVE_WRITES`, only when referring to the literal code identifier.
 
@@ -96,7 +96,7 @@ Examples of where existing material belongs include:
 
 ## Page Header
 
-Begin every page with Jekyll front matter, one first-level title, the standard Colab link, and an implementation-status callout.
+Begin every page with Jekyll front matter, one first-level title, and the standard Colab link.
 
 ### Front matter
 
@@ -137,22 +137,6 @@ Place the Colab link immediately below the page title:
 ```
 
 Use the repository path of the corresponding notebook and descriptive alternative text.
-
-### Implementation status
-
-Place one implementation-status callout directly below the Colab link:
-
-```markdown
-> **Implementation status:** Complete. Brief implementation statement without changing run results.
-```
-
-Use one of these status terms consistently:
-
-- **Planned:** the notebook has not been implemented.
-- **In progress:** implementation exists but has not completed the required validation.
-- **Complete:** the notebook has been implemented and supported by retained validation evidence.
-
-Do not describe planned behavior as completed work. State limitations or missing evidence directly.
 
 ## Section Numbering and Headings
 
@@ -250,63 +234,3 @@ notebooks/NN_Notebook_Name.ipynb
 ```
 
 The numeric prefix, descriptive name, front-matter title, visible title, and Colab target must refer to the same notebook.
-
-## Copyable Template
-
-Copy the following template when creating or restructuring a Notebook Description page. Replace bracketed text and remove any optional subsection that is not needed.
-
-```markdown
----
-title: NN Notebook Title
-parent: Notebooks
-nav_order: NN
-has_toc: false
----
-
-# NN Notebook Title
-
-<p>
-  <strong>Open Notebook in Google Colab ➡️</strong>
-  <a href="https://colab.research.google.com/github/pgailinas/videoqa-part2/blob/main/notebooks/NN_Notebook_Name.ipynb" target="_blank" rel="noopener noreferrer">
-    <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open NN Notebook Title in Google Colab" style="vertical-align: middle; margin-left: 8px;">
-  </a>
-</p>
-
-> **Implementation status:** [Planned, In progress, or Complete]. [Brief evidence-based summary.]
-
-## 1. Purpose
-
-[What the notebook does, why it exists, and its main outcome.]
-
-## 2. Scope and Dependencies
-
-[Responsibilities, exclusions, upstream dependencies, and downstream relationships.]
-
-## 3. Configuration
-
-[Execution controls and important shared configuration.]
-
-## 4. Required Inputs
-
-- [Required dataset, artifact, model, service, or runtime resource.]
-
-## 5. Processing Workflow
-
-<a href="images/workflows/NN_Notebook_Name_workflow.png" target="_blank">
-  <img src="images/workflows/NN_Notebook_Name_workflow.png" width="800" alt="Notebook NN workflow description">
-</a>
-
-1. [First processing stage.]
-2. [Second processing stage.]
-3. [Validation and completion stage.]
-
-## 6. Validation
-
-[Validation gates, completion criteria, and interpretation boundaries.]
-
-## 7. Generated Artifacts
-
-| Artifact | Purpose | Location |
-|---|---|---|
-| `[artifact name]` | [What it contains or supports.] | `[path]` |
-```

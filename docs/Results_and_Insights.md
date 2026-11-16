@@ -6,26 +6,11 @@ has_toc: true
 
 # Results and Insights
 
-> **Results status:** E000 through E009 are complete. The latest executed Notebook 28 validated ten eligible experiments, analyzed eighteen retained method results, and computed 73 compatible paired comparisons without changing experiment artifacts.
-
 This page is the project-wide synthesis. Individual experiment pages preserve each problem, hypothesis, controlled change, validation evidence, and result. Notebook pages remain the implementation reference.
 
 ## Experimental Program
 
-| Experiment | Controlled question | Outcome |
-|---|---|---|
-| [E000 — Frozen CLIP Baseline](E000_CLIPBaseline.md) | What is the matched frozen-CLIP reference? | 46.75% supervised accuracy and the reference for relative reporting. |
-| [E001 — Semantic Selection](E001_SemanticSelection.md) | Can a teacher-guided student expose useful CLIP-compatible information? | Useful transfer, but substantially below E000. |
-| [E002 — Student Latent](E002_StudentLatent.md) | Does E001's internal latent retain VideoQA information? | Retained most E001 supervised capability. |
-| [E003 — Total-Loss Selection](E003_TotalLossSelection.md) | Does semantic checkpoint selection beat minimum-loss selection? | The preferred checkpoint reversed by evaluation interface. |
-| [E004 — Semantic Only](E004_SemanticOnly.md) | Does removing reconstruction improve the student? | No material held-out change relative to E001. |
-| [E005 — Question-Only Maximum Segment](E005_QuestionOnlyMaxSegment.md) | Does one question-relevant segment beat whole-video averaging? | Neither the small cosine gain nor supervised decline was significant. |
-| [E006 — Question-Only Top-2 Segments](E006_QuestionOnlyTop2Segments.md) | Does a second localized segment restore context? | Recovered supervised performance but remained tied with E000 and E005. |
-| [E007 — CLIP Three-Second Segments](E007_CLIPThreeSecondSegments.md) | Does denser fixed segmentation improve frozen CLIP? | No; the continuation gate failed. |
-| [E008 — Conv3D Autoencoder](E008_Conv3DAutoencoder.md) | Does order-sensitive clip encoding improve the student? | No supported cosine gain over E003; supervised performance was lower. |
-| [E009 — Question-Conditioned Temporal Attention](E009_QuestionConditionedTemporalAttention.md) | Does learned temporal attention improve E003? | The primary E009-over-E003 criterion failed. |
-
-All experiments use the same 8,564-question held-out test inventory. E002 and E009 reuse verified source representations. E000 and E005–E007 consume frozen shared CLIP artifacts directly. Inapplicable Notebook 24–26 stages are explicitly recorded rather than treated as missing work.
+The [Experiments index](Experiments.md) and individual experiment pages define the ten conditions. All use the same 8,564-question held-out test inventory; derived conditions preserve verified source lineage, and inapplicable producing stages are explicitly recorded rather than treated as missing work.
 
 ## Metric Conventions
 
@@ -225,11 +210,4 @@ The project demonstrates that a spatio-temporal autoencoder can acquire CLIP-com
 
 The project does not demonstrate parity with frozen CLIP or improvement from the tested temporal mechanisms. E000 reaches 46.75%. Semantic-only training, denser segmentation, a Conv3D autoencoder, and question-conditioned attention do not close the gap under their controlled comparisons.
 
-## Next Research Priorities
-
-1. Treat E005–E009 as completed branches rather than automatically extending the same mechanisms.
-2. Preserve parameter-free and supervised interfaces because they can favor different checkpoints.
-3. If optimization continues, prioritize objectives that directly target candidate ranking or hard negatives rather than teacher cosine alone.
-4. Measure runtime, memory, storage, and throughput for E000 and retained students to assess the practical efficiency tradeoff.
-5. Use a new experiment identity for any reconstruction-only control, alternative teacher, or substantially different temporal model.
-6. Rerun read-only Notebook 28 after every retained experiment so multiplicity-adjusted conclusions remain current.
+Future priorities and stopped branches are maintained in the [Experiment Roadmap](Experiment_Roadmap.md).

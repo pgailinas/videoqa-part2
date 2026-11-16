@@ -45,47 +45,7 @@ Examples include `E000_experiment_manifest.json`, `E001_N27_representation_video
 
 The prefix is an export convention, not authorization to rename canonical artifacts in place. Canonical renames require coordinated updates to producing notebooks, consuming notebooks, configuration helpers, manifest paths, sizes, and checksums.
 
-## Experiment Program Inventory
-
-The inventory distinguishes assigned experiment IDs from planned conditions and longer-term proposals. An `E###` identifier denotes a retained or specifically planned experimental condition. A `P###` identifier is a planning reference only; it does not reserve an experiment ID or create a registry entry.
-
-| ID | Canonical name | Condition and scientific value | Required execution | Status |
-|---|---|---|---|---|
-| `E000` | `E000_CLIPBaseline` | Establishes the matched frozen-CLIP reference under the exact Part 2 VideoQA protocol. This is the benchmark required to measure the student-to-teacher performance gap. | Notebook 27 | Complete |
-| `E001` | `E001_SemanticSelection` | Evaluates the epoch-10 teacher-guided student semantic representation. This establishes whether the implemented student transfers useful CLIP-compatible information to held-out VideoQA. | Notebooks 24–27 | Complete |
-| `E002` | `E002_StudentLatent` | Evaluates E001's unconstrained 256-dimensional internal video latent. Comparison with E001 separates information retained internally from information exposed by the CLIP-compatible semantic head. | Notebook 27 using verified E001 Notebook 25 lineage | Complete |
-| `E003` | `E003_TotalLossSelection` | Evaluates the retained epoch-2 checkpoint selected by minimum validation total loss. Comparison with E001 isolates the downstream value of semantic checkpoint selection while holding the original training run fixed. | Notebooks 25–27 using verified E001 Notebook 24 lineage | Complete |
-| `E004` | `E004_SemanticOnly` | Removes reconstruction loss while retaining semantic teacher supervision. Comparison with E001 tests whether reconstruction regularizes semantic learning or competes with it under the matched Part 2 protocol. | Notebooks 24–27 | Complete |
-| `E005` | `E005_QuestionOnlyMaxSegment` | Replaces E000's question-independent whole-video mean with the single CLIP segment most similar to a pure question embedding. It tests hard question-conditioned localization without video re-encoding or student training. | Notebook 27 using verified Notebook 21 and 23 shared artifacts | Complete |
-| `E006` | `E006_QuestionOnlyTop2Segments` | Averages the two CLIP segments most similar to each pure question. Comparison with E005 tests whether retaining more localized context recovers the loss from hard single-segment selection. | Notebook 27 using verified Notebook 21 and 23 `set_001` artifacts | Complete |
-| `E007` | `E007_CLIPThreeSecondSegments` | Replaces E000's six-second non-overlapping segments with three-second segments while retaining whole-video mean pooling. It tests whether finer input granularity preserves useful temporal evidence. | Notebooks 22, 23, and 27 using separately versioned `set_002` artifacts | Complete |
-| `E008` | `E008_Conv3DAutoencoder` | Replaces independent Conv2D frame encoding and mean pooling with a clip-wise Conv3D teacher-student autoencoder while retaining the matched six-second inputs, teacher targets, losses, latent interfaces, splits, and evaluation protocol. It did not improve upon E003 in held-out supervised VideoQA. | Notebooks 24–27 | Complete |
-| `E009` | `E009_QuestionConditionedTemporalAttention` | Reuses E003's frozen ordered segment-level semantic representations and replaces fixed whole-video aggregation with learned question-and-answer-conditioned temporal attention. It tests whether candidate-specific soft evidence selection can recover temporal information hidden by arithmetic mean pooling and hard top-k localization. | Notebook 27 using verified E003 Notebook 25 lineage | Complete |
-
-E000 through E009 are assigned immutable identities with completed manifests and registry entries. Future conditions receive the next available sequential identity only after their hypotheses, controls, and lineage are finalized. Derived experiments must record their source experiment, source stage, source artifact or checkpoint fingerprint, and the exact factor changed. They must not copy upstream artifacts in a way that obscures their lineage. E009 references E003's immutable Notebook 25 segment-semantic artifact rather than copying or relabeling it.
-
-### Future Proposal Identifiers
-
-| Proposal | Potential condition | Scientific purpose |
-|---|---|---|
-| `P001` | Semantic-only student | Completed as `E004_SemanticOnly`; reconstruction removal did not materially change held-out VideoQA relative to E001. |
-| `P002` | Semantic-loss weight sweep | Determines whether the present reconstruction-to-semantic balance contributes to the teacher-performance gap. |
-| `P003` | Contrastive or ranking objective | Tests whether direct candidate separation is more effective than cosine imitation alone. |
-| `P004` | Hard-negative training | Tests whether emphasizing difficult incorrect answers improves the negative answer margin. |
-| `P005` | Sequence-aware temporal encoder | Completed as `E008_Conv3DAutoencoder`; joint clip-wise Conv3D encoding did not improve held-out supervised VideoQA relative to E003. |
-| `P006` | Frame-order diagnostics | Parked for the current mean-pooled model because reversal and shuffling cannot change arithmetic frame or segment means. |
-| `P007` | Increased student capacity | Tests whether compression or limited capacity is the principal source of the CLIP gap. |
-| `P008` | Alternative temporal pooling | Compares mean pooling with attention, recurrent, or learned pooling while holding the frame encoder fixed. |
-| `P009` | Segment and frame-sampling study | First controlled condition completed as E007; three-second segmentation did not improve E000, so denser follow-ups are parked. |
-| `P010` | Alternative teacher or ensemble | Determines whether the findings are specific to the selected CLIP teacher. |
-| `P011` | Cross-dataset evaluation | Tests whether the learned representations generalize beyond NExT-QA. |
-| `P012` | Compute-efficiency comparison | Quantifies accuracy, runtime, storage, and inference cost relative to frozen CLIP. |
-| `P014` | Question-only top-k localization | Completed as E006; top-2 averaging recovered most of E005's supervised loss but did not improve significantly on E000. |
-| `P015` | Question-and-answer localization | Incorporated into completed `E009_QuestionConditionedTemporalAttention` as candidate-specific soft evidence selection rather than hard segment selection. |
-| `P016` | Student localization transfer | Applies the winning parameter-free localization rule to the retained E003 student without retraining it. |
-| `P017` | Learned question-conditioned attention | Completed as `E009_QuestionConditionedTemporalAttention`; the tested attention interface did not improve upon E003. |
-
-Proposal identifiers may be reordered, combined, or retired without affecting the experiment registry. When a proposal is approved for retained execution, it receives the next available `E###` identifier rather than reusing its `P###` number.
+The [Experiments index](Experiments.md) is the human-readable inventory of assigned conditions, while `experiment_registry.json` is authoritative for identity allocation. Proposed and stopped work belongs in the [Experiment Roadmap](Experiment_Roadmap.md), not in the naming standard.
 
 ## Shared Artifact-Set Names
 

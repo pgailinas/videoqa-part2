@@ -8,13 +8,9 @@ has_toc: true
 
 This roadmap records completed branch decisions and orders possible future work by scientific value, implementation effort, and compute cost. It is a planning document, not the canonical experiment registry. A future proposal receives the next available `E###` identity only after its hypothesis, controlled change, success criterion, and artifact lineage are finalized.
 
-## Current Position
+## Evidence Basis
 
-E000 through E009 are complete. Frozen CLIP remains the strongest supervised condition at 46.75%. E003 is the strongest student at 37.42%, equal to 80.0% of E000's raw supervised accuracy.
-
-E005 and E006 close the tested hard-localization branch. E007 found no benefit from denser fixed segmentation, E008's order-sensitive Conv3D student did not improve E003, and E009's candidate-conditioned temporal attention reached 36.71%, 0.71 percentage points below E003, and failed its prespecified improvement criterion. These controlled negative results rule out the tested mechanisms, not temporal modeling in general.
-
-See [Experiments](Experiments.md) for the experiment-centered evidence pages and [Results and Insights](Results_and_Insights.md) for absolute and CLIP-relative results, confidence intervals, question-type diagnostics, and multiplicity-adjusted comparisons.
+See [Experiments](Experiments.md) for experiment-centered evidence and [Results and Insights](Results_and_Insights.md) for metrics, confidence intervals, diagnostics, and statistical comparisons. This page records only branch dispositions and future decisions.
 
 ## Branch Dispositions
 

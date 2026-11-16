@@ -14,8 +14,6 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. Notebook 22 implements deterministic segment-metadata generation, validation, and immutable shared artifact sets.
-
 ## 1. Purpose
 
 This notebook generates standardized metadata describing fixed-duration video segments rather than duplicating video content. The resulting metadata includes video identifiers, dataset splits, timestamps, representative frames, and segment properties for the complete NExT-QA dataset. Although the generated artifact is named `training_metadata.csv`, it intentionally includes all dataset splits, allowing downstream notebooks to select the appropriate subsets for training, validation, or future benchmark evaluation without regenerating the metadata.
@@ -30,16 +28,7 @@ Notebook 23 consumes one explicitly selected Notebook 22 artifact set and genera
 
 ## 3. Configuration
 
-The notebook supports both `colab` and `carc` execution. Step 0 defines the platform bootstrap before the shared configuration is imported:
-
-| Setting | Purpose |
-|---|---|
-| `EXECUTION_PLATFORM` | Selects `colab` or `carc`. |
-| `RUNTIME_ROOT` | Selects temporary runtime storage and the notebook-managed repository checkout location. |
-| `PERSISTENT_ROOT` | Selects Google Drive's `MyDrive` root in Colab or the equivalent persistent filesystem root on CARC. |
-| `GITHUB_TOKEN_PATH` | Remains `None` in Colab and identifies the protected GitHub token file on CARC. |
-
-Colab reads `GITHUB_TOKEN` from Colab Secrets and mounts Google Drive when required. CARC reads the token from `GITHUB_TOKEN_PATH` and uses its mounted filesystems directly. The notebook exports the selected roots as `VIDEOQA_RUNTIME_ROOT` and `VIDEOQA_PERSISTENT_ROOT` before importing `videoqa_part2_config.py`, so downstream path construction is platform-independent. `ENABLE_GOOGLE_DRIVE_WRITES` retains its historical name for compatibility; on CARC it authorizes writes beneath `PERSISTENT_ROOT` rather than Google Drive.
+The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
 Step 0 contains only execution-specific controls. Notebook 22 does not require GPU acceleration.
 

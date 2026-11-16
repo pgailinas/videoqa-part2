@@ -14,8 +14,6 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. Notebook 23 implements frame-aligned CLIP video representation generation, validation, resumable checkpointing, and checksum-verified CARC-to-Colab promotion into immutable shared artifact sets.
-
 ## 1. Purpose
 
 Notebook 23 generates reusable, frozen CLIP vision representations for the NExT-QA video segments defined by Notebook 22. It uses the exact source videos and deterministic segment records produced by Notebook 22, resolves eight reproducible frame indices within each segment, and verifies that those frames are decodable before creating the final input inventory.
@@ -68,16 +66,7 @@ Notebook 23 does not consume Notebook 21 artifacts during representation generat
 
 ## 3. Configuration
 
-The notebook supports both `colab` and `carc` execution. Step 0 defines the platform bootstrap before the shared configuration is imported:
-
-| Setting | Purpose |
-|---|---|
-| `EXECUTION_PLATFORM` | Selects `colab` or `carc`. |
-| `RUNTIME_ROOT` | Selects temporary runtime storage and the notebook-managed repository checkout location. |
-| `PERSISTENT_ROOT` | Selects Google Drive's `MyDrive` root in Colab or the equivalent persistent filesystem root on CARC. |
-| `GITHUB_TOKEN_PATH` | Remains `None` in Colab and identifies the protected GitHub token file on CARC. |
-
-Colab reads `GITHUB_TOKEN` from Colab Secrets and mounts Google Drive when required. CARC reads the token from `GITHUB_TOKEN_PATH` and uses its mounted filesystems directly. The notebook exports the selected roots as `VIDEOQA_RUNTIME_ROOT` and `VIDEOQA_PERSISTENT_ROOT` before importing `videoqa_part2_config.py`, so downstream path construction is platform-independent. `ENABLE_GOOGLE_DRIVE_WRITES` retains its historical name for compatibility; on CARC it authorizes writes beneath `PERSISTENT_ROOT` rather than Google Drive.
+The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
 Shared settings are loaded from `src/videoqa_part2_config.py`; execution controls are defined in Step 0.
 

@@ -14,10 +14,6 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. The read-only notebook validates conventional, baseline, and derived experiments, reconstructs complete held-out results, performs cluster-aware all-experiment analysis, and presents prespecified and exploratory comparisons without writing artifacts or updating lifecycle state. Execution outcomes are maintained in [Results and Insights](Results_and_Insights.md).
-
-> **Execution-platform status:** The platform-aware notebook completed the ten-experiment E000–E009 read-only examination in Colab, analyzing eighteen retained method results and 73 paired comparisons. CARC initialization is implemented and statically validated, pending its first CARC examination run.
-
 ## 1. Purpose
 
 Notebook 28 is the read-only examination layer for completed Part 2 experiments. It discovers every eligible experiment in `experiment_registry.json`, verifies its persisted Notebook 26 and Notebook 27 evidence, reconstructs the complete held-out NExT-QA results, evaluates every retained prediction method, and compares all compatible experiments on identical test questions.
@@ -46,16 +42,7 @@ Notebook 28 does not persist a `notebook_28_analysis` stage. The obsolete Notebo
 
 ## 3. Configuration
 
-The notebook supports both `colab` and `carc` execution. Step 0 defines the platform bootstrap before the shared configuration is imported:
-
-| Setting | Purpose |
-|---|---|
-| `EXECUTION_PLATFORM` | Selects `colab` or `carc`. |
-| `RUNTIME_ROOT` | Selects temporary runtime storage and the notebook-managed repository checkout location. |
-| `PERSISTENT_ROOT` | Selects Google Drive's `MyDrive` root in Colab or the equivalent persistent filesystem root on CARC. |
-| `GITHUB_TOKEN_PATH` | Remains `None` in Colab and identifies the protected GitHub token file on CARC. |
-
-Colab reads `GITHUB_TOKEN` from Colab Secrets and mounts Google Drive when required. CARC reads the token from `GITHUB_TOKEN_PATH` and uses its mounted filesystems directly. The notebook exports the selected roots as `VIDEOQA_RUNTIME_ROOT` and `VIDEOQA_PERSISTENT_ROOT` before importing `videoqa_part2_config.py`, so downstream path construction is platform-independent. Notebook 28 remains read-only on both platforms and has no persistent-write authorization control.
+The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook 28 remains read-only on both platforms and has no persistent-write authorization control.
 
 Step 0 contains only read-only discovery and uncertainty controls. Canonical paths are resolved through `videoqa_part2_config.py`.
 

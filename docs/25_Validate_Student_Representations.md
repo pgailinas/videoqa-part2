@@ -14,10 +14,6 @@ has_toc: false
   </a>
 </p>
 
-> **Implementation status:** Complete. Notebook 25 implements experiment-scoped, resumable student representation generation, including verified checkpoint-derived experiments whose Notebook 24 source differs from their output experiment.
-
-> **Execution-platform status:** The platform-aware notebook has completed full Colab representation runs; CARC initialization is implemented and statically validated, pending its first CARC representation run.
-
 ## 1. Purpose
 
 Notebook 25 restores the validated teacher-guided student model produced by Notebook 24, applies the frozen model to the exact NExT-QA frame assignments established by Notebook 23, and generates standardized student representations for downstream evaluation.
@@ -108,16 +104,7 @@ The source registry, source manifest, Notebook 24 stage fingerprint, checkpoint 
 
 ## 3. Configuration
 
-The notebook supports both `colab` and `carc` execution. Step 0 defines the platform bootstrap before the shared configuration is imported:
-
-| Setting | Purpose |
-|---|---|
-| `EXECUTION_PLATFORM` | Selects `colab` or `carc`. |
-| `RUNTIME_ROOT` | Selects temporary runtime storage and the notebook-managed repository checkout location. |
-| `PERSISTENT_ROOT` | Selects Google Drive's `MyDrive` root in Colab or the equivalent persistent filesystem root on CARC. |
-| `GITHUB_TOKEN_PATH` | Remains `None` in Colab and identifies the protected GitHub token file on CARC. |
-
-Colab reads `GITHUB_TOKEN` from Colab Secrets and mounts Google Drive when required. CARC reads the token from `GITHUB_TOKEN_PATH` and uses its mounted filesystems directly. The notebook exports the selected roots as `VIDEOQA_RUNTIME_ROOT` and `VIDEOQA_PERSISTENT_ROOT` before importing `videoqa_part2_config.py`, so downstream path construction is platform-independent. `ENABLE_GOOGLE_DRIVE_WRITES` retains its historical name for compatibility; on CARC it authorizes writes beneath `PERSISTENT_ROOT` rather than Google Drive.
+The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
 Step 0 contains only run-specific execution controls. Stable dataset, architecture, path, filename, schema, diagnostic, and tolerance constants are defined in `src/videoqa_part2_config.py`.
 
