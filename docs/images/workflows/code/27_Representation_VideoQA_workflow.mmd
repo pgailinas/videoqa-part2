@@ -8,7 +8,7 @@ flowchart TD
 
 subgraph INPUTS[" "]
     A["<b>External Assets</b><br/>NExT-QA train.csv<br/>NExT-QA val.csv<br/>NExT-QA test.csv"]
-    B["<b>Upstream Artifacts</b><br/>clip_text_representations.csv<br/>clip_video_representations.csv<br/>clip_video_segment_representations.csv<br/>student_video_latent_representations.csv<br/>student_video_semantic_representations.csv"]
+    B["<b>Upstream Artifacts</b><br/>clip_text_representations.csv<br/>clip_video_representations.csv<br/>clip_video_segment_representations.csv<br/>student_video_latent_representations.csv<br/>student_video_semantic_representations.csv<br/>student_segment_semantic_representations.csv"]
     C["<b>Lifecycle</b><br/>shared_artifact_manifest.json (Notebook 21)<br/>shared_artifact_manifest.json (Notebook 23)<br/>student_representation_manifest.csv<br/>semantic_evaluation_manifest.csv<br/>shared_artifact_registry.json<br/>experiment_manifest.json<br/>experiment_registry.json"]
     D["<b>Controls</b><br/>videoqa_part2_config.py<br/>Notebook Step 0"]
 end
@@ -18,12 +18,13 @@ subgraph PROCESSING["​ "]
     F["Validate Applicable Sources, Lifecycle States, Manifests and Fingerprints"]
     G["Select Development or Full VideoQA Scope"]
     H["Align Train, Validation and Test QA Records with Representations"]
-    H2["For Question Localization: Encode Pure Questions and Select One Existing Segment per Question"]
+    H2["For Hard Localization:<br/>Encode Pure Questions and Select<br/>Top-1 or Top-2 Existing CLIP Segments"]
+    H3["For Temporal Attention:<br/>Load Ordered Source Segments,<br/>Masks and Positional Encodings"]
     I["Validate Representation Families, Dimensions and Split Coverage"]
     J["Construct Candidate-Level<br/>Representation Datasets"]
     K["Build Grouped Five-Choice<br/>QA Samples"]
-    L["Generate Parameter-Free Validation and Test Predictions"]
-    M["Train on Training Split and Select Method on Validation Split"]
+    L["Generate Parameter-Free Predictions<br/>(Compatible Conditions Only)"]
+    M["Train Standard Scorers or Temporal Attention<br/>and Select on Validation Split"]
     N["Freeze Method and Generate Test Predictions"]
     O["Validate Predictions, Test Isolation and Coverage"]
     P["Compute VideoQA Metrics, Question-Type Results and Uncertainty"]
@@ -46,8 +47,10 @@ E --> F
 F --> G
 G --> H
 H --> I
-H -. "Question localization only" .-> H2
+H -. "Hard localization only" .-> H2
 H2 --> I
+H -. "Temporal attention only" .-> H3
+H3 --> I
 I --> J
 J --> K
 
@@ -81,7 +84,7 @@ classDef outputNode fill:#FEF9E7,stroke:#B7950B,stroke-width:1.5px,color:#1B2631
 classDef jsonNode fill:#EBF5FB,stroke:#2E86C1,stroke-width:1.5px,color:#1B2631
 
 class A,B,C,D inputNode
-class E,F,G,H,H2,I,J,K,L,M,N,O,P,Q,R processNode
+class E,F,G,H,H2,H3,I,J,K,L,M,N,O,P,Q,R processNode
 class S,T outputNode
 class U jsonNode
 

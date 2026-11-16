@@ -249,6 +249,7 @@ def build_diagram() -> Digraph:
         "N24",
         "24_Train_Teacher-Student_Autoencoder",
         [
+            "Select Conv2D or Conv3D Student Architecture",
             "Optimize Reconstruction and Distillation Losses",
             "Select Checkpoint Using Validation QA",
             "Output Selected Model and Training Metrics",
@@ -260,7 +261,7 @@ def build_diagram() -> Digraph:
         "N25",
         "25_Validate_Student_Representations",
         [
-            "Generate Latent and Semantic Representations",
+            "Generate Architecture-Specific Representations",
             "Validate Alignment, Coverage, and Integrity",
             "Output Segment- and Video-Level Vectors",
         ],
@@ -282,7 +283,7 @@ def build_diagram() -> Digraph:
         "N27",
         "27_Representation_VideoQA",
         [
-            "Evaluate Selected Representation Family",
+            "Evaluate Whole-Video, Localized, or Ordered Sequences",
             "Select Methods and Score Held-Out Test",
             "Output VideoQA Predictions and Metrics",
         ],
@@ -319,7 +320,7 @@ def build_diagram() -> Digraph:
             <TR><TD> </TD></TR>
             <TR><TD ALIGN="CENTER"><B>WORKFLOW SEQUENCES</B></TD></TR>
             <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9"><B>Baseline:</B> 21 + (22 → 23) → 27 → 28</FONT></TD></TR>
-            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9"><B>Latent:</B> 21 + (22 → 23 → 24 → 25) → 27 → 28</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9"><B>Derived Reuse:</B> 21 + (22 → 23 → 24 → 25) → 27 → 28</FONT></TD></TR>
             <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9"><B>Semantic:</B> 21 + (22 → 23 → 24 → 25 → 26) → 27 → 28</FONT></TD></TR>
             <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9"><B>Analysis:</B> 27 → 28; +26 when applicable</FONT></TD></TR>
 
@@ -329,7 +330,7 @@ def build_diagram() -> Digraph:
             <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>Semantic Evaluation:</B> N26 comparison of student and CLIP semantics</FONT></TD></TR>
             <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>CLIP Video Benchmark:</B> Frozen N23 video embeddings used as the N26 reference</FONT></TD></TR>
             <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>CLIP Baseline:</B> Frozen N23 video embeddings evaluated directly in N27</FONT></TD></TR>
-            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>Derived Latent:</B> Internal N25 student latent evaluated directly in N27</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>Derived Reuse:</B> N25 latent or ordered segment semantics evaluated directly in N27</FONT></TD></TR>
             <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>Student-Semantic Handoff:</B> N25 semantic output with N26 validation passed to N27</FONT></TD></TR>
             <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>Semantic Results:</B> N26 validation evidence consumed by N28</FONT></TD></TR>
             <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8"><B>VideoQA Results:</B> N27 held-out predictions and metrics consumed by N28</FONT></TD></TR>
@@ -374,9 +375,10 @@ def build_diagram() -> Digraph:
     add_path_segment(dot, "N25", "L_SEM_EVAL", tailport="s")
     add_path_segment(dot, "L_SEM_EVAL", "N26", final=True, headport="n")
 
-    # Derived-latent VideoQA enters notebook 27 from the left.
+    # Derived representation reuse (E002 latent or E009 ordered segment
+    # semantics) enters Notebook 27 from the left.
     add_route_point(dot, "R_DERIVED_TOP", "700,260!")
-    add_path_label(dot, "L_DERIVED", "Derived Latent", "700,100!")
+    add_path_label(dot, "L_DERIVED", "Derived Reuse", "700,100!")
     add_route_point(dot, "R_DERIVED_BOTTOM", "700,-60!")
     add_path_segment(dot, "N25", "R_DERIVED_TOP", tailport="w")
     add_path_segment(dot, "R_DERIVED_TOP", "L_DERIVED")
