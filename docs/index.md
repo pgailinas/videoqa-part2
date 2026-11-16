@@ -15,11 +15,11 @@ The project uses a teacher-student learning framework:
 - A compact spatio-temporal autoencoder serves as the student.
 - A reconstruction objective encourages the student to retain visual information.
 - A semantic distillation objective encourages a separate student head to produce CLIP-compatible representations.
-- An optional temporal objective may be evaluated later if the initial experiments demonstrate a clear need.
+- Order-sensitive Conv3D encoding and candidate-conditioned temporal attention provide completed temporal tests alongside the mean-pooled baseline.
 
 The student-training videos do not require additional manual annotation. However, CLIP acquired semantic knowledge through prior image-text training, so its generated embeddings are treated as supervisory targets rather than independent ground truth.
 
-> **Project status:** Eight experiments (`E000`–`E007`) are complete. E007 found no benefit from replacing six-second frozen-CLIP segments with three-second segments, so the localization and denser-sampling branches are closed. See [Results and Insights](Results_and_Insights.md) for measured outcomes and [Experiment Roadmap](Experiment_Roadmap.md) for the next controlled condition.
+> **Project status:** Ten experiments (`E000`–`E009`) are complete. Frozen CLIP remains strongest at 46.75% supervised accuracy. E007, E008, and E009 found no supported improvement from denser segmentation, the tested Conv3D student, or the tested temporal-attention interface. See [Results and Insights](Results_and_Insights.md) for the complete evidence and [Experiment Roadmap](Experiment_Roadmap.md) for branch dispositions and future priorities.
 
 ## Research Question
 
@@ -43,7 +43,7 @@ Measured outcomes, completed-run summaries, artifact counts, selected checkpoint
 
 Notebooks 21–28 support explicit Colab and CARC initialization. Their platform-aware paths have been runtime-validated in Colab. CARC runtime validation is complete for the full Notebook 23 E007 generation path and the Notebook 24 development reference run; other notebook paths retain the platform status recorded on their individual description pages.
 
-The current matched reference remains `E000_CLIPBaseline` at 46.75% held-out supervised VideoQA accuracy. E007 reached 46.47% after doubling segment density with three-second non-overlapping windows, and the paired adjusted comparison was nonsignificant. The result rules out segment duration alone, under whole-video mean pooling, as the next supported bottleneck.
+The matched reference is `E000_CLIPBaseline` at 46.75% held-out supervised accuracy. The strongest student is E003 at 37.42%, or 80.0% of E000's raw supervised accuracy. E009 reached 36.71% and did not improve upon E003; E008 reached 33.92%. The completed temporal sequence rules out these specific sampling, Conv3D, and attention mechanisms rather than temporal modeling in general.
 
 ## Training Objective
 
@@ -57,16 +57,7 @@ The implemented student objective combines reconstruction and semantic distillat
 
 The semantic head and teacher representations are normalized for cosine-based comparison. The student's internal video representation remains separate from the CLIP-compatible semantic head so semantic supervision does not unnecessarily constrain the complete latent representation.
 
-A temporal term remains available as a future controlled experiment:
-
-<p class="text-center">
-  <em>L</em> =
-  λ<sub>r</sub><em>L</em><sub>reconstruction</sub> +
-  λ<sub>s</sub><em>L</em><sub>semantic</sub> +
-  λ<sub>t</sub><em>L</em><sub>temporal</sub>
-</p>
-
-The baseline design uses mean temporal pooling and therefore does not explicitly model frame order. A temporal objective belongs in a separately registered controlled experiment.
+The established Conv2D condition uses mean temporal pooling and is frame-order invariant. E008 replaces that encoder with order-sensitive clip-wise Conv3D, while E009 applies learned candidate-conditioned attention to E003's ordered segment sequence. Neither completed condition improved its prespecified reference.
 
 ## Notebook Workflow
 
@@ -111,11 +102,11 @@ The experimental program treats each retained condition as a separately register
 | Student-latent evaluation (`E002`) | Measure task information retained in E001's internal latent independently of its semantic projection interface. |
 | Total-loss checkpoint selection | Select a trained student using validation total loss. |
 | Semantic checkpoint selection | Select a trained student using validation semantic criteria. |
-| Reconstruction-only student | Establish a matched student experiment without semantic teacher loss. |
-| Reconstruction-loss ablation | Measure whether reconstruction supports generalization or information retention. |
+| Reconstruction-only student | Potential future matched control for the causal value of semantic teacher supervision. |
+| Reconstruction-loss ablation (`E004`) | Found no material held-out change after removing reconstruction loss. |
 | Controlled sampling comparison | E007 completed the three-second duration test without improving E000; denser sampling follow-ups are parked. |
-| Temporal-objective experiment | Test whether explicit temporal supervision improves order-sensitive measures. |
-| Alternative student architecture | Evaluate additional architectural complexity only when justified by earlier experiments. |
+| Order-sensitive student (`E008`) | Conv3D encoding did not improve upon E003. |
+| Temporal attention (`E009`) | Candidate-conditioned soft attention did not improve upon E003. |
 
 Architecture, sampling, loss weights, and other major variables will not be changed simultaneously when a controlled comparison requires causal interpretation.
 

@@ -30,13 +30,13 @@ The teacher is a frozen pretrained CLIP vision encoder. The student is a smaller
 
 ### Do frozen CLIP and the student use the same video segmentation?
 
-Yes for the matched student experiments and E000 reference. E000–E006 use Notebook 22 and 23 `set_001`: the same six-second, non-overlapping segment records and eight ordered frame indices per segment. The student is trained against CLIP's matched segment-level targets, and both pipelines later mean-pool segment representations into one video-level vector. E007 is a separate frozen-CLIP sampling experiment that uses three-second `set_002` artifacts; no student was trained on those segments because E007 did not pass its improvement gate.
+Yes for the matched student experiments and E000 reference. E000–E006 and E008 use Notebook 22 and 23 `set_001`: the same six-second, non-overlapping segment records and eight ordered frame indices per segment. E009 reuses E003's verified `set_001`-derived segment-semantic representations. The fixed-aggregation conditions mean-pool segments into one video vector, while E009 retains the ordered segment sequence for attention. E007 alone uses the three-second `set_002` artifacts; no student was trained on those segments because E007 did not pass its improvement gate.
 
 ### What is E007, and why does it use three-second segments instead of frame reversal?
 
-The current student independently encodes frames and then arithmetic-mean-pools the frame latents within each segment. Its video representation also mean-pools segment representations. Reversing or shuffling either order cannot change those means, so a reversal experiment has a predetermined null result and would not test a live uncertainty.
+The established E001/E003 Conv2D student independently encodes frames and arithmetic-mean-pools the frame latents within each segment. Its fixed video representation also mean-pools segment representations. Reversing or shuffling either order cannot change those means, so a reversal test on that pipeline has a predetermined null result and would not test a live uncertainty. E008 and E009 subsequently supplied separate order-sensitive Conv3D and attention conditions.
 
-`E007_CLIPThreeSecondSegments` changed the shared segment duration and matching non-overlapping stride from six seconds to three seconds while retaining eight frames per segment and every other E000 setting. It tested whether useful temporal detail was being lost before representation learning. E007 reached 46.47% supervised accuracy versus 46.75% for E000 and 42.15% parameter-free accuracy versus 42.18% for E000. The prespecified paired comparison was nonsignificant after Holm correction, so the experiment did not justify a matched three-second student or an automatic two-second condition. Frame reversal remains uninformative for the current model because arithmetic mean pooling is permutation-invariant.
+`E007_CLIPThreeSecondSegments` changed the shared segment duration and matching non-overlapping stride from six seconds to three seconds while retaining eight frames per segment and every other E000 setting. It tested whether useful temporal detail was being lost before representation learning. E007 reached 46.47% supervised accuracy versus 46.75% for E000 and 42.15% parameter-free accuracy versus 42.18% for E000. The prespecified paired comparison was nonsignificant after Holm correction, so the experiment did not justify a matched three-second student or an automatic two-second condition. Frame reversal remains uninformative for the mean-pooled Conv2D condition because arithmetic mean is permutation-invariant.
 
 ### Which notebooks and platforms does E007 use?
 
@@ -148,7 +148,7 @@ Persistent writes require explicit authorization and a validated full-dataset ru
 
 ### Where can I find the latest conclusions?
 
-See the [Experiment Roadmap](Experiment_Roadmap.md) for the latest completed comparison and its effect on execution order, and [Results and Insights](Results_and_Insights.md) for the detailed retained evidence. The matched E000–E007 Notebook 28 analysis is complete. Frozen CLIP reached 46.75%, E006 question-only top-2 CLIP reached 46.57%, E007 three-second CLIP reached 46.47%, E005 question-only maximum-segment CLIP reached 45.82%, E003's total-loss-selected student reached 37.42%, E004's semantic-only student reached 35.54%, E001's semantic-selected student reached 35.45%, and the E002 student latent reached 34.28% with their validation-selected supervised methods. E005–E007 did not significantly improve on E000, so the localization and denser-sampling branches are closed.
+See the [Experiment Roadmap](Experiment_Roadmap.md) for completed branch decisions and future priorities, and [Results and Insights](Results_and_Insights.md) for the full retained evidence. The matched E000–E009 Notebook 28 analysis covers ten experiments, eighteen methods, and 73 compatible paired comparisons. Frozen CLIP remains strongest at 46.75% supervised accuracy. E003 is the strongest student at 37.42%; E009 temporal attention reached 36.71%, and E008 Conv3D reached 33.92%. E005–E007 did not improve frozen CLIP, E008 did not improve E003, and E009 failed its prespecified E003 improvement criterion.
 
 ---
 
@@ -244,7 +244,7 @@ It should not. Resume is allowed only when the source artifact set, CLIP model, 
 
 ### Is the Notebook 24 autoencoder based on Conv2D or Conv3D?
 
-The current student processes sampled frames with two-dimensional convolutions and aggregates them across time. It does not use three-dimensional convolutions to model local motion directly. Conv3D or another sequence-aware encoder is a possible future controlled experiment.
+Notebook 24 supports both architectures. E001, E003, and E004 use the established frame-wise Conv2D encoder with temporal mean pooling. E008 uses a clip-wise Conv3D encoder that jointly processes the ordered eight-frame segment. E008 completed successfully but did not improve upon E003, so additional Conv3D scaling is parked.
 
 ### Why retain every Notebook 24 epoch checkpoint?
 
