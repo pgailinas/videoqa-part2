@@ -8,7 +8,35 @@ has_toc: true
 
 ## Purpose
 
-This document defines the required structure, evidence rules, naming convention, and metric presentation for ECE 551 Part 2 experiment pages. Experiment pages present the scientific research progression; notebook pages remain the implementation and reproducibility reference.
+This document defines the required structure, evidence rules, naming convention, and metric presentation for ECE 551 Part 2 experiment pages. Experiment pages document individual scientific investigations; notebook pages remain the implementation and reproducibility reference.
+
+## Documentation Responsibilities
+
+Use the existing documentation structure. Each page has a distinct responsibility:
+
+| Page | Responsibility |
+|---|---|
+| [Project home](index.md) | Concise research narrative: challenges, progression of ideas, significant findings, and conclusions. |
+| [Experiments](Experiments.md) | Experiment directory organized by research question and narrative reading order. |
+| Individual experiment pages | Scientific details: hypothesis, approach, configuration, evidence, results, and interpretation. |
+| [Results and Insights](Results_and_Insights.md) | Consolidated quantitative comparisons, uncertainty, statistical analysis, and diagnostics. |
+| [Experiment Roadmap](Experiment_Roadmap.md) | Completed research paths, branch decisions, and the limits of those decisions. |
+| [Notebooks](Notebooks.md) and notebook description pages | Implementation navigation and reference: processing, algorithms, inputs, outputs, and validation. |
+| Executable notebooks | Code, parameters, execution, and generated artifacts. |
+
+Explain the research progression once, document each experiment once, and document each implementation once. Reuse existing pages and link to the level that owns the detail rather than adding duplicate accounts or new documentation layers.
+
+The implementation is final. The roadmap records the completed E000–E009 program rather than a queue of potential experiments or execution gates. Unresolved scientific questions may be summarized briefly on the project home as limitations or future possibilities, without implying an implementation commitment.
+
+## Narrative Order and Scope
+
+- Order the project narrative and experiment-directory groups by the questions and findings they explain, independently of experiment numbering.
+- Preserve original experiment identifiers, canonical names, configurations, and results when changing presentation order.
+- Explain transitions only when supported by the documented motivation and evidence. Identify parallel investigations or competing approaches without inventing a causal sequence.
+- Give negative and null findings attention when they constrain a hypothesis or explain a branch decision.
+- Keep the project home concise, normally one or two paragraphs per research stage. Link to experiment pages for scientific detail and to notebook descriptions only when implementation is directly relevant.
+- Keep comprehensive experiment inventories on the experiment directory and performance tables on the results synthesis. Include only meaningful headline numbers in the narrative, label their evaluation family, and summarize each conclusion once.
+- Distinguish frozen-CLIP variants from student representations when describing retained performance or the student-to-teacher gap.
 
 ## File Location and Naming
 
@@ -43,7 +71,7 @@ has_toc: true
 # E009 — Question-Conditioned Temporal Attention
 ```
 
-Use a reader-facing title containing the experiment ID and expanded short label. Every experiment page is a child of the `Experiments` landing page. Set `parent: Experiments` and assign `nav_order` from the numeric experiment ID, so E000 through E009 occupy child positions 0 through 9. The landing page owns top-level navigation position 10.
+Use a reader-facing title containing the experiment ID and expanded short label. Every experiment page is a child of the `Experiments` landing page. Set `parent: Experiments` and assign `nav_order` from the numeric experiment ID, so E000 through E009 occupy child positions 0 through 9. The landing page owns top-level navigation position 10. This numerical sidebar order supports lookup; it does not prescribe the reading order in `index.md` or the research groups in `Experiments.md`. Narrative ordering never changes an experiment identity.
 
 ## Documentation Authority
 
@@ -112,7 +140,7 @@ Explain what the evidence supports, what it does not establish, and the experime
 
 ### Contribution to the Research Program
 
-Explain how the result motivated the next experiment, changed a priority, or closed a research branch.
+Explain the result's contribution to the completed program: how it informed a documented follow-up, clarified a parallel investigation, or closed a research branch. Do not imply that every experiment caused the next one in numeric or presentation order.
 
 ## Metric Presentation
 

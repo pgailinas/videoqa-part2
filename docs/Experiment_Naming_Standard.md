@@ -17,6 +17,12 @@ An experiment is one uniquely identified scientific condition with its own canon
 
 `E000` is reserved for the canonical frozen-CLIP baseline. New experimental conditions use the next available positive ID from `experiment_registry.json`.
 
+## Scope and Presentation Order
+
+This standard records the identity, artifact, and lifecycle conventions used by the completed E000–E009 implementation. Registration, resume, and stage-completion instructions describe those implemented conventions; they do not constitute a plan to add experiments or modify completed artifacts.
+
+Experiment identity is independent of presentation order. The [project home](index.md) and [Experiments index](Experiments.md) may group conditions by research question and narrative progression. The numerical experiment sidebar remains available for lookup. Reordering a discussion never changes an assigned ID, canonical name, artifact path, configuration, result, or source lineage.
+
 ## Rules
 
 - Reserve `E000_CLIPBaseline` for the matched frozen-CLIP reference under the Part 2 VideoQA protocol.
@@ -35,17 +41,17 @@ An experiment is one uniquely identified scientific condition with its own canon
 
 Inside canonical storage, an artifact is identified by its complete experiment and stage path. Stage-local basenames such as `experiment_manifest.json` and `representation_videoqa_metrics.csv` remain stable interfaces used by notebooks and manifests.
 
-When artifacts are copied into a flat directory, attached to a review, or exported outside their canonical parent paths, prefix each copied filename with its experiment ID and producing notebook:
+When stage-produced artifacts are copied into a flat directory, attached to a review, or exported outside their canonical parent paths, prefix each copied filename with its experiment ID and producing notebook:
 
 ```text
 <experiment_id>_N<notebook_number>_<canonical_filename>
 ```
 
-Examples include `E000_experiment_manifest.json`, `E001_N27_representation_videoqa_metrics.csv`, and `E002_N27_representation_videoqa_validation.csv`. Shared-artifact exports use `SHARED_N<notebook_number>_<artifact_set_id>_<canonical_filename>`, such as `SHARED_N23_set_001_shared_artifact_manifest.json`.
+Examples include `E001_N27_representation_videoqa_metrics.csv` and `E002_N27_representation_videoqa_validation.csv`. Experiment-root artifacts have no producing notebook and use `<experiment_id>_<canonical_filename>`, such as `E000_experiment_manifest.json`. Shared-artifact exports use `SHARED_N<notebook_number>_<artifact_set_id>_<canonical_filename>`, such as `SHARED_N23_set_001_shared_artifact_manifest.json`.
 
 The prefix is an export convention, not authorization to rename canonical artifacts in place. Canonical renames require coordinated updates to producing notebooks, consuming notebooks, configuration helpers, manifest paths, sizes, and checksums.
 
-The [Experiments index](Experiments.md) is the human-readable inventory of assigned conditions, while `experiment_registry.json` is authoritative for identity allocation. Proposed and stopped work belongs in the [Experiment Roadmap](Experiment_Roadmap.md), not in the naming standard.
+The [Experiments index](Experiments.md) is the human-readable inventory of assigned conditions, while `experiment_registry.json` is authoritative for identity allocation. Completed research paths and branch decisions are recorded in the [Experiment Roadmap](Experiment_Roadmap.md). Potential future experiments are outside that final roadmap and this naming standard.
 
 ## Shared Artifact-Set Names
 

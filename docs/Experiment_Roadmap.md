@@ -6,56 +6,52 @@ has_toc: true
 
 # Experiment Roadmap
 
-This roadmap records completed branch decisions and orders possible future work by scientific value, implementation effort, and compute cost. It is a planning document, not the canonical experiment registry. A future proposal receives the next available `E###` identity only after its hypothesis, controlled change, success criterion, and artifact lineage are finalized.
+This page records the research paths and branch decisions of the completed E000–E009 investigation. The implementation is final. Experiments are grouped by scientific question rather than identifier order; their assigned identities remain unchanged.
 
-## Evidence Basis
+The [project home](index.md) presents the research narrative, [Experiments](Experiments.md) provides the experiment directory, and [Results and Insights](Results_and_Insights.md) owns consolidated quantitative comparisons. This roadmap records why each branch concluded and the limits of those decisions.
 
-See [Experiments](Experiments.md) for experiment-centered evidence and [Results and Insights](Results_and_Insights.md) for metrics, confidence intervals, diagnostics, and statistical comparisons. This page records only branch dispositions and future decisions.
+## Establishing the Reference
 
-## Branch Dispositions
+[E000 — Frozen CLIP Baseline](E000_CLIPBaseline.md) establishes the matched reference for both parameter-free cosine scoring and validation-selected supervised VideoQA. It anchors two complementary research paths: learning student representations and examining how frozen-CLIP temporal evidence is aggregated.
 
-| Branch | Experiments | Disposition | Evidence and follow-up boundary |
-|---|---|---|---|
-| Student checkpoint selection | E001, E003 | Complete | Direct cosine and supervised utility favor different checkpoints; preserve both evaluation interfaces. |
-| Reconstruction regularization | E001, E004 | Complete | Removing reconstruction did not materially change held-out performance. A reconstruction-only student would be a distinct causal control, not an extension of E004. |
-| Internal versus semantic interface | E001, E002 | Complete | The internal latent retains most supervised capability. |
-| Hard question-only localization | E005, E006 | Stop | Neither top-one nor top-two selection improved E000 significantly; do not extend the same rule with additional top-k values. |
-| Fixed sampling density | E007 | Stop | Three-second segments did not improve six-second E000; do not continue with denser or overlapping segments without a new mechanism and hypothesis. |
-| Conv3D student architecture | E008 | Stop | The tested clip-wise encoding did not improve E003; do not pursue incremental depth, width, or residual scaling. |
-| Candidate-conditioned temporal attention | E009 | Stop current design | The primary E009-over-E003 criterion failed; minor post-test tuning would require a new prespecified condition. |
-| Undirected semantic-loss sweep | — | Park | A sweep has lower value than an objective tied to the observed candidate-ranking failure. |
-| Frame reversal under mean pooling | — | Do not run | Arithmetic mean is invariant to frame order, so the result is predetermined. |
+**Decision:** Retain E000 as the reference within each evaluation family. Frozen-CLIP aggregation variants and teacher-guided students answer different questions and are identified separately below.
 
-## Next Decision Sequence
+## Student Learning and Evaluation
 
-1. Draft the final paper from the verified E000–E009 documentation and synthesis.
-2. Measure training time, inference throughput, peak memory, storage, and parameter count for E000, E003, E008, and E009. This read-only efficiency analysis may not require a new experiment identity if it uses immutable retained evidence without changing a condition.
-3. Decide whether the paper requires a matched reconstruction-only student to estimate the causal contribution of semantic teacher supervision. E004 removes reconstruction and therefore answers the opposite ablation; a reconstruction-only run would require a new identity and the matched current pipeline.
-4. If another performance experiment is justified, prespecify a candidate-ranking, contrastive, or hard-negative representation objective before assigning the next `E###` identity.
-5. Preserve the completed negative evidence rather than reopening stopped branches through incremental tuning.
+The student investigations examine the objective, checkpoint selection, and representation interface. They share source models or controls where documented, but are not a sequence in which every condition replaces the preceding one.
 
-## Longer-Term Research Opportunities
+| Research question | Experiments | Completed branch decision and evidence boundary |
+|---|---|---|
+| Does reconstruction compete with teacher alignment? | [E001 — Semantic Selection](E001_SemanticSelection.md), [E004 — Semantic Only](E004_SemanticOnly.md) | Removing reconstruction did not establish a held-out improvement. The tested reconstruction objective does not explain the student gap by itself. This comparison does not isolate the causal contribution of teacher supervision. |
+| Which checkpoint criterion supports downstream utility? | [E001 — Semantic Selection](E001_SemanticSelection.md), [E003 — Total-Loss Selection](E003_TotalLossSelection.md) | Minimum-total-loss selection produced stronger supervised VideoQA. Semantic selection favored the direct-cosine point estimate, but that difference did not remain significant after correction. The completed evaluation retains both interfaces. |
+| What information is available before semantic projection? | [E001 — Semantic Selection](E001_SemanticSelection.md), [E002 — Student Latent](E002_StudentLatent.md) | The internal latent retained most of E001's supervised capability. Different retained answer scorers limit attribution of the difference to the projection alone. |
 
-### Candidate-Ranking Representation Objective
+**Decision:** E003 remains the strongest retained supervised student condition and supplies the frozen segment representations evaluated by E009. These findings distinguish teacher imitation, representation exposure, and supervised task utility without treating them as interchangeable measures.
 
-The reported student-semantic conditions E003, E004, and E008 have negative mean validation top-answer margins. A ranking or hard-negative objective would target that observed failure more directly than another architecture-only change. Before promotion, specify whether NExT-QA candidate labels remain downstream-only or become representation-learning supervision; those are scientifically different conditions.
+## Temporal Evidence with Frozen CLIP
 
-### Alternative Teacher
+This branch tests segment selection and sampling using frozen CLIP representations, independently of student training.
 
-An alternative teacher would test whether the retained student gap is specific to CLIP. This requires a new teacher-artifact lineage and a matched evaluation design.
+| Research question | Experiments | Completed branch decision and evidence boundary |
+|---|---|---|
+| Does hard question-only selection improve whole-video averaging? | [E005 — Maximum Segment](E005_QuestionOnlyMaxSegment.md), [E006 — Top-2 Segments](E006_QuestionOnlyTop2Segments.md), compared with [E000](E000_CLIPBaseline.md) | E005's supervised point estimate suggested a loss of useful context. E006 retained a second segment and recovered most of that descriptive deficit. Neither condition established an improvement over whole-video averaging; the tested hard-selection branch concluded. |
+| Does finer fixed sampling preserve more useful evidence? | [E007 — Three-Second Segments](E007_CLIPThreeSecondSegments.md), compared with [E000](E000_CLIPBaseline.md) | Three-second segmentation did not establish an improvement over the six-second reference. The continuation gate for matched three-second student training was not satisfied, and the fixed-sampling branch concluded. |
 
-### Cross-Dataset Evaluation
+**Decision:** Preserve the near-baseline frozen-CLIP results as evidence about the tested aggregation and sampling choices. They do not resolve the student representation gap or establish that temporal resolution is irrelevant under other mechanisms.
 
-Evaluation beyond NExT-QA would test transfer and generalization. It requires a separately defined dataset mapping, label policy, evaluation protocol, and success criterion.
+## Learned Temporal Mechanisms
 
-## Future-Experiment Gates
+Two complementary investigations examine where temporal information could enter the student pipeline: within segment encoding and during question-answer scoring.
 
-The complete requirements remain in the [Experiment Documentation Standard](Experiment_Documentation_Standard.md). At minimum, every future condition must:
+| Research question | Experiments | Completed branch decision and evidence boundary |
+|---|---|---|
+| Does order-sensitive clip encoding improve student representations? | [E008 — Conv3D Autoencoder](E008_Conv3DAutoencoder.md), compared with [E003](E003_TotalLossSelection.md) | The clip-wise encoder did not improve the prespecified parameter-free comparison. The supervised systems also used different retained scorers, so their difference does not isolate encoder architecture. The tested Conv3D branch concluded. |
+| Does learned temporal attention improve use of frozen student segments? | [E009 — Temporal Attention](E009_QuestionConditionedTemporalAttention.md), compared with [E003](E003_TotalLossSelection.md) | Candidate-conditioned attention did not satisfy its primary improvement criterion. Because aggregation and the answer scorer both changed, this evaluates the complete attention interface. The tested attention branch concluded. |
 
-1. define one hypothesis, changed factor, matched control, source lineage, and success criterion before receiving an experiment identity;
-2. pass deterministic development, compatibility, resource, and split-isolation checks without consulting held-out results;
-3. freeze configuration and checkpoint choices using permitted validation evidence;
-4. execute the complete scope and preserve immutable artifacts and fingerprints;
-5. use the common Notebook 27 protocol, retaining parameter-free and supervised interfaces when scientifically applicable;
-6. rerun Notebook 28 read-only and distinguish prespecified from exploratory comparisons; and
-7. stop the branch after a failed controlled gate unless the failure identifies a specific new uncertainty.
+**Decision:** Retain both as valid negative results for their specific mechanisms. E008 and E009 do not establish that temporal order is unimportant, and attention weights do not constitute verified temporal localization.
+
+## Final Disposition
+
+The completed program establishes a matched frozen-CLIP reference, demonstrates useful but limited teacher-guided transfer, and tests specific explanations for the remaining performance gap. All implemented branches conclude with their retained evidence; this roadmap contains no queued experiments or implementation commitments.
+
+Original experiment identities, source lineage, configurations, and results remain traceable through the linked experiment pages. Scientific limitations and unresolved questions are summarized on the [project home](index.md); numerical findings and statistical qualifications remain in [Results and Insights](Results_and_Insights.md).

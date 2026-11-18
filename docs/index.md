@@ -3,42 +3,61 @@ title: Home
 nav_order: 0
 ---
 
-# Teacher-Guided Spatio-Temporal Autoencoder Learning for Unlabeled Video
+# Investigating Semantic Video Representations for Video Question Answering
 
-## Project Overview
+This ECE 551 Part 2 project investigates whether a compact video autoencoder can learn useful semantic representations through alignment with a frozen CLIP teacher. Using NExT-QA, the investigation examines what the student retains, how representation quality should be evaluated, and whether temporal modeling or question conditioning improves Video Question Answering (VideoQA).
 
-This ECE 551 Part 2 project investigates whether a configurable spatio-temporal autoencoder can acquire semantic knowledge from frozen CLIP vision representations while retaining spatial and temporal information useful for activity recognition and Video Question Answering (VideoQA).
+The research combines a teacher–student investigation with complementary tests of frozen-CLIP aggregation. The account below groups experiments by the questions they answer rather than their execution order. Original experiment identifiers remain fixed and link to the scientific details.
 
-The frozen CLIP vision encoder serves as the semantic teacher. A compact autoencoder combines reconstruction with semantic distillation into a separate CLIP-compatible head. CLIP embeddings are supervisory targets rather than independent ground truth.
+## The Research Challenge
 
-## Research Question
+Answering a question about a video requires more than reconstructing its appearance. A useful representation must preserve evidence that distinguishes plausible answers, potentially across several moments. Reconstruction measures visual fidelity, while alignment with a pretrained teacher measures agreement with that teacher. Neither directly establishes that a student can select the correct answer.
 
-Can a spatio-temporal autoencoder acquire CLIP-compatible semantic information from unlabeled video through teacher-guided learning while retaining video information useful for activity recognition and VideoQA?
+The central question is therefore whether teacher-guided learning preserves semantic information that remains useful for held-out VideoQA. Student representation learning uses video and frozen-CLIP targets; supervised answer models subsequently use NExT-QA training labels. CLIP supplies learned supervisory signals, not independent ground truth.
 
-## Workflow
+## Establishing a Semantic Reference
 
-<a href="images/overview/overview_pipeline.png" target="_blank">
-  <img src="images/overview/overview_pipeline.png" width="1000" alt="ECE 551 Part 2 overview showing NExT-QA inputs, notebook dependencies, and execution paths">
-</a>
+[E000 — Frozen CLIP Baseline](E000_CLIPBaseline.md) establishes the matched Part 2 reference. It evaluates both direct cosine scoring in a shared video–text space and a supervised answer model. This distinction separates the usefulness of a fixed representation interface from the capability added by task-specific training.
 
-See [Notebooks](Notebooks.md) for responsibilities, dependencies, and individual notebook descriptions.
+All experiments use the same held-out question inventory, with validation-based model selection and predictions frozen before test labels are joined. Comparisons account for questions belonging to the same video. These controls make the reference useful for interpreting student and temporal variants; historical Part 1 results provide background rather than interchangeable controls.
 
-## Documentation
+## Learning Through Teacher–Student Alignment
 
-- [Experiments](Experiments.md)
-- [Notebooks](Notebooks.md)
-- [Results and Insights](Results_and_Insights.md)
-- [Experiment Roadmap](Experiment_Roadmap.md)
-- [Project Directory Structure](Project_Directory_Structure.md)
-- [Frequently Asked Questions](FAQs.md)
+[E001 — Semantic Selection](E001_SemanticSelection.md) tests a student trained jointly to reconstruct video frames and imitate frozen-CLIP segment representations. Its internal latent feeds a separate CLIP-compatible semantic head. The resulting representations support above-chance VideoQA, but a substantial gap remains relative to the teacher reference.
+
+One possible explanation is competition between retaining reconstruction detail and learning semantic distinctions. [E004 — Semantic Only](E004_SemanticOnly.md) examines that hypothesis by removing reconstruction from the optimized objective while preserving the matched student design. It finds no supported held-out improvement. This narrows the explanation for the gap: removing the tested reconstruction objective is insufficient. It does not establish the causal benefit of teacher supervision, which would require a matched reconstruction-only control.
+
+## Distinguishing Semantic Diagnostics from Task Utility
+
+A second question concerns how to identify a useful student checkpoint. [E003 — Total-Loss Selection](E003_TotalLossSelection.md) reuses an earlier checkpoint from E001's training run rather than training a new architecture. The checkpoint favored by semantic validation has the higher direct-cosine point estimate, while minimum-total-loss selection produces significantly stronger supervised VideoQA. The direct-cosine difference does not remain significant after multiple-comparison correction. Checkpoint quality consequently depends on the evaluation interface.
+
+A complementary investigation, [E002 — Student Latent](E002_StudentLatent.md), evaluates E001's internal latent instead of its semantic projection. Most of the supervised capability remains available before projection. Because the retained downstream scorers differ, this compares complete interfaces rather than isolating the projection alone. Together, these investigations distinguish information retained internally, information exposed in CLIP space, and information exploited by a learned answer model.
+
+## Investigating Temporal Evidence with Frozen CLIP
+
+Whole-video averaging may dilute question-relevant moments. This motivates a separate branch using frozen CLIP, allowing aggregation to be investigated without introducing student-training changes. [E005 — Question-Only Maximum Segment](E005_QuestionOnlyMaxSegment.md) selects one question-relevant segment. Its supervised point estimate falls below whole-video averaging, raising the possibility that hard selection discards useful context. [E006 — Question-Only Top-2 Segments](E006_QuestionOnlyTop2Segments.md) retains a second segment and recovers most of that descriptive deficit, but neither condition establishes an improvement over E000.
+
+[E007 — CLIP Three-Second Segments](E007_CLIPThreeSecondSegments.md) addresses a related sampling question: might shorter segments preserve events obscured by six-second boundaries? Doubling segment density produces no supported improvement under whole-video averaging. This closes the tested fixed-sampling branch without showing that temporal resolution is irrelevant to other aggregation mechanisms.
+
+## Testing Learned Temporal Mechanisms
+
+The original student independently encodes frames and averages their representations, making its segment representation invariant to frame order. [E008 — Conv3D Autoencoder](E008_Conv3DAutoencoder.md) instead learns from ordered clips. This introduces local order sensitivity but does not improve the prespecified parameter-free comparison with E003. Its supervised comparison also changes the retained answer scorer, limiting attribution of that difference to the encoder alone.
+
+[E009 — Question-Conditioned Temporal Attention](E009_QuestionConditionedTemporalAttention.md) examines another point in the pipeline: how frozen E003 segments are combined for each answer candidate. It replaces fixed aggregation and the earlier scorer with learned attention over ordered segments. The resulting system does not improve upon E003. E008 and E009 therefore test complementary mechanisms—representation learning and downstream evidence use—rather than successive versions of the same model. Valid attention weights demonstrate model weighting, not verified temporal localization.
+
+## Conclusions and Research Direction
+
+The frozen-CLIP variants largely preserve baseline performance: [E006](E006_QuestionOnlyTop2Segments.md) reaches **46.57%** and [E007](E007_CLIPThreeSecondSegments.md) reaches **46.47%** supervised accuracy, compared with [E000](E000_CLIPBaseline.md) at **46.75%**, with neither difference statistically significant. Teacher-guided students retain useful information but remain substantially below that reference. The strongest retained supervised student, [E003](E003_TotalLossSelection.md), reaches **37.42%** accuracy, or **80.0% CLIP-relative performance** within the supervised family. Thus, the tested changes to CLIP segment selection and sampling offer no demonstrated improvement over whole-video averaging, while the tested student approaches leave a substantial performance gap. These findings constrain the evaluated mechanisms; they do not rule out temporal modeling generally.
+
+The remaining research question is how to preserve distinctions between competing answers more directly. A candidate-ranking objective is one possible next hypothesis, while a reconstruction-only control would address the separate causal contribution of semantic supervision. Neither is a completed finding. The [Experiment Roadmap](Experiment_Roadmap.md) records these decisions and the boundaries of stopped branches.
+
+## Further Reading
+
+Use [Experiments](Experiments.md) to find individual investigations and [Results and Insights](Results_and_Insights.md) for quantitative comparisons, uncertainty, and diagnostics. [Notebooks](Notebooks.md) links to implementation descriptions and executable notebooks; [Project Directory Structure](Project_Directory_Structure.md) and [FAQs](FAQs.md) provide operational reference. These existing pages retain the detail supporting reproducibility and the final paper.
 
 ## Author
 
-**Phil Gailinas**
-
-- M.S. Computer Engineering candidate
-- University of New Mexico
-- Part 2 initiated in September 2026
+**Phil Gailinas** — M.S. Computer Engineering candidate, University of New Mexico. Part 2 initiated in September 2026.
 
 ## License
 
