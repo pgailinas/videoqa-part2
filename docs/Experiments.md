@@ -20,10 +20,11 @@ All experiments shown below are complete. Arrows describe scientific comparisons
 ### Frozen-CLIP Experiments
 
 <a href="images/overview/experiment_relationships_clip.png">
-  <img src="images/overview/experiment_relationships_clip.png" style="max-width: 100%; height: auto;" alt="Frozen-CLIP experiment relationships: E000 baseline compared with E005 question-only maximum-segment selection and E007 three-second segmentation; E006 retains a second segment compared with E005">
+  <img src="images/overview/experiment_relationships_clip.png"
+     style="display: block; width: 70%; max-width: 100%; height: auto; margin: 0 auto;" alt="Frozen-CLIP experiment relationships: E000 baseline compared with E005 question-only maximum-segment selection and E007 three-second segmentation; E006 retains a second segment compared with E005">
 </a>
 
-E000, E005, E006, and E007 examine whole-video pooling, question-only segment selection, and segment duration. Dashed arrows identify scientific comparisons.
+E000, E005, E006, and E007 examine whole-video pooling, question-only segment selection, and segment duration. Dashed arrows identify comparisons.
 
 ### Student Experiments
 
@@ -31,7 +32,7 @@ E000, E005, E006, and E007 examine whole-video pooling, question-only segment se
   <img src="images/overview/experiment_relationships_student.png" style="max-width: 100%; height: auto;" alt="Student experiment relationships: E001 supplies latent representations to E002 and an earlier checkpoint to E003; E004 removes reconstruction, E008 compares Conv3D encoding with E003, and E009 reuses frozen E003 ordered segment representations for temporal attention">
 </a>
 
-E001–E004, E008, and E009 examine student objectives, representation interfaces, checkpoint selection, encoder architecture, and downstream temporal attention. Solid arrows identify source reuse; dashed arrows identify comparisons. Select either diagram to view it at full size.
+E001–E004, E008, and E009 examine student objectives, representation interfaces, checkpoint selection, encoder architecture, and downstream temporal attention. Solid arrows identify reuse; dashed arrows identify comparisons. Select either diagram to view it at full size.
 
 ## Establishing a Semantic Reference
 
