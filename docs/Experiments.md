@@ -7,7 +7,7 @@ has_toc: false
 
 # Experiments
 
-This page brings together the experiment directory, research paths, completed branch decisions, and evidence boundaries of the E000–E009 investigation. All ten experiments, including E009, are complete, and the implementation is final. There are no queued experiments or implementation commitments.
+This page brings together the experiment directory, research paths, completed branch decisions, and evidence boundaries of the E000–E009 investigation.
 
 Experiments are grouped in the reading order used by the [research narrative](index.md), rather than by identifier order. Their original identifiers and canonical names remain unchanged. These groups describe related scientific questions, not a single sequence of dependent experiments.
 
@@ -86,14 +86,3 @@ Two complementary investigations examine where temporal information could enter 
 
 **Decision:** Retain both as valid negative results for their specific mechanisms. E008 and E009 do not establish that temporal order is unimportant, and attention weights do not constitute verified temporal localization.
 
-## Final Disposition
-
-The completed program establishes a matched frozen-CLIP reference, demonstrates useful but limited teacher-guided transfer, and tests specific explanations for the remaining performance gap. All implemented branches conclude with their retained evidence; there are no queued experiments or implementation commitments.
-
-Original experiment identities, source lineage, configurations, and results remain traceable through the linked experiment pages. Scientific limitations and unresolved questions are summarized on the [project home](index.md); numerical findings and statistical qualifications remain in [Results and Insights](Results_and_Insights.md).
-
-## Related Documentation
-
-- [Project Home](index.md): overall research narrative, scientific limitations, and unresolved questions.
-- [Results and Insights](Results_and_Insights.md): consolidated quantitative results, uncertainty, and statistical comparisons.
-- [Notebooks](Notebooks.md): implementation descriptions and executable notebooks.
