@@ -14,7 +14,9 @@ The VideoQA Part 2 project uses four complementary storage roles:
 3. **Part 1 Persistent Dataset Source** — the immutable NExT-QA video archive used only as a read-only external input.
 4. **Part 2 Persistent Project Storage** — shared artifacts, experiment folders, checkpoints, representations, and evaluation results beneath the selected platform's persistent root.
 
-Temporary notebook outputs are written inside the active runtime. Persistent writes are restricted to the configured Part 2 persistent root. The only authorized Part 1 dependency is read-only access to `VideoQA_Project/NExT-QA/releases/NExTVideo_combined.zip` beneath that root; the configured public Hugging Face archive remains the fallback. Shared upstream artifacts are generated once per exact configuration, stored as versioned artifact sets, and reused by compatible experiments. Every controlled experiment receives one uniquely identified end-to-end folder.
+Temporary outputs reside in the active runtime. Reusable upstream artifacts reside in versioned shared sets, while each experiment has a uniquely identified folder containing its applicable producing stages.
+
+The external Part 1 dataset archive is `PERSISTENT_ROOT/VideoQA_Project/NExT-QA/releases/NExTVideo_combined.zip`, outside the Part 2 project root. It is an immutable, read-only input; the configured public Hugging Face archive provides a fallback.
 
 ## GitHub Repository Structure
 
@@ -43,7 +45,7 @@ RUNTIME_ROOT/videoqa-part2/
     └── experiments/<experiment_name>/<stage>/
 ```
 
-Runtime artifacts may be deleted when the allocation or runtime ends. A notebook must verify all files before promotion to persistent storage.
+Runtime artifacts may be deleted when the allocation or runtime ends. Retention is governed by [Output Validation and Promotion](#output-validation-and-promotion).
 
 ## Persistent Project Structure
 
@@ -73,7 +75,7 @@ VideoQA_Part2/
 | `development/` | Development artifacts retained outside formal experiments. |
 | `shared/` | Versioned Notebook 21–23 artifact sets that may be reused by compatible experiments. |
 | `shared_artifact_registry.json` | Registry of shared artifact-set IDs, producing notebooks, configuration fingerprints, manifests, and status. |
-| `experiments/` | One immutable, uniquely identified folder for each end-to-end experiment. |
+| `experiments/` | One uniquely identified folder per experiment, containing its applicable producing stages. |
 | `experiment_registry.json` | Registry of assigned experiment IDs, labels, categories, paths, and status. |
 | `experiment_manifest.json` | Experiment configuration, lineage, stage status, artifact references, checksums, and completion summaries. |
 | `notebook_24_training/` | Student checkpoints, selected model, training history, validation reports, figures, and artifact manifest. |
@@ -81,7 +83,7 @@ VideoQA_Part2/
 | `notebook_26_semantic_evaluation/` | Semantic-discrimination, retrieval, teacher-agreement, embedding-health, and comparison reports. |
 | `notebook_27_videoqa/` | VideoQA predictions, learned task models when applicable, validation reports, and summaries. |
 
-Notebook 28 has no persistent output directory. It discovers eligible experiment manifests, reads canonical handoffs, and presents comparisons without writing files or finalizing lifecycle state.
+Stage responsibilities, including Notebook 28's read-only role, are defined under [Notebook Responsibilities](#notebook-responsibilities).
 
 Canonical artifact identity includes the complete experiment and stage path, so the same stable basename may appear under multiple experiments. Copies exported into a flat directory must use the portable prefix convention in [Experiment Naming Standard](Experiment_Naming_Standard.md), for example `E001_N27_representation_videoqa_metrics.csv`. Export prefixes do not change the canonical filenames referenced by manifests.
 
@@ -98,11 +100,11 @@ Canonical artifact identity includes the complete experiment and stage path, so 
 | Semantic evaluation | `experiments/<experiment>/notebook_26_semantic_evaluation/` | Measures one experiment's representations |
 | VideoQA outputs | `experiments/<experiment>/notebook_27_videoqa/` | Measures one experiment under the configured task protocol |
 
-Shared artifacts remain immutable and fingerprinted. An experiment manifest records the exact shared artifact-set IDs and manifest checksums it consumes.
+Shared-set compatibility and reuse are defined under [Shared Artifact Set Versioning](#shared-artifact-set-versioning).
 
 ## Shared Artifact Set Versioning
 
-Notebooks 21–23 do not produce one permanent output for the entire project. They produce reusable artifact sets. A new set is required whenever an input or configuration change would alter the generated data.
+Notebooks 21–23 do not produce one permanent output for the entire project. They produce reusable artifact sets. A new set is required whenever an input or configuration change would alter the generated data. Failed or incomplete generation may be retried under the same configuration and set ID without overwriting completed canonical artifacts.
 
 | Notebook | Create a new artifact set when... |
 |---|---|
@@ -142,16 +144,29 @@ Every canonical experiment folder must contain `experiment_manifest.json`. The m
 - stage artifact-manifest paths;
 - timestamps and runtime information retained by the notebooks.
 
-Every notebook stage:
+### Notebook Responsibilities
 
-1. resolves its paths from the experiment ID and manifest;
-2. validates upstream fingerprints before execution;
-3. writes only inside its local stage directory;
-4. saves an artifact manifest containing relative paths, sizes, and SHA-256 checksums;
-5. promotes only validated outputs to the matching persistent stage directory; and
-6. updates only its own stage record in the experiment manifest using a staged, atomic write.
+| Notebooks | Responsibility |
+|---|---|
+| 21–23 | Produce and validate shared artifact sets, resolve shared-set paths, and update the applicable shared-set records. |
+| 24–27 | Produce the applicable experiment stages, resolve paths from experiment identity and manifest, validate upstream fingerprints, and write outputs within their own local stage directories. |
+| 28 | Discover eligible experiments through the registry, validate each applicable canonical handoff, and present comparisons. It creates no persistent output directory, writes no files, and updates no stage, manifest, registry, or lifecycle state. |
 
-Completed persistent artifacts are immutable. A changed scientific condition or independently retained execution receives a new experiment ID and folder.
+Each experiment-producing stage updates only its own stage record using a staged, atomic manifest write. An experiment includes only the producing stages applicable to its condition; derived experiments retain verified references to their source artifacts.
+
+### Output Validation and Promotion
+
+Producing notebooks record artifact-relative paths, sizes, and SHA-256 checksums in their artifact manifests and validate outputs before promotion to the matching persistent shared-set or experiment-stage directory.
+
+Promotion requires enabled controls and authorization for the active platform. Persistent Part 2 writes are restricted to `PERSISTENT_ROOT/VideoQA_Part2`. Under the current CARC policy, generated outputs remain in scratch; this structure does not authorize write-back to the persistent mirror or Google Drive.
+
+Student representations record the exact selected-model fingerprint that produced them, and downstream evaluations retain that source lineage. Frozen-CLIP artifacts record the exact CLIP model revision and upstream artifact fingerprints.
+
+### Artifact Lifecycle and Experiment Identity
+
+Completed persistent output files are immutable. Registries and lifecycle manifests may receive controlled metadata and stage-status updates that preserve completed-output identity and provenance.
+
+One experiment ID maps to one canonical folder, with no separate run IDs. Compatible checkpoint resumes continue the same experiment. A changed scientific condition or independently retained execution receives a new experiment ID and folder, following the [Experiment Naming Standard](Experiment_Naming_Standard.md).
 
 ## Experiment Registry
 
@@ -165,7 +180,7 @@ Shared paths, schemas, model constants, validation thresholds, filenames, and pa
 src/videoqa_part2_config.py
 ```
 
-Notebook Step 0 contains only run-specific choices expected to vary between experiments, including the experiment ID, label, data scope, objective, and promotion controls.
+Notebook Step 0 contains choices expected to vary for the active workflow, such as data scope and promotion controls, plus experiment identity and objective where applicable.
 
 The configuration module provides helpers that resolve:
 
@@ -179,17 +194,10 @@ Notebooks 21–28 use these shared-set and experiment-aware helpers rather than 
 
 ## Important Rules
 
-- GitHub is authoritative for code and documentation.
-- The Part 1 NExT-QA archive is an immutable, read-only external dataset input.
-- Part 2 persistent storage is authoritative for generated artifacts retained beyond a runtime.
-- Hugging Face is used for public large-file distribution.
-- Shared artifact sets and experiment-specific artifacts remain separate.
-- Notebooks 21–23 generate a new shared set only when their exact inputs or configuration change.
-- Compatible experiments reuse validated shared sets by artifact-set ID and manifest checksum.
-- One experiment ID maps to one canonical experiment folder.
-- There are no separate run IDs.
-- Compatible checkpoint resumes continue the same experiment.
-- Completed persistent artifacts are immutable.
-- Every promoted artifact is recorded with a relative path, size, and SHA-256 checksum.
-- Representation and evaluation artifacts must identify the exact selected-model fingerprint that produced them.
-- Notebook 28 discovers experiments through the registry, validates each applicable handoff, and performs its comparison without persistent writes.
+- Use GitHub as the authority for code and documentation, Part 2 persistent storage for retained generated artifacts, and Hugging Face for public large-file distribution. See [Overview](#overview).
+- Keep the external Part 1 dataset archive read-only. See [Overview](#overview).
+- Keep shared sets separate from experiment artifacts. Reuse compatible, validated sets; version changed inputs or configurations. See [Shared Artifact Set Versioning](#shared-artifact-set-versioning).
+- Assign one canonical folder per experiment ID, without separate run IDs; resume compatible checkpoints under the same identity. See [Artifact Lifecycle and Experiment Identity](#artifact-lifecycle-and-experiment-identity).
+- Preserve completed output files and their provenance when updating lifecycle metadata. See [Artifact Lifecycle and Experiment Identity](#artifact-lifecycle-and-experiment-identity).
+- Validate outputs, checksums, and model lineage before authorized promotion. CARC outputs currently remain in scratch. See [Output Validation and Promotion](#output-validation-and-promotion).
+- Keep producing-stage responsibilities distinct from Notebook 28's read-only comparison role. See [Notebook Responsibilities](#notebook-responsibilities).
