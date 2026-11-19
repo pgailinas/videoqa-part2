@@ -81,9 +81,9 @@ For each segment:
     Return reconstructions, segment latent, and semantic output.
 ```
 
-Implementation: `24_Train_Teacher-Student_Autoencoder.ipynb`, Step 10, **Define the Clip-Wise Conv3D Autoencoder and Select the Architecture**, cell `e008-conv3d-implementation`. Relevant classes are `StudentClipEncoder3D`, `StudentClipDecoder3D`, and `Conv3DTeacherStudentVideoAutoencoder`; `build_student_model` selects the architecture. The reference implementation is in Step 9, **Define the Frame-Wise Conv2D Autoencoder**, cell `nvA_s1GNwFlk`. See [Notebook 24](24_Train_Teacher-Student_Autoencoder.md).
+Implementation: `24_Train_Teacher-Student_Autoencoder.ipynb`, Step 10, **Define the Clip-Wise Conv3D Autoencoder and Select the Architecture**. Relevant classes are `StudentClipEncoder3D`, `StudentClipDecoder3D`, and `Conv3DTeacherStudentVideoAutoencoder`; `build_student_model` selects the architecture. The reference implementation is in Step 9, **Define the Frame-Wise Conv2D Autoencoder**. See [Notebook 24](24_Train_Teacher-Student_Autoencoder.md).
 
-The combined objective is reused: reconstruction error plus weighted cosine distance between the student semantic output and frozen teacher target. It is implemented by `compute_student_losses` in Step 11, **Define Training Objectives and Optimization**, cell `zNmGliFmxW-m`. Checkpoint ranking is in Step 14, **Select and Evaluate the Best Semantic Checkpoint**, cell `yOrF2UPd0yMn`.
+The existing training objective combines reconstruction error with weighted cosine distance from the frozen CLIP target. See [Notebook 24](24_Train_Teacher-Student_Autoencoder.md), Step 11, **Define Training Objectives and Optimization** (`compute_student_losses`). Validation-based checkpoint selection is in Step 14, **Select and Evaluate the Best Semantic Checkpoint**.
 
 **Architecture-aware representation generation.** Notebook 25 restores the matching architecture and accepts segment outputs without requiring frame latents. Its video aggregation retains the existing mean-and-normalize behavior.
 
@@ -102,7 +102,7 @@ For each video:
     Verify coverage, finite values, and aggregation recomputation.
 ```
 
-Implementation: `25_Validate_Student_Representations.ipynb`, Step 7, **Restore and Freeze the Selected Student Model**, cell `8xc2j96yDvDC`, including `build_student_model`; Step 9, **Generate Frame, Segment, and Semantic Representations**, cell `5Bm4_zKYemdN`; and Step 10, **Aggregate Segment Representations to Video Level**, cell `mnwfVwJkgQUG`. Relevant outputs are `segment_latent` and `semantic_output`; optional frame-latent handling uses `STUDENT_FRAME_LATENTS_AVAILABLE` and `SAVE_FRAME_LATENT_ARCHIVE`. See [Notebook 25](25_Validate_Student_Representations.md).
+Implementation: `25_Validate_Student_Representations.ipynb`, Step 7, **Restore and Freeze the Selected Student Model**, including `build_student_model`; Step 9, **Generate Frame, Segment, and Semantic Representations**; and Step 10, **Aggregate Segment Representations to Video Level**. Relevant outputs are `segment_latent` and `semantic_output`; optional frame-latent handling uses `STUDENT_FRAME_LATENTS_AVAILABLE` and `SAVE_FRAME_LATENT_ARCHIVE`. See [Notebook 25](25_Validate_Student_Representations.md).
 
 ## Results
 
@@ -122,9 +122,24 @@ CLIP-relative performance is accuracy divided by the matching [E000 baseline](E0
 
 The primary analysis compares correctness on the same 8,564 questions and accounts for questions sharing one of the 1,000 videos. The small observed difference does not establish that the representations are equivalent. Detailed uncertainty estimates, statistical tests, and cross-experiment comparisons belong in [Results and Insights](Results_and_Insights.md).
 
-**Training and validation.** Training retained 20 epoch checkpoints and selected epoch 11 using validation answer accuracy. Representation generation covered all 41,231 segments and 5,440 videos and passed the required integrity checks. Reconstruction and teacher-agreement measurements confirmed that the model learned, but did not establish improved VideoQA performance.
+**Training and validation evidence.** These measurements describe model selection, reconstruction, and teacher agreement; they are separate from held-out test accuracy.
 
-See [Results and Insights](Results_and_Insights.md) for detailed training and validation diagnostics.
+| Measure | Reported result |
+|---|---:|
+| Trainable parameters | 18,331,459 |
+| Selected checkpoint | Epoch 11 |
+| Validation selection accuracy | 26.10% |
+| Validation selection mean reciprocal rank | 0.5068 |
+| Selected-model reconstruction mean squared error | 0.02895 |
+| Selected-model segment teacher cosine similarity | 0.7610 |
+| Validation video teacher cosine similarity | 0.8206 |
+| Notebook 26 validation candidate accuracy | 26.08% |
+| Matching CLIP validation candidate accuracy | 44.16% |
+| Validation candidate accuracy relative to matching CLIP | 59.1% |
+
+Mean reciprocal rank summarizes how highly the correct answer is ranked; higher is better. Reconstruction error measures how closely the decoded frames match the inputs; lower is better. Teacher cosine similarity measures embedding agreement with CLIP; higher indicates closer alignment. Neither reconstruction nor teacher agreement establishes that the representation answers questions correctly.
+
+The 59.1% validation ratio uses Notebook 26's matching CLIP benchmark. It has a different dataset and denominator from the held-out E000-based indices above.
 
 **Interpretation.** E008 implemented and validated an order-sensitive segment encoder, but did not meet its objective of improving the student representation under the primary parameter-free comparison. Its supervised system also remained below E003 and the supervised CLIP baseline, subject to the scorer limitation.
 
