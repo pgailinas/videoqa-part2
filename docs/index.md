@@ -3,7 +3,7 @@ title: Home
 nav_order: 0
 ---
 
-# Investigating Semantic Video Representations for Video Question Answering
+# Learning and Evaluating Representations for VideoQA
 
 This ECE 551 Part 2 project investigates whether a compact video autoencoder can learn useful semantic representations through alignment with a frozen CLIP teacher. Using NExT-QA, the investigation examines what the student retains, how representation quality should be evaluated, and whether temporal modeling or question conditioning improves Video Question Answering (VideoQA).
 
@@ -53,7 +53,13 @@ The remaining research question is how to preserve distinctions between competin
 
 ## Further Reading
 
-Use [Experiments](Experiments.md) for the experiment directory, research paths, completed branch decisions, and evidence boundaries, and [Results and Insights](Results_and_Insights.md) for quantitative comparisons, uncertainty, and diagnostics. [Notebooks](Notebooks.md) links to implementation descriptions and executable notebooks; [Project Directory Structure](Project_Directory_Structure.md) and [FAQs](FAQs.md) provide operational reference. These existing pages retain the detail supporting reproducibility and the final paper.
+The following papers provide background on the dataset, visual–language alignment, teacher–student learning, and video representation learning. They are suggested reading, not a record of papers consulted during project development or methods reproduced in these experiments.
+
+- **CLIP:** Radford et al. (ICML, 2021), [Learning Transferable Visual Models From Natural Language Supervision](https://proceedings.mlr.press/v139/radford21a.html). Introduces image–text representation learning underlying the project's frozen CLIP reference and teacher targets.
+- **NExT-QA:** Xiao et al. (CVPR, 2021), [NExT-QA: Next Phase of Question-Answering to Explaining Temporal Actions](https://openaccess.thecvf.com/content/CVPR2021/html/Xiao_NExT-QA_Next_Phase_of_Question-Answering_to_Explaining_Temporal_Actions_CVPR_2021_paper.html). Introduces the benchmark and its emphasis on causal and temporal action reasoning.
+- **Knowledge distillation:** Hinton, Vinyals, and Dean (2015), [Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531). Provides foundational background on transferring knowledge from teacher models to a student; the project's feature-alignment objective differs from the paper's output-distillation formulation.
+- **Semantic guidance for video learning:** Li et al. (ICCV, 2023), [Unmasked Teacher: Towards Training-Efficient Video Foundation Models](https://arxiv.org/abs/2303.16058). Studies semantic guidance from an image foundation model for video representation learning; it is related research rather than an implementation evaluated here.
+- **Video masked autoencoding:** Wang et al. (CVPR, 2023), [VideoMAE V2: Scaling Video Masked Autoencoders With Dual Masking](https://openaccess.thecvf.com/content/CVPR2023/html/Wang_VideoMAE_V2_Scaling_Video_Masked_Autoencoders_With_Dual_Masking_CVPR_2023_paper.html). Provides a broader perspective on reconstruction-based video pretraining, using a different architecture and training regime from this project's compact autoencoders.
 
 ## Author
 
