@@ -55,7 +55,7 @@ E004 was 0.41 percentage points lower than E001 parameter-free and 0.09 points h
 
 ## Interpretation
 
-The hypothesis is not supported. Removing reconstruction produced no material held-out improvement or degradation. Better validation semantic diagnostics than E003 also did not translate into E003's stronger supervised test result. This reinforces the distinction between teacher imitation, validation candidate separation, and learned downstream utility.
+Selecting a checkpoint by validation answer accuracy did not produce the best result for every scoring method. E001’s epoch-10 checkpoint scored slightly higher when answers were chosen directly by cosine similarity, although that advantage was not statistically conclusive. E003’s epoch-2 checkpoint performed better when a trained answer model used its representations. This shows why both direct scoring and learned scoring are useful when evaluating the student.
 
 ## Contribution to the Research Program
 
