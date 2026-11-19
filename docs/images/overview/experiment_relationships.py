@@ -40,7 +40,7 @@ def graph(name: str, title: str, note: str) -> Digraph:
     dot.attr(rankdir="TB", bgcolor="white", dpi="160", pad="0.2",
              nodesep="0.45", ranksep="0.7", splines="polyline",
              fontname="Times-Roman", fontsize="16", labelloc="t",
-             label=label(title, "All experiments complete", note))
+             label=label(title, "", note))
     dot.attr("node", shape="box", style="rounded,filled",
              fillcolor="lightgray", color="#333333", penwidth="1.1",
              fontname="Times-Roman", fontsize="12", margin="0.14,0.10")
@@ -61,7 +61,7 @@ def compare(dot: Digraph, source: str, target: str, text: str) -> None:
 
 def build_clip_diagram() -> Digraph:
     dot = graph("clip_experiments", "Frozen-CLIP Experiments",
-                "Dashed arrows: scientific comparisons")
+                "")
     dot.node("E000", label("E000 - CLIP Baseline", "Whole-video mean pooling"))
     dot.node("E005", label("E005 - Maximum Segment",
                            "Question-only top-1 selection"))
@@ -69,15 +69,15 @@ def build_clip_diagram() -> Digraph:
                            "Average two question-relevant segments"))
     dot.node("E007", label("E007 - Three-Second Segments",
                            "Finer segments; whole-video mean"))
-    compare(dot, "E000", "E005", "Change segment selection")
-    compare(dot, "E005", "E006", "Retain a second segment")
-    compare(dot, "E000", "E007", "Change segment duration")
+    compare(dot, "E000", "E005", "Segment selection")
+    compare(dot, "E005", "E006", "Second segment")
+    compare(dot, "E000", "E007", "Segment duration")
     return dot
 
 
 def build_student_diagram() -> Digraph:
     dot = graph("student_experiments", "Student Experiments",
-                "Solid arrows: source reuse; dashed arrows: comparisons")
+                "")
     dot.node("E001", label("E001 - Semantic Selection",
                            "Reconstruction + teacher alignment",
                            "Semantic-selected checkpoint"))
@@ -92,11 +92,11 @@ def build_student_diagram() -> Digraph:
     dot.node("E009", label("E009 - Temporal Attention",
                            "Frozen E003 ordered segments",
                            "Candidate-conditioned answer scoring"))
-    reuse(dot, "E001", "E002", "Reuse latent representations")
-    reuse(dot, "E001", "E003", "Reuse retained checkpoint")
+    reuse(dot, "E001", "E002", "Latent representations")
+    reuse(dot, "E001", "E003", "Retained checkpoint")
     compare(dot, "E001", "E004", "Remove reconstruction")
     compare(dot, "E003", "E008", "Compare encoder systems")
-    reuse(dot, "E003", "E009", "Reuse segment representations")
+    reuse(dot, "E003", "E009", "Segment representations")
     return dot
 
 
