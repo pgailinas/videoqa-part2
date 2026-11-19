@@ -17,16 +17,12 @@ Each linked experiment page documents its motivation, hypothesis, approach, cont
 
 All experiments shown below are complete. Arrows describe scientific comparisons or source-artifact reuse, rather than notebook execution order or performance improvements. E000 provides the matched frozen-CLIP reference for student comparisons.
 
-### Frozen-CLIP Experiments
-
 <a href="images/overview/experiment_relationships_clip.png">
   <img src="images/overview/experiment_relationships_clip.png"
      style="display: block; width: 70%; max-width: 100%; height: auto; margin: 0 auto;" alt="Frozen-CLIP experiment relationships: E000 baseline compared with E005 question-only maximum-segment selection and E007 three-second segmentation; E006 retains a second segment compared with E005">
 </a>
 
 E000, E005, E006, and E007 examine whole-video pooling, question-only segment selection, and segment duration. Dashed arrows identify comparisons.
-
-### Student Experiments
 
 <a href="images/overview/experiment_relationships_student.png">
   <img src="images/overview/experiment_relationships_student.png" style="max-width: 100%; height: auto;" alt="Student experiment relationships: E001 supplies latent representations to E002 and an earlier checkpoint to E003; E004 removes reconstruction, E008 compares Conv3D encoding with E003, and E009 reuses frozen E003 ordered segment representations for temporal attention">
