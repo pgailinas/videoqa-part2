@@ -6,7 +6,7 @@ has_toc: true
 
 # Experiment Documentation Standard
 
-Experiment pages document individual scientific investigations. Use exactly four main sections, in this order: **Purpose**, **Design**, **Code Changes**, and **Results**. Configuration changes belong in Design; added or modified implementation code belongs in Code Changes. Results includes interpretation, limitations, and the documented branch decision. Keep experiment identity and status in a short introductory table. Add subsections only when the content warrants them; do not turn every requirement below into a separate heading.
+Experiment pages document individual scientific investigations. Use exactly four main sections, in this order: **Purpose**, **Design**, **Code Changes**, and **Results**. Configuration changes belong in Design; Code Changes explains implementation changes using pseudocode and precise source references by default. Results includes interpretation, limitations, and the documented branch decision. Keep experiment identity, reference condition, representation, and notebooks used in a short introductory table. Omit the Status row because E000–E009 are complete. Add subsections only when the content warrants them; do not turn every requirement below into a separate heading.
 
 ## Purpose
 
@@ -30,19 +30,20 @@ Use Jekyll front matter followed by one first-level heading:
 
 ```markdown
 ---
-title: E009 — Question-Conditioned Temporal Attention
+title: E005 — Question-Only Maximum Segment
 parent: Experiments
-nav_order: 9
+nav_order: 5
 has_toc: true
 ---
 
-# E009 — Question-Conditioned Temporal Attention
+# E005 — Question-Only Maximum Segment
 
 | Field | Value |
 |---|---|
-| Experiment | E009_QuestionConditionedTemporalAttention |
-| Status | Complete |
-| Reference / source | E003_TotalLossSelection |
+| Experiment | E005_QuestionOnlyMaxSegment |
+| Reference condition | [E000 — Frozen CLIP Baseline](E000_CLIPBaseline.md) |
+| Representation | Shared frozen-CLIP six-second segment embeddings |
+| Notebooks Used | 27 — VideoQA evaluation; 28 — comparison and analysis |
 ```
 
 Use the experiment's numeric ID for child `nav_order`: E000–E009 use 0–9. The Experiments landing page retains top-level position 10. This sidebar order supports lookup; the narrative and experiment groups may use a different reading order.
@@ -76,21 +77,34 @@ The roadmap has been merged into Experiments; do not link to a separate roadmap 
 
 ## Code Changes
 
-Include the implementation code added or modified to implement the experiment. This section records the scientific implementation change; it is distinct from the configuration settings documented in Design.
+Explain the experiment-defining implementation changes using concise, clearly labeled **pseudocode** by default. Keep configuration values in Design. The goal is to show what changed scientifically without reproducing model loading, data handling, validation bookkeeping, or complete notebook cells.
 
 For each relevant change:
 
-1. Identify the notebook filename and numbered step or cell heading. For shared implementation, also identify the source file and function or class.
-2. Explain what was added or modified, why it implements the experiment, and the reference implementation being compared.
-3. Include the exact relevant code in a fenced `python` block. Include enough surrounding context to understand the computation. A complete changed function, class, or coherent code block may be necessary; a link or brief paraphrase alone does not satisfy this requirement.
-4. For modified behavior, describe the previous behavior or include a concise before/after excerpt or verified diff when it helps explain the change. Use fenced `diff` blocks only for an actual verified comparison.
-5. Link to the implementation used for the retained experiment, using a known commit or executed notebook snapshot where available. Do not assume that current notebook code is identical to historical executed code.
+1. Explain the changed behavior, its purpose, and the reference behavior where applicable.
+2. Present a short fenced `text` block labeled **Pseudocode**. Preserve scientifically important details such as normalization, ordering, masking, tie handling, and label boundaries.
+3. Identify the actual notebook filename, numbered step and heading, and cell ID or function name. For shared modules, identify the file and function or class. Include useful variable names when the implementation is inline.
+4. Link to the implementation. Use a verified commit-specific link or retained executed snapshot where available. Otherwise identify the current source clearly; do not invent a commit or imply that current code is identical to the historical run.
 
-Cover material changes to preprocessing, model architecture, loss calculation, representation handling, aggregation, answer scoring, and evaluation logic when they implement the experimental condition. Include changes made in shared modules invoked by the notebook, not only the notebook call site.
+For example:
 
-Omit unrelated setup, installation, authentication, boilerplate, and unchanged utility code. Preserve code accurately; do not invent missing code, fabricate a historical diff, or silently simplify executable logic. Mark omitted portions explicitly outside an excerpt or with clearly identified omission comments. If the retained implementation or prior version is unavailable, identify the evidence gap rather than claiming that a reconstructed excerpt is exact.
+**Pseudocode:**
 
-For configuration-only or artifact-reuse conditions, keep the heading and briefly state that the existing implementation was reused without code changes, identifying the reused notebook path and applicable source condition. For E000 or another reference condition with no earlier comparison, identify it as the baseline implementation and include the core experiment-defining code without inventing a predecessor.
+```text
+For each question:
+    Encode and normalize the question using frozen CLIP.
+    Score its video's normalized segments against the question.
+    Select the highest-scoring segment using deterministic tie handling.
+    Use that segment for all five answer candidates.
+```
+
+Pair this explanation with the applicable Notebook 27 step and cell references.
+
+Include a short exact executable snippet only when an implementation detail is necessary to understand the condition and pseudocode would obscure it. Label executable snippets separately and use a fenced `python` block. Use a fenced `diff` block only for a verified historical comparison. Pseudocode is an explanation, not runnable code or proof of a historical edit.
+
+Cover material changes to preprocessing, architecture, loss calculation, representation handling, aggregation, scoring, or evaluation, including changes in shared modules invoked by a notebook. Omit unrelated setup, installation, authentication, boilerplate, and unchanged utilities. Do not invent missing implementation or hide an evidence gap behind plausible pseudocode.
+
+For configuration-only or artifact-reuse conditions, retain the heading and state briefly that the existing implementation was reused without code changes; identify its notebook location and source condition. For a baseline without a predecessor, summarize the core baseline implementation without inventing a prior version.
 
 ## Results
 
@@ -116,7 +130,11 @@ CLIP-relative performance = experiment accuracy / matching E000 accuracy × 100
 
 Use E000 supervised accuracy as the denominator for validation-selected supervised methods, and E000 parameter-free cosine accuracy for parameter-free methods. Label the index **CLIP-relative performance**, not accuracy. Do not compare indices across families as though they share a denominator. If a metric or normalized index is inapplicable or unsupported, say so rather than inventing a value. Reserve chance-adjusted CLIP-relative scores for `Results_and_Insights.md`.
 
-**Uncertainty and comparisons.** Label primary confirmatory, secondary, exploratory, and descriptive evidence. Report supported absolute paired differences, confidence intervals, video-cluster-aware p-values, and the applicable multiple-comparison adjustment. State the difference direction and units, distinguishing percentage points from relative percentages. Base inference on absolute paired outcomes, not normalized display indices. Do not add undocumented statistical tests or describe nonsignificance as proof of equivalence.
+**Comparisons and statistical detail.** Keep individual experiment results accessible: report headline accuracy, correct/total counts where available, changes from the reference in percentage points, and plain-language findings. For example, use a compact comparison table with Evaluation, Accuracy Change from Reference, and Finding columns. Explain briefly that the comparison evaluates the same questions and accounts for questions sharing a video when that matches the retained analysis.
+
+Keep confidence-interval columns, numerical p-values, permutation-test details, and multiple-comparison corrections in [Results and Insights](Results_and_Insights.md). That page must explain each statistical method before presenting its numerical values. Link to the relevant detailed analysis rather than repeating technical tables on each experiment page. This division changes presentation, not the retained evidence or analysis.
+
+Identify primary, secondary, exploratory, and descriptive comparisons where relevant, using familiar language. Say whether the evidence supports an improvement or decline; do not describe lack of statistical significance as proof of equivalence or as the probability that a result occurred by chance. Base inference on paired outcomes rather than normalized display indices. Do not add undocumented statistical tests.
 
 Include concise result tables or figures when useful. Individual pages retain the evidence needed for their conclusions; [Results and Insights](Results_and_Insights.md) owns the consolidated comparison matrix and broader diagnostics.
 
