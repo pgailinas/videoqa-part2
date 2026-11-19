@@ -1,5 +1,5 @@
-title: Teacher-Guided Spatio-Temporal Autoencoder Learning for Unlabeled Video
-description: ECE 551 Part 2 research on teacher-guided semantic and spatio-temporal video representation learning.
+title: Learning and Evaluating Representations for VideoQA
+description: ECE 551 Part 2 research on learning and evaluating representations for VideoQA, including teacher–student alignment, temporal modeling, and question-conditioned attention.
 
 remote_theme: just-the-docs/just-the-docs@v0.12.0
 

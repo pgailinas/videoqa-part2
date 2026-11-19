@@ -2,12 +2,28 @@
 title: Notebooks
 nav_order: 20
 has_children: true
-has_toc: true
+has_toc: false
 ---
 
 # Notebooks
 
 Notebooks 21–28 implement the complete Part 2 workflow. Their description pages document stable behavior, inputs, outputs, validation gates, artifact contracts, and downstream consumers. Experiment-specific findings remain on the experiment pages and in [Results and Insights](Results_and_Insights.md).
+
+## Workflow Overview
+
+<a href="images/overview/overview_pipeline.png">
+  <img src="images/overview/overview_pipeline.png" width="1000" alt="Part 2 notebook workflow showing external NExT-QA inputs, shared CLIP artifacts, student training and evaluation, derived representation reuse, and read-only result analysis">
+</a>
+
+Select the diagram to view it at full size.
+
+Dashed arrows represent external NExT-QA inputs, dotted arrows represent internal artifact dependencies, and solid arrows represent notebook execution paths. Notebook 21 generates shared text representations independently of the video preparation path in Notebooks 22–23.
+
+The baseline consumes frozen CLIP representations directly in Notebook 27. Student workflows train and select a model in Notebook 24, generate verified representations in Notebook 25, and use Notebook 26 for semantic evaluation where applicable. Derived conditions reuse verified source representations rather than repeating upstream training. Notebook 28 reads eligible results and presents comparisons without writing artifacts or updating experiment lifecycle state.
+
+Annotation inputs do not authorize answer-label supervision of the student encoder. Student training and checkpoint selection use representation-training validation criteria; NExT-QA training labels supervise downstream answer models in Notebook 27, and held-out predictions are frozen before test labels are joined.
+
+## Notebook Directory
 
 | Notebook | Role |
 |---|---|
@@ -20,11 +36,16 @@ Notebooks 21–28 implement the complete Part 2 workflow. Their description page
 | [27 — Representation VideoQA](27_Representation_VideoQA.md) | Train downstream methods and produce frozen held-out predictions. |
 | [28 — Analyze Results](28_Analyze_Results.md) | Perform read-only, video-clustered cross-experiment analysis. |
 
-The principal workflow paths are:
+## Execution Paths
 
-```text
-Frozen CLIP:       21 + (22 → 23) → 27 → 28
-Derived latent:    21 + (22 → 23 → 24 → 25) → 27 → 28
-Student semantic:  21 + (22 → 23 → 24 → 25 → 26) → 27 → 28
-Derived attention: 21 + verified source representations → 27 → 28
-```
+| Path | Shared preparation | Student or source artifacts | Evaluation |
+|---|---|---|---|
+| Frozen CLIP | Notebook 21 and Notebooks 22–23 | Shared frozen-CLIP representations; no student training | Notebook 27, then Notebook 28 |
+| Derived latent | Notebook 21 and compatible shared video artifacts | Verified source Notebook 25 latent representations, produced by the source Notebook 24–25 workflow | Notebook 27, then Notebook 28 |
+| Student semantic | Notebook 21 and Notebooks 22–23 | Notebook 24 model selection, Notebook 25 representation generation, and Notebook 26 semantic evaluation | Notebook 27, then Notebook 28 |
+| Derived attention | Notebook 21 and compatible shared artifacts | Verified ordered E003 segment representations and source lineage; E009 reuses them without retraining the encoder | Notebook 27 attention and answer-model training, then Notebook 28 |
+
+These paths describe dependencies, not a requirement to rerun upstream notebooks for every experiment. Compatible experiments reuse validated shared sets and immutable source artifacts. Notebook 28 also reads Notebook 26 semantic results where applicable.
+
+See [Experiments](Experiments.md) for the scientific questions, completed branch decisions, and evidence boundaries, and [Project Directory Structure](Project_Directory_Structure.md) for artifact locations and promotion rules.
+
