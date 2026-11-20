@@ -36,34 +36,30 @@ E008 replaces E003's frame-wise encoder and decoder with a clip-wise Conv3D auto
 | Student input | Eight ordered RGB frames, each 128 × 128 | Same | Retain the Notebook 23 frame pairing |
 | Segment latent / semantic output | 256 / normalized 512 dimensions | Same | Retain the downstream representation dimensions |
 | Training objective | Reconstruction plus frozen-CLIP semantic distillation | Same | Retain the teacher-guided objective |
+| Checkpoint-selection rule | Minimum validation total loss | Validation candidate discrimination | Selection also differs and limits architecture-only attribution |
 | Video aggregation | Arithmetic mean of segments; normalize semantic mean | Same | Retain the video-level interface |
 | Held-out parameter-free scorer | Cosine similarity | Same | Primary representation comparison |
 | Retained supervised scorer | Interaction scorer | Fusion MLP | Compare complete evaluated systems; scorer differences limit attribution |
 
-Architecture selection is in Notebook 24, Step 0, **Configure Training Execution**; architecture-dependent settings are resolved in Step 3, **Define Teacher-Student Training Configuration**. The current uploaded notebook uses development defaults of 100 training and 100 validation videos, with persistent writes disabled. Those defaults are not the scope of the completed full E008 run described below.
+Architecture selection is in Notebook 24, Step 0, **Configure Training Execution**; architecture-dependent settings are resolved in Step 3, **Define Teacher-Student Training Configuration**. 
 
-**Data, training, and selection.** The completed run used 30,157 segments from 3,870 training videos and 4,196 segments from 570 validation videos. It reused Notebook 22 segment metadata and Notebook 23 frozen-CLIP targets, loading the exact ordered frame indices recorded for each teacher target. Notebook 21 supplies the shared question-answer text representations used in validation checkpoint selection.
+**Data, training, and selection.** Training uses 30,157 segments from 3,870 training videos and 4,196 segments from 570 validation videos. It reused Notebook 22 segment metadata and Notebook 23 frozen-CLIP targets, loading the exact ordered frame indices recorded for each teacher target. Notebook 21 supplies the shared question-answer text representations used in validation checkpoint selection.
 
 Only student parameters are optimized, using reconstruction mean squared error and cosine-distance alignment with the frozen teacher targets. Training labels do not supervise the student optimization. Validation answer labels select the checkpoint: highest candidate top-1 accuracy, then mean reciprocal rank, then correct-answer margin, with the earlier epoch resolving any remaining tie. Twenty epoch checkpoints were retained. Test records are excluded from optimization and checkpoint selection.
 
 Notebook 25 restores the selected E008 checkpoint, freezes the model, and generates segment and video representations across all splits. The Conv3D path has no independent frame-latent archive. Although each segment encoder is sensitive to frame order, the subsequent arithmetic mean over segments remains insensitive to segment order.
 
-Notebook 26 restricts semantic diagnostics to validation data. Notebook 27 evaluates held-out VideoQA, with test predictions fixed before scoring against test answers; Notebook 28 provides cross-experiment analysis. The parameter-free comparison isolates the representation architecture more directly than the supervised comparison, where the answer scorers differ.
+Notebook 26 restricts semantic diagnostics to validation data. Notebook 27 evaluates held-out VideoQA, with test predictions fixed before scoring against test answers; Notebook 28 provides cross-experiment analysis. The parameter-free comparison holds the answer-scoring rule fixed, but the student architecture and checkpoint-selection rule both differ. The supervised comparison additionally uses different answer scorers. Neither comparison isolates Conv3D architecture alone.
 
 See [Notebook 24](24_Train_Teacher-Student_Autoencoder.md), [Notebook 25](25_Validate_Student_Representations.md), [Notebook 26](26_Semantic_Recognition_Evaluation.md), [Notebook 27](27_Representation_VideoQA.md), and [Notebook 28](28_Analyze_Results.md) for processing and reproducibility details. Model-source, architecture, fingerprint, and checksum checks preserve the connection between the selected training artifact and its generated representations.
 
-**Validation.** The existing E008 execution account reports that:
+**Evaluation integrity.** Checks cover exact teacher-student frame pairing, split isolation, model compatibility, finite normalized semantic outputs, and video-aggregation consistency. Representation generation covers 41,231 segments and 5,440 videos. Validation diagnostics cover 570 videos and 4,996 questions; held-out evaluation contains 8,564 predictions.
 
-- Notebook 24 passed all 15 final gates, including teacher-student pairing, split isolation, checkpoint compatibility, selected-model reload, and verification of 18 persisted artifacts.
-- Notebook 25 verified the model source and architecture, complete coverage of 41,231 segments and 5,440 videos, finite normalized semantic outputs, and recomputed video aggregation. Seven artifacts were persisted and checksum-verified.
-- Notebook 26 aligned 570 validation videos and 4,996 questions with five candidates each, excluded test records, verified seven artifacts, and passed its completion gates.
-- Notebook 27 produced one valid frozen prediction for each of 8,564 held-out questions.
-
-Mixed-precision training skipped some updates when scaled gradients were nonfinite and reduced the gradient scale. The reported run completed with finite selected-model metrics and passed its completion gates; this behavior remains relevant when interpreting training stability.
+Mixed-precision training skipped some updates when scaled gradients were nonfinite and reduced the gradient scale. Selected-model metrics remained finite. This training-stability limitation is relevant when interpreting the result.
 
 ## Code Changes
 
-The following **pseudocode** summarizes the experiment-defining implementation. References identify the current uploaded Notebook 24 and Notebook 25 code, rather than a verified historical diff. These uploads have no executed outputs; the measurements below are retained from the existing E008 page.
+The following **pseudocode** summarizes the Conv3D architecture and its representation-generation interface.
 
 **Joint clip encoding and reconstruction.** The Conv2D reference averages independently encoded frame latents. E008 instead learns one latent directly from the ordered clip.
 
@@ -117,32 +113,15 @@ CLIP-relative performance is accuracy divided by the matching [E000 baseline](E0
 
 | Comparison with E003 | Accuracy change | Finding |
 |---|---:|---|
-| Parameter-free cosine — primary comparison | +0.18 percentage points | The evidence does not support an improvement from the Conv3D representation. |
+| Parameter-free cosine — primary comparison | +0.18 percentage points | The evidence does not support an improvement for the tested Conv3D condition; checkpoint selection also differs. |
 | Supervised system — descriptive comparison | −3.50 percentage points | E008 scored 33.92% versus E003's 37.42%; different answer scorers prevent attributing the decline to Conv3D alone. |
 
 The primary analysis compares correctness on the same 8,564 questions and accounts for questions sharing one of the 1,000 videos. The small observed difference does not establish that the representations are equivalent. Detailed uncertainty estimates, statistical tests, and cross-experiment comparisons belong in [Results and Insights](Results_and_Insights.md).
 
-**Training and validation evidence.** These measurements describe model selection, reconstruction, and teacher agreement; they are separate from held-out test accuracy.
-
-| Measure | Reported result |
-|---|---:|
-| Trainable parameters | 18,331,459 |
-| Selected checkpoint | Epoch 11 |
-| Validation selection accuracy | 26.10% |
-| Validation selection mean reciprocal rank | 0.5068 |
-| Selected-model reconstruction mean squared error | 0.02895 |
-| Selected-model segment teacher cosine similarity | 0.7610 |
-| Validation video teacher cosine similarity | 0.8206 |
-| Notebook 26 validation candidate accuracy | 26.08% |
-| Matching CLIP validation candidate accuracy | 44.16% |
-| Validation candidate accuracy relative to matching CLIP | 59.1% |
-
-Mean reciprocal rank summarizes how highly the correct answer is ranked; higher is better. Reconstruction error measures how closely the decoded frames match the inputs; lower is better. Teacher cosine similarity measures embedding agreement with CLIP; higher indicates closer alignment. Neither reconstruction nor teacher agreement establishes that the representation answers questions correctly.
-
-The 59.1% validation ratio uses Notebook 26's matching CLIP benchmark. It has a different dataset and denominator from the held-out E000-based indices above.
+**Training and validation.** Training retained 20 epoch checkpoints and selected epoch 11 using validation candidate accuracy. Reconstruction and teacher-agreement diagnostics describe learning behavior but do not establish improved VideoQA performance. Detailed diagnostics are reported in [Results and Insights](Results_and_Insights.md).
 
 **Interpretation.** E008 implemented and validated an order-sensitive segment encoder, but did not meet its objective of improving the student representation under the primary parameter-free comparison. Its supervised system also remained below E003 and the supervised CLIP baseline, subject to the scorer limitation.
 
 This result does not establish that temporal order is irrelevant. It shows that the tested Conv3D autoencoder and reconstruction-plus-distillation objective did not turn local order sensitivity into better held-out VideoQA. Video-level mean pooling still removes segment order, and the evidence does not establish how the outcome would vary across repeated training runs.
 
-E008 therefore contributes a negative result for this tested local spatiotemporal encoder. Together with [E007's segmentation investigation](E007_CLIPThreeSecondSegments.md), it motivated the question-conditioned selection over ordered segment sequences investigated in [E009](E009_QuestionConditionedTemporalAttention.md). E009 and the E000–E009 program are complete; this relationship describes the completed research path.
+The result applies to the tested architecture, objective, and selection protocol. A comparison using the same checkpoint-selection rule for Conv2D and Conv3D, with repeated training runs, could better isolate the effect of the architecture. E008 does not establish that local temporal encoding is ineffective in general.

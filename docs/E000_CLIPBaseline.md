@@ -93,7 +93,7 @@ Implementation: `27_Representation_VideoQA.ipynb`, Step 9, **Train Learned Metho
 
 | Evaluation | Correct / total | Accuracy | CLIP-relative performance |
 |---|---:|---:|---:|
-| Parameter-free cosine | — | 42.18% | 100.0% |
+| Parameter-free cosine | 3,612 / 8,564 | 42.18% | 100.0% |
 | Validation-selected supervised interaction | 4,004 / 8,564 | **46.75%** | 100.0% |
 
 Both methods evaluate 8,564 questions from 1,000 videos.

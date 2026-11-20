@@ -30,7 +30,7 @@ E009 reuses E003's `student_segment_semantic_representations.csv` from Notebook 
 
 | Setting | E003 reference | E009 | Purpose |
 |---|---|---|---|
-| Source representation learner | E003 student | Same frozen student | Hold segment representations fixed |
+| Source representation learner | E001-trained student, epoch 2 selected by E003 | Same frozen student | Hold segment representations fixed |
 | Input to answer model | One mean-pooled video vector | Ordered segment-semantic sequence | Preserve individual segments |
 | Segment duration | Six seconds, `set_001` | Same | Hold temporal sampling fixed |
 | Text input | CLIP question-answer embeddings | Same | Retain candidate inputs |

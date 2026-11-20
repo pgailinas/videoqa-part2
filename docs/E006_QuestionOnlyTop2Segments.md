@@ -11,7 +11,7 @@ has_toc: true
 |---|---|
 | Experiment | `E006_QuestionOnlyTop2Segments` |
 | Reference condition | [E005 — Question-Only Maximum Segment](E005_QuestionOnlyMaxSegment.md); [E000 — Frozen CLIP Baseline](E000_CLIPBaseline.md) provides the whole-video benchmark |
-| Representation | Mean of the two question-ranked frozen-CLIP segment embeddings, normalized to 512 dimensions |
+| Representation | Mean of the two question-ranked frozen-CLIP segment embeddings, L2-normalized, 512-dimensional |
 | Notebooks Used | 27 — question-conditioned aggregation and VideoQA evaluation; 28 — comparison and analysis |
 
 ## Purpose
@@ -62,7 +62,8 @@ For each question:
     Load and normalize the source video's segment embeddings.
     Rank segments by cosine similarity to the question.
     Resolve equal scores using stable segment-index and segment-ID order.
-    Select the two highest-ranked segments. If the video has only one segment, select that segment.
+    Select the two highest-ranked segments.
+    If the video has only one segment, select that segment.
     Average the selected normalized embeddings and normalize the mean.
     Use this same video vector for all five question-answer candidates.
 Score candidates directly by cosine similarity or with the trained answer model.

@@ -83,7 +83,7 @@ For each relevant change:
 
 1. Explain the changed behavior, its purpose, and the reference behavior where applicable.
 2. Present a short fenced `text` block labeled **Pseudocode**. Preserve scientifically important details such as normalization, ordering, masking, tie handling, and label boundaries.
-3. Identify the actual notebook filename, numbered step and heading, and cell ID or function name. For shared modules, identify the file and function or class. Include useful variable names when the implementation is inline.
+3. Identify the actual notebook filename, numbered step and heading, and a relevant function, class, or variable name. For shared modules, identify the file and function or class. Include useful variable names when the implementation is inline.
 4. Link to the implementation. Use a verified commit-specific link or retained executed snapshot where available. Otherwise identify the current source clearly; do not invent a commit or imply that current code is identical to the historical run.
 
 For example:
@@ -98,7 +98,7 @@ For each question:
     Use that segment for all five answer candidates.
 ```
 
-Pair this explanation with the applicable Notebook 27 step and cell references.
+Pair this explanation with readable notebook step and function references. Omit opaque cell IDs.
 
 Include a short exact executable snippet only when an implementation detail is necessary to understand the condition and pseudocode would obscure it. Label executable snippets separately and use a fenced `python` block. Use a fenced `diff` block only for a verified historical comparison. Pseudocode is an explanation, not runnable code or proof of a historical edit.
 
@@ -146,5 +146,10 @@ Distinguish representation quality, teacher imitation, reconstruction quality, a
 
 State limitations that affect attribution or generalization, including different retained answer scorers, changed factors, and available evidence about training variability. Preserve the boundary between original expectations and observed outcomes.
 
-Close with the experiment's contribution and documented branch decision: establishing a reference, motivating a supported follow-up, clarifying a parallel question, or concluding a tested branch. Do not infer that a negative result rules out all versions of a broader approach.
+Close with the experiment's scientific contribution and limitations. Keep interpretation focused on this experiment; reserve detailed cross-experiment synthesis for Results and Insights. A short, conditional description of a comparison that could resolve an open question is appropriate, without implying queued work or citing another experiment's finalized outcome. Do not infer that a negative result rules out all versions of a broader approach.
 
+
+
+**Final-document presentation.** Describe methods and findings directly. Omit references to supplied pages, uploads, editing history, historical diffs, checked-in development defaults, and documentation-update execution. Keep workflow status, promotion, persistence inventories, and lifecycle completion on notebook or artifact records. Retain scientific safeguards such as split isolation, prediction freezing, normalization, and source identity.
+
+Use concise training and validation summaries on individual experiment pages. Detailed diagnostic tables and metric explanations belong in Results and Insights. Preserve the distinction between student checkpoint selection and downstream answer-model selection. Document different checkpoint-selection rules as an attribution limitation when comparing architectures.
