@@ -20,7 +20,7 @@ The external Part 1 dataset archive is `PERSISTENT_ROOT/VideoQA_Project/NExT-QA/
 
 ## GitHub Repository Structure
 
-The GitHub repository is authoritative for implementation and documentation. Its top-level layout is summarized in the repository [README](https://github.com/pgailinas/videoqa-part2/blob/main/README.md).
+The GitHub repository is authoritative for implementation and documentation. The tables below describe its layout and storage roles; the [project home](index.md) introduces the research and documentation.
 
 | Directory | Purpose |
 |---|---|
