@@ -7,101 +7,98 @@ has_toc: true
 
 # E009 — Question-Conditioned Temporal Attention
 
-## Research Problem
+| Field | Value |
+|---|---|
+| Experiment | `E009_QuestionConditionedTemporalAttention` |
+| Reference condition | [E003 — Total-Loss Selection](E003_TotalLossSelection.md) |
+| Representation | E003's frozen 512-dimensional segment-semantic embeddings, retained as an ordered sequence |
+| Notebooks Used | 25 — reused E003 segment representations; 27 — attention-model training and VideoQA evaluation; 28 — comparison and analysis |
 
-E003's student semantic representation reached 37.42% supervised held-out VideoQA accuracy when its segment vectors were reduced to one video vector by arithmetic mean pooling. Fixed aggregation may conceal question-relevant temporal evidence even when the segment representations contain useful information.
+## Purpose
 
-## Hypothesis
+**E003 averages its segment embeddings into one video vector; E009 keeps those same embeddings as a sequence and learns how to weight them for each question–answer candidate.** Fixed averaging may conceal relevant evidence even when individual segments contain useful information.
 
-Candidate-conditioned soft attention over the complete ordered E003 segment sequence will improve held-out supervised VideoQA relative to E003's fixed aggregation.
+**Research question:** Does learned attention over E003's ordered segment representations improve supervised VideoQA compared with whole-video mean pooling and interaction scoring?
 
-The prespecified primary success criterion required both a positive E009-minus-E003 test-accuracy difference and a video-clustered paired confidence interval entirely above zero.
+The hypothesis was that candidate-conditioned attention would expose useful temporal evidence lost during fixed aggregation. The primary success criterion required higher test accuracy than E003 and a paired confidence interval for the improvement entirely above zero, accounting for questions that share a video.
 
-## Controlled Change
+## Design
 
-E009 retains E003's frozen Notebook 25 segment-semantic representations, six-second `set_001` segmentation, CLIP question-answer inputs, NExT-QA splits, and held-out protocol. It replaces fixed whole-video aggregation and the earlier answer scorer with learned candidate-specific temporal attention.
+E009 reuses E003's `student_segment_semantic_representations.csv` from Notebook 25. The source student, its weights, and the stored segment values remain frozen. The six-second `set_001` segmentation, shared CLIP question-answer inputs, dataset splits, and held-out protocol are unchanged.
 
-Because the downstream scorer also changes, E009 tests the complete temporal-attention interface rather than isolating attention pooling independently from every scoring-model choice.
+**Configuration and controls.**
 
-## Method
+| Setting | E003 reference | E009 | Purpose |
+|---|---|---|---|
+| Source representation learner | E003 student | Same frozen student | Hold segment representations fixed |
+| Input to answer model | One mean-pooled video vector | Ordered segment-semantic sequence | Preserve individual segments |
+| Segment duration | Six seconds, `set_001` | Same | Hold temporal sampling fixed |
+| Text input | CLIP question-answer embeddings | Same | Retain candidate inputs |
+| Aggregation | Whole-video arithmetic mean | `question_answer_temporal_attention` | Learn candidate-specific evidence weighting |
+| Answer scorer | Interaction | Temporal-attention model | Score the candidate-conditioned representation |
+| Position information | Removed by mean pooling | Sinusoidal positional encodings | Make segment position available |
+| Parameter-free cosine | Applicable | Not part of this condition | Evaluate the specified learned interface |
 
-- E003's representation learner and stored segment values remain frozen.
-- Segments are ordered by `segment_index` and retain their identifiers and sampled-frame provenance.
-- Deterministic sinusoidal positional encodings make sequence position available to the scorer.
-- Each of the five question-answer candidate embeddings queries every valid video segment through multi-head cross-attention.
-- Variable-length videos are padded only within a batch, and a key-padding mask excludes padded positions.
-- Training uses only NExT-QA training labels; validation accuracy selects the retained model; test predictions are frozen before labels are joined.
+Although the canonical experiment name says “question-conditioned,” the attention query includes both the question and an answer candidate. Each of the five candidates can therefore assign different weights to the video segments. This differs from question-only selection, which supplies the same selected video evidence to every candidate.
 
-The retained configuration used one attention layer, four heads, a 256-dimensional hidden representation, a 512-dimensional feed-forward layer, 0.20 dropout, and ten training epochs.
+**Attention architecture.** Segments are ordered by `segment_index`, projected into a 256-dimensional hidden space, and combined with deterministic sinusoidal positional encodings. Each candidate embedding is projected into the same hidden space and queries all valid segments through one cross-attention block with four heads. The block includes residual connections, normalization, and a 512-dimensional feed-forward component. The scoring head combines the initial candidate query, the attention-updated query, their elementwise product, and their absolute difference.
 
-## Implementation
+Videos retain their variable sequence lengths. Batches are padded to their longest sequence, and a padding mask excludes the added positions from attention. Segment identifiers and sampled-frame provenance remain associated with the sequence.
 
-The attention block uses the candidate representation as the query and the ordered video segments as keys and values:
+**Training and evaluation.** Notebook 27 configures 10 epochs, batch size 128, learning rate 0.001, weight decay 0.00001, dropout 0.20, and random seed 42. Training uses Adam and five-choice cross-entropy loss. Only the downstream attention model is trained with NExT-QA training answers; the E003 representation learner is unchanged. Validation accuracy selects the retained model. E009 specifies one learned method rather than searching across multiple scorer families.
 
-```python
-attended, weights = self.attention(
-    query=query,
-    key=segments,
-    value=segments,
-    key_padding_mask=padding_mask,
-    need_weights=True,
-    average_attn_weights=True,
-)
+The evaluation uses 34,132 training, 4,996 validation, and 8,564 test questions. Test predictions are frozen before test answers are joined. No replacement cosine or mean-pooling result is introduced as an E009 parameter-free method. Notebooks 24–26 are not separately executed for E009 because it reuses E003's representations.
+
+The comparison with E003 changes both temporal aggregation and the answer scorer. It tests the complete attention-based system, rather than isolating attention or positional encoding as a single factor.
+
+**Evaluation integrity.** Source checks verify the E003 segment artifact and its checksum. Evaluation checks cover five candidates per question, contiguous segment ordering, finite values, split isolation, unique valid test predictions, and attention weights aligned with valid segment identifiers. Padded positions receive no attention, and evaluation attention weights normalize over valid segments. See [Notebook 27](27_Representation_VideoQA.md) for implementation and [Notebook 28](28_Analyze_Results.md) for comparative analysis.
+
+## Code Changes
+
+E009 replaces fixed video averaging with candidate-specific cross-attention over the frozen segment sequence.
+
+**Pseudocode:**
+
+```text
+For each video:
+    Load E003's frozen segment embeddings in segment-index order.
+Within each batch:
+    Pad video sequences and mark which positions contain real segments.
+    Project segment embeddings and add positional encodings.
+For each of the five question-answer candidates:
+    Project its CLIP embedding to form an attention query.
+    Attend to the video segments, excluding padded positions.
+    Update the query using attention and the feed-forward block.
+    Combine the initial and updated queries, their product,
+        and their absolute difference to compute an answer score.
+Train downstream parameters using training answers only.
+Select on validation accuracy, freeze the model, and predict test answers.
 ```
 
-See [Notebook 27](27_Representation_VideoQA.md) for training, masking, prediction, and artifact validation, and [Notebook 28](28_Analyze_Results.md) for the prespecified comparisons.
+Implementation: `27_Representation_VideoQA_E009.ipynb`, Step 4, **Align QA Records with Text and Video Representations**, aligns the ordered segment inputs. Step 7, **Build Grouped Five-Choice QA Samples**, constructs sequence-based samples. Step 9, **Train Learned Methods and Select on Validation**, implements `sinusoidal_position_encoding`, `TemporalCrossAttentionBlock`, `QuestionAnswerTemporalAttentionModel`, and `collate_grouped_samples` for batch padding and masks.
 
-## Validation
-
-The executed Notebook 27 passed all required gates, including:
-
-- verified E003 source manifest and exact Notebook 25 segment-artifact checksum;
-- complete 34,132 / 4,996 / 8,564 train, validation, and test question scopes;
-- complete five-candidate and temporal-sequence coverage;
-- contiguous segment ordering, finite values, and zero split overlap;
-- one unique in-range prediction for every test question;
-- test labels withheld until predictions were frozen;
-- finite attention normalized over valid segments only;
-- attention metadata aligned with segment identifiers and indices;
-- verified local artifacts, persistent copies, checksums, and lifecycle completion.
-
-The displayed parameter-free compatibility row was deliberately non-required. E009 defines only a learned temporal-attention interface and does not substitute cosine scoring or mean pooling.
+In `TemporalCrossAttentionBlock`, the candidate query attends to the segment keys and values using `key_padding_mask`. In `QuestionAnswerTemporalAttentionModel`, `segment_projection`, `query_projection`, and `score_head` implement the learned input and scoring transformations. Step 10, **Freeze the Selected Method and Generate Test Predictions**, records predictions and candidate attention diagnostics. See [Notebook 27](27_Representation_VideoQA.md).
 
 ## Results
 
-| Measure | Result |
-|---|---:|
-| Trainable downstream parameters | 1,053,441 |
-| Validation accuracy | 34.21% |
-| Correct test predictions | 3,144 / 8,564 |
-| Test accuracy | **36.71%** |
-| Video-clustered 95% interval | **35.62–37.84%** |
-| Supervised CLIP-relative performance | **78.5%** |
-| Rank among supervised experiment results | 6 of 10 |
+**Held-out VideoQA.**
 
-## Statistical Comparisons
+| Evaluation | Correct / total | Accuracy | CLIP-relative performance |
+|---|---:|---:|---:|
+| Supervised candidate-conditioned temporal attention | 3,144 / 8,564 | **36.71%** | 78.5% |
+| Parameter-free cosine | Not applicable | Not applicable | Not applicable |
 
-### Primary Comparison
+The downstream model has 1,053,441 trainable parameters and achieved 34.21% validation accuracy. Supervised CLIP-relative performance divides E009 accuracy by E000's supervised accuracy of 46.75% and expresses the ratio as a percentage. It is a comparative index, not another accuracy measurement.
 
-| Comparison | E009 difference | Cluster permutation p | Holm-adjusted p | Finding |
-|---|---:|---:|---:|---|
-| E009 minus E003 | −0.71 points | 0.2136 | 1.0000 | No supported improvement |
+| Comparison | E009 accuracy change | Finding |
+|---|---:|---|
+| Versus E003 — primary comparison | −0.71 percentage points | No reliable improvement was established. |
+| Versus E000 — CLIP benchmark | −10.04 percentage points | The analysis supports lower accuracy than the CLIP system. |
 
-### Secondary Comparisons
+The primary success criterion was not met. Paired analysis compares correctness on the same test questions and accounts for questions sharing one of the 1,000 test videos. Detailed uncertainty estimates, statistical tests, and additional comparisons belong in [Results and Insights](Results_and_Insights.md).
 
-| Comparison | E009 difference | Cluster permutation p | Holm-adjusted p | Finding |
-|---|---:|---:|---:|---|
-| E009 minus E000 | −10.04 points | 0.0002 | 0.0042 | E009 significantly lower |
-| E009 minus E006 | −9.86 points | 0.0002 | 0.0042 | E009 significantly lower |
+**Interpretation.** The tested attention model does not demonstrate improved use of E003's frozen segment representations. Its observed accuracy is slightly below the fixed-aggregation reference, although the comparison does not establish a reliable decline. This does not show that the source segments contain no useful temporal information.
 
-Notebook 28 used 1,000 video clusters, 2,000 bootstrap replicates, and 5,000 permutation replicates. Question-level McNemar values were retained only as descriptive diagnostics.
+Attention weights describe how the model weights its inputs; they do not verify that it found the true moments supporting an answer. Positional encoding makes order available but does not by itself demonstrate temporal reasoning. Because aggregation and scoring change together, the outcome cannot be attributed to attention alone.
 
-## Interpretation
-
-E009 was technically successful but did not satisfy its scientific performance criterion. The model learned finite, candidate-specific, normalized temporal weighting, yet its held-out accuracy was slightly below E003 and statistically indistinguishable from it under the prespecified cluster-aware comparison.
-
-The result does not show that E003 contains no temporal information. It shows that this specific downstream candidate-conditioned attention design did not unlock a measurable improvement from the frozen E003 segment representations. Attention weights indicate model weighting and must not be interpreted as verified temporal localization.
-
-## Contribution to the Research Program
-
-E009 closes the final planned temporal-attention branch with a valid negative result. Together with E007 and E008, it indicates that denser segmentation, the tested Conv3D student, and the tested downstream attention mechanism did not close the remaining frozen-CLIP performance gap.
+A separate comparison that holds the scoring architecture fixed while varying mean pooling, attention, and positional information could help distinguish the contribution of each mechanism. E009 establishes the result for this specific candidate-conditioned attention design, without demonstrating that it closes the student-to-CLIP performance gap.
