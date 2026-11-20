@@ -11,7 +11,7 @@ This page brings together the experiment directory, research paths, completed br
 
 Experiments are grouped in the reading order used by the [research narrative](index.md), rather than by identifier order. Their original identifiers and canonical names remain unchanged. These groups describe related scientific questions, not a single sequence of dependent experiments.
 
-Each linked experiment page documents its motivation, hypothesis, approach, controlled comparisons, validation evidence, results, and interpretation, with links to the relevant implementation descriptions. The [project home](index.md) presents the overall research narrative and unresolved questions; [Results and Insights](Results_and_Insights.md) owns consolidated numerical findings, uncertainty, and statistical comparisons. This page records the questions investigated, why each branch concluded, and the limits of those decisions.
+Each linked experiment page uses Purpose, Design, Code Changes, and Results to explain the scientific condition, its implementation changes, and its interpretation, with links to the relevant notebook descriptions. The [project home](index.md) presents the overall research narrative and unresolved questions; [Results and Insights](Results_and_Insights.md) owns consolidated numerical findings, uncertainty, and statistical comparisons. This page records the questions investigated, why each branch concluded, and the limits of those decisions.
 
 ## Experiment Relationships
 
@@ -82,10 +82,10 @@ This branch tests segment selection and sampling using frozen CLIP representatio
 
 | Research question | Experiments | Completed branch decision and evidence boundary |
 |---|---|---|
-| Does hard question-only selection improve whole-video averaging? | [E005 — Maximum Segment](E005_QuestionOnlyMaxSegment.md), [E006 — Top-2 Segments](E006_QuestionOnlyTop2Segments.md), compared with [E000](E000_CLIPBaseline.md) | E005's supervised point estimate suggested a loss of useful context. E006 retained a second segment and recovered most of that descriptive deficit. Neither condition established an improvement over whole-video averaging; the tested hard-selection branch concluded. |
-| Does finer fixed sampling preserve more useful evidence? | [E007 — Three-Second Segments](E007_CLIPThreeSecondSegments.md), compared with [E000](E000_CLIPBaseline.md) | Three-second segmentation did not establish an improvement over the six-second reference. The continuation gate for matched three-second student training was not satisfied, and the fixed-sampling branch concluded. |
+| Does hard question-only selection improve whole-video averaging? | [E005 — Maximum Segment](E005_QuestionOnlyMaxSegment.md), [E006 — Top-2 Segments](E006_QuestionOnlyTop2Segments.md), compared with [E000](E000_CLIPBaseline.md) | E005 had a lower supervised point estimate than whole-video averaging; E006 retained a second segment and recovered most of that descriptive deficit. These observations do not establish that context loss caused the difference. Neither condition established an improvement over whole-video averaging. |
+| Does finer fixed sampling preserve more useful evidence? | [E007 — Three-Second Segments](E007_CLIPThreeSecondSegments.md), compared with [E000](E000_CLIPBaseline.md) | Three-second segmentation did not establish an improvement over the six-second reference under whole-video averaging. Each segment still contributes eight sampled frames, so both segment density and frame-sampling density change. This does not isolate duration independently of sampling density. |
 
-**Decision:** Preserve the near-baseline frozen-CLIP results as evidence about the tested aggregation and sampling choices. They do not resolve the student representation gap or establish that temporal resolution is irrelevant under other mechanisms.
+**Decision:** Preserve the near-baseline frozen-CLIP results as evidence about the tested aggregation and sampling choices. They do not establish equivalence with E000, resolve the student representation gap, or show that temporal resolution is irrelevant under other mechanisms.
 
 ## Testing Learned Temporal Mechanisms
 
@@ -98,8 +98,8 @@ Two complementary investigations examine where temporal information could enter 
 
 | Research question | Experiments | Completed branch decision and evidence boundary |
 |---|---|---|
-| Does order-sensitive clip encoding improve student representations? | [E008 — Conv3D Autoencoder](E008_Conv3DAutoencoder.md), compared with [E003](E003_TotalLossSelection.md) | The clip-wise encoder did not improve the prespecified parameter-free comparison. The supervised systems also used different retained scorers, so their difference does not isolate encoder architecture. The tested Conv3D branch concluded. |
-| Does learned temporal attention improve use of frozen student segments? | [E009 — Temporal Attention](E009_QuestionConditionedTemporalAttention.md), compared with [E003](E003_TotalLossSelection.md) | Candidate-conditioned attention did not satisfy its primary improvement criterion. Because aggregation and the answer scorer both changed, this evaluates the complete attention interface. The tested attention branch concluded. |
+| Does order-sensitive clip encoding improve student representations? | [E008 — Conv3D Autoencoder](E008_Conv3DAutoencoder.md), compared with [E003](E003_TotalLossSelection.md) | The tested Conv3D condition did not establish a parameter-free improvement. Architecture and checkpoint selection both differ: E008 selects by validation candidate discrimination, while E003 selects by minimum validation total loss. The supervised systems additionally use different retained answer scorers. Neither comparison isolates encoder architecture alone. |
+| Does learned temporal attention improve use of frozen student segments? | [E009 — Temporal Attention](E009_QuestionConditionedTemporalAttention.md), compared with [E003](E003_TotalLossSelection.md) | Candidate-conditioned attention did not satisfy its primary improvement criterion. Because aggregation and the answer scorer both changed, this evaluates the complete attention interface. Attention weights are model diagnostics rather than verified temporal localization. |
 
-**Decision:** Retain both as valid negative results for their specific mechanisms. E008 and E009 do not establish that temporal order is unimportant, and attention weights do not constitute verified temporal localization.
+**Decision:** Retain both as evidence that the tested conditions did not establish the intended improvements. These findings do not show that temporal order is unimportant or rule out other temporal models. Video-clustered uncertainty describes variation across test videos; it does not establish robustness across repeated training runs.
 

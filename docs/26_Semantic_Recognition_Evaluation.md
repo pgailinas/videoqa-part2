@@ -38,7 +38,7 @@ These diagnostics characterize one experiment and determine whether its student 
 
 Notebook 26 consumes existing representation artifacts. It does not decode videos, reconstruct frames, execute the student model, or update model parameters.
 
-### Relationship to Earlier Notebooks
+### 2.1 Relationship to Earlier Notebooks
 
 * **Notebook 21** supplies standardized CLIP question-answer text representations.
 * **Notebook 22** defines the segment inventory used by the video pipelines.
@@ -48,13 +48,13 @@ Notebook 26 consumes existing representation artifacts. It does not decode video
 
 Notebook 26 evaluates the promoted outputs of these notebooks without changing them.
 
-### Evaluation Boundary
+### 2.2 Evaluation Boundary
 
 The primary evaluation split is `val`. Test-split semantic diagnostics are intentionally withheld so that Notebook 27 can perform the formal downstream VideoQA evaluation without using test results for representation selection.
 
 Development mode selects a deterministic validation-video subset for rapid verification. Full mode evaluates the complete validation inventory.
 
-### Evidence Boundary
+### 2.3 Evidence Boundary
 
 Notebook 26 measures how closely the selected experiment's student representation imitates the fixed CLIP video benchmark and preserves useful structure from the CLIP space. The paired benchmark diagnostics are computed within one experiment and should not be interpreted as a contest between experiments or as evidence that a particular training choice caused an improvement.
 
@@ -79,7 +79,7 @@ Step 0 contains only run-specific controls. Stable paths, artifact names, dimens
 
 Stable evaluation settings—including the validation split, geometry-neighborhood sizes, retrieval cutoffs, dimensions, schemas, tolerances, filenames, and path conventions—are defined centrally in `videoqa_part2_config.py`.
 
-### Representation Interfaces
+### 3.1 Representation Interfaces
 
 | Label | Representation | Dimension | Role |
 |---|---|---:|---|
@@ -89,7 +89,7 @@ Stable evaluation settings—including the validation split, geometry-neighborho
 
 The 256-dimensional internal latent is intentionally excluded from direct CLIP-benchmark cosine diagnostics because it is not in the same learned coordinate system. Notebook 27 can evaluate it through an appropriately learned downstream prediction interface.
 
-### Principal Metrics
+### 3.2 Principal Metrics
 
 * student-to-teacher paired cosine similarity;
 * pairwise cosine-geometry correlation;
@@ -138,25 +138,25 @@ The notebook verifies file presence, manifest checksums, source-run identity, di
 15. Promote eligible verified artifacts to the configured persistent root when explicitly enabled.
 16. Apply completion gates and summarize the Notebook 27 handoff.
 
-### Text-Representation Loading
+### 5.1 Text-Representation Loading
 
 The CLIP question-answer artifact can be large. Notebook 26 reads it in chunks and retains only records needed for the selected validation-video scope. This bounds memory use without changing the evaluation population.
 
-### Candidate-Separation Evaluation
+### 5.2 Candidate-Separation Evaluation
 
 For each validation question, the notebook compares the video representation with the five question-answer candidate representations. It records the rank and score of the correct candidate, the strongest incorrect score, and the resulting margin.
 
-### Text-to-Video Retrieval Evaluation
+### 5.3 Text-to-Video Retrieval Evaluation
 
 For each correct question-answer text representation, the notebook ranks all selected validation videos. It records the source video's rank and aggregates Recall@1, Recall@5, Recall@10, and mean reciprocal rank.
 
-### Uncertainty Estimation
+### 5.4 Uncertainty Estimation
 
 The CLIP benchmark and experiment student representation are evaluated on identical examples. Paired bootstrap resampling therefore estimates confidence intervals for experiment-minus-benchmark diagnostic differences without discarding the pairing between representations. These intervals characterize the selected experiment; Notebook 28 is responsible for comparing results across experiments.
 
 ## 6. Validation
 
-Notebook 26 requires the following gates before completion. Changing execution status and measured values are reported in [Results and Insights](Results_and_Insights.md), not on this stable notebook-description page.
+Notebook 26 requires the following gates before completion. Experiment measurements and comparative findings are presented in [Results and Insights](Results_and_Insights.md).
 
 | Validation gate | Requirement |
 |---|---|
@@ -174,16 +174,16 @@ Notebook 26 requires the following gates before completion. Changing execution s
 | Persistent promotion | Required only when full-mode promotion is explicitly requested and eligible. |
 | Notebook 27 handoff | Validated video representations and provenance are available for downstream evaluation. |
 
-### Interpretation of Future Results
+### 6.1 Interpretation Boundaries
 
-High CLIP-benchmark-to-student cosine similarity would show successful teacher imitation, while neighborhood overlap and pairwise correlation would show whether the student preserves broader CLIP geometry. Candidate separation and retrieval provide NExT-QA-grounded semantic evidence for the selected experiment.
+Student-to-CLIP cosine similarity measures alignment with the frozen teacher. Neighborhood overlap and pairwise correlation measure preservation of CLIP's representation geometry. Candidate separation and retrieval assess whether the shared embedding space distinguishes answers and retrieves the corresponding videos on validation data.
 
 None of these outcomes alone proves that the student understands video semantics. In particular:
 
 * agreement with the CLIP benchmark can reproduce teacher strengths and teacher errors;
 * validation metrics must not be used as final test-set VideoQA results;
 * E008's Conv3D segment encoder is order-sensitive, but its subsequent mean aggregation across segments does not model segment order; and
-* causal or cross-experiment claims require the controlled comparisons performed in Notebook 28.
+* cross-experiment conclusions belong in Notebook 28 and must respect the design differences between conditions; statistical comparisons alone do not establish causality.
 
 ## 7. Generated Artifacts
 

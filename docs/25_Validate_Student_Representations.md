@@ -90,7 +90,7 @@ The source registry, source manifest, Notebook 24 stage fingerprint, checkpoint 
 ### 2.3 Downstream Consumers
 
 - **Notebook 26 — Semantic Recognition Evaluation:** consumes the validated student semantic representations for recognition, retrieval, teacher-agreement, and embedding-quality experiments.
-- **Notebook 27 — Representation VideoQA:** consumes an explicitly selected video-level latent or semantic representation family.
+- **Notebook 27 — Representation VideoQA:** consumes the configured video-level latent or semantic representations, or ordered segment-semantic representations for a derived attention condition such as E009.
 - **Notebook 28 — Analyze Results:** compares the completed representation conditions, limitations, uncertainty, and computational cost.
 
 ### 2.4 Experimental Boundaries
@@ -108,17 +108,19 @@ The shared Colab/CARC bootstrap and storage contract are documented in [Project 
 
 Step 0 contains only run-specific execution controls. Stable dataset, architecture, path, filename, schema, diagnostic, and tolerance constants are defined in `src/videoqa_part2_config.py`.
 
+The checked-in Step 0 configuration generates representations from E008's published selected Conv3D model. Both the output experiment and source training experiment are `E008_Conv3DAutoencoder`; `SOURCE_MODEL_EPOCH = None` and `SOURCE_MODEL_SELECTION_RULE = "published_selected_model"`. Both shared input sets are `set_001`. E003 is a separate checkpoint-reuse example, not the active configuration.
+
 Step 0 selects the experiment and execution scope:
 
 | Execution control | Purpose |
 |---|---|
-| `EXPERIMENT_NAME` | Selects the canonical output experiment; the E003 default is `E003_TotalLossSelection`. |
+| `EXPERIMENT_NAME` | Selects the canonical output experiment; the checked-in value is `E008_Conv3DAutoencoder`. |
 | `EXPERIMENT_CATEGORY` | Records the output experiment category. |
 | `EXPERIMENT_OBJECTIVE` | Records the scientific objective. |
 | `CREATE_NEW_EXPERIMENT` | Authorizes guarded registration when the checkpoint-derived target does not yet exist. |
-| `SOURCE_TRAINING_EXPERIMENT_NAME` | Selects the immutable experiment whose completed Notebook 24 stage supplies the model; E003 uses `E001_SemanticSelection`. |
-| `SOURCE_MODEL_EPOCH` | Selects one exact retained epoch checkpoint; `None` uses the source experiment's published selected model. E003 uses epoch `2`. |
-| `SOURCE_MODEL_SELECTION_RULE` | Declares and validates why the source was selected. E003 uses `minimum_validation_total_loss`, which is checked against the source `training_history.csv`. |
+| `SOURCE_TRAINING_EXPERIMENT_NAME` | Selects the immutable experiment whose completed Notebook 24 stage supplies the model; the checked-in value is `E008_Conv3DAutoencoder`. |
+| `SOURCE_MODEL_EPOCH` | Selects one exact retained epoch checkpoint; the checked-in value `None` uses the source experiment's published selected model. |
+| `SOURCE_MODEL_SELECTION_RULE` | Declares and validates the source-selection policy. The checked-in value is `published_selected_model`; `minimum_validation_total_loss` validates an exact epoch against the source training history. |
 | `SOURCE_SEGMENT_ARTIFACT_SET_ID` | Selects the Notebook 22 shared set. |
 | `SOURCE_CLIP_VIDEO_ARTIFACT_SET_ID` | Selects the Notebook 23 shared set. |
 | `RUN_FULL_REPRESENTATION_GENERATION` | Chooses development or complete generation. |
@@ -153,11 +155,13 @@ Stable implementation settings remain centralized in `videoqa_part2_config.py`:
 
 Deterministic PyTorch and cuDNN behavior, TF32 policy, mixed precision, pinned memory, batching, and worker settings are recorded in the summary provenance and compatibility fingerprints.
 
+For the E003 checkpoint-reuse condition, the output is `E003_TotalLossSelection`, the source is `E001_SemanticSelection`, the source epoch is `2`, and the rule is `minimum_validation_total_loss`. These settings identify the retained E001 checkpoint; they do not retrain the student or change E008's published model.
+
 ### 3.1 Representation Families
 
 | Representation | Level | Dimension | Definition |
 |---|---|---:|---|
-| Frame latent | Frame | 256 | Direct output of the frozen student frame encoder. |
+| Frame latent | Frame | 256 | Output of the frozen Conv2D frame encoder when that architecture exposes it; not available for E008 Conv3D. |
 | Segment latent | Segment | 256 | Architecture-specific internal segment representation; E008 uses a learned Conv3D clip latent. |
 | Segment semantic | Segment | 512 | L2-normalized semantic-head output from the segment latent. |
 | Video latent | Video | 256 | Mean of all selected segment latents belonging to one video. |
@@ -187,7 +191,7 @@ The public inputs are intentionally minimized and match the workflow diagram. Sh
 | Segment metadata | `training_metadata.csv` | Supplies segment identities, splits, temporal bounds, and source-video paths. |
 | CLIP video targets | `clip_video_segment_representations.csv`<br>`clip_video_representation_validation.csv`<br>`clip_video_representation_summary.csv` | Supplies exact frame assignments, normalized teacher targets, and validated upstream evidence. |
 | Notebook 24 model | `selected_student_model.pt` or `epoch_checkpoints/epoch_NNN_model.pt` | Supplies the frozen student weights and compatibility metadata from the configured source experiment. |
-| Checkpoint-selection evidence | `training_history.csv` and Notebook 24 `artifact_manifest.csv` | Proves the E003 epoch is the integrity-verified minimum-validation-total-loss checkpoint. |
+| Checkpoint-selection evidence | `training_history.csv` and Notebook 24 `artifact_manifest.csv` | Validates the retained epoch and selection evidence when `minimum_validation_total_loss` is configured, as in E003. |
 | Shared lifecycle | `shared_artifact_manifest.json`<br>`shared_artifact_registry.json` | Resolves and verifies the Notebook 22 and Notebook 23 shared artifact sets. |
 | Experiment lifecycle | Source and target `experiment_manifest.json` plus `experiment_registry.json` | Verifies the Notebook 24 source, records immutable checkpoint lineage, optionally registers the target, and records stage status. |
 | Run configuration | `videoqa_part2_config.py` and Notebook Step 0 | Supplies stable settings and run-specific scope, diagnostic, resume, and write controls. |
@@ -209,15 +213,15 @@ NExT-QA question-answer annotations and Notebook 21 text representations are not
 5. **Step 4 — Verify Runtime and Configure Deterministic Inference:** select the compute device, configure reproducible execution, and enable compatible mixed precision and pinned memory.
 6. **Step 5 — Validate Model, Data, and Fingerprint Compatibility:** validate identities, frame assignments, architecture fields, state-dictionary shapes, fingerprints, and source provenance.
 7. **Step 6 — Select Development or Full-Dataset Scope:** construct deterministic split-specific inventories while preserving split isolation and the configured `train`, `val`, `test` order.
-8. **Step 7 — Restore and Freeze the Source Student Model:** rebuild the Notebook 24 architecture, load the validated state dictionary, disable gradients, and set evaluation mode.
+8. **Step 7 — Restore and Freeze the Selected Student Model:** rebuild the Notebook 24 architecture, load the validated state dictionary, disable gradients, and set evaluation mode.
 9. **Step 8 — Build Inference Loaders and Run Smoke Tests:** decode the exact Notebook 23 frames and verify architecture-specific shapes, finite values, segment-latent construction, semantic normalization, reconstruction ranges, teacher agreement, and frozen-model behavior.
 10. **Step 9 — Generate Frame, Segment, and Semantic Representations:** run inference with progress reporting and resumable split-specific shards.
 11. **Step 10 — Aggregate Segment Representations to Video Level:** independently aggregate the latent and semantic feature families using their configured rules.
-12. **Step 11 — Validate Representation Coverage, Schemas, and Values:** verify coverage, identities, split membership, ordering, dimensions, finite values, normalization, duplicates, and aggregation reproducibility.
-13. **Step 12 — Compute Embedding-Health and Teacher Diagnostics:** generate embedding-health, reconstruction, and authorized teacher-agreement evidence without exposing unauthorized test metrics.
+12. **Step 11 — Validate Representation Coverage, Schemas, Values, and Aggregation:** verify coverage, identities, split membership, ordering, dimensions, finite values, normalization, duplicates, and aggregation reproducibility.
+13. **Step 12 — Compute Embedding-Health and Teacher-Agreement Diagnostics:** generate embedding-health, reconstruction, and authorized teacher-agreement evidence without exposing unauthorized test metrics.
 14. **Step 13 — Save, Reload, and Verify Local Artifacts:** save the four representation files, validation report, summary, and artifact manifest; reload them and verify their schemas, provenance, sizes, and fingerprints.
-15. **Step 14 — Promote Eligible Artifacts:** apply dataset-mode, completion-gate, and explicit-write controls before any persistent promotion.
-16. **Step 15 — Apply Completion Gates and Summarize Handoff:** validate final completion and declare Notebook 26 and Notebook 27 readiness.
+15. **Step 14 — Persist Verified Notebook 25 Artifacts:** apply dataset-mode, completion-gate, and explicit-write controls before any persistent promotion.
+16. **Step 15 — Validate Completion and Finalize the Experiment Stage:** validate final completion and declare Notebook 26 and Notebook 27 readiness.
 
 ### 5.1 Model Restoration and Compatibility
 
@@ -257,7 +261,7 @@ Notebook 25 declares completion only when every gate required by the active mode
 ### 6.1 Compatibility and Scope
 
 - The source experiment manifest and registry agree and identify a completed full Notebook 24 stage.
-- The target experiment is independently registered, names the expected source, and records the exact source checkpoint lineage.
+- The target experiment is registered and agrees with the source-model provenance. For a checkpoint-derived condition, its identity is distinct from the source training experiment and its exact source checkpoint lineage is recorded.
 - The source model type, epoch, selection rule, architecture, configuration fingerprint, artifact SHA-256, state dictionary, and input fingerprints agree.
 - A `minimum_validation_total_loss` source must equal the deterministic minimum in the checksum-verified Notebook 24 training history.
 - Notebook 22 and Notebook 23 manifests match the experiment's recorded shared inputs.
@@ -312,4 +316,4 @@ Authorized full-scope artifacts are promoted to:
 
 The public local handoff contains exactly these seven files. Detailed inference metrics, embedding-health measurements, reconstruction evidence, teacher-agreement evidence, configuration, schemas, fingerprints, and shard inventories remain in memory or internal working storage and are summarized or embedded as provenance in the validation, summary, and manifest files. Optional frame latents likewise remain internal rather than becoming an eighth public output.
 
-For an authorized full-dataset run with persistent writes enabled, Notebook 25 may first register a validated checkpoint-derived experiment and then updates its `experiment_manifest.json` and `experiment_registry.json` after stage completion. The target manifest records the source experiment, Notebook 24 stage fingerprint, checkpoint name, checkpoint epoch, checkpoint SHA-256, representation family, and changed factor. These lifecycle files are conditional updates, not additional local representation artifacts. Every promoted file must match the expected local size and SHA-256 checksum. Notebook 26 consumes the validated semantic artifacts. Notebook 27 consumes an explicitly configured video-level latent or semantic representation and must not infer the representation family solely from dimensionality.
+For an authorized full-dataset run with persistent writes enabled, Notebook 25 may first register a validated checkpoint-derived experiment and then updates its `experiment_manifest.json` and `experiment_registry.json` after stage completion. The target manifest records the source experiment, Notebook 24 stage fingerprint, checkpoint name, checkpoint epoch, checkpoint SHA-256, representation family, and changed factor. These lifecycle files are conditional updates, not additional local representation artifacts. Every promoted file must match the expected local size and SHA-256 checksum. Notebook 26 consumes the validated semantic artifacts. Notebook 27 consumes the explicitly configured video-level representation or ordered segment-semantic sequence and must not infer the representation family solely from dimensionality.

@@ -121,11 +121,11 @@ In `promote` mode, Colab loads the selected Notebook 22 shared set, then Step 12
 
 The promotion workflow runs only notebook Steps 0, 1, and 12. Steps 2–11 and 13 belong to generation and reporting and must not be rerun merely to publish transferred artifacts.
 
-### 3.3 Future Enhancement — Pin the CLIP Model Revision
+### 3.3 Model Revision and Reproducibility
 
-The notebook loads the configured Hugging Face CLIP model by model name, records the resolved repository revision, preserves that revision in representation provenance, and rejects incompatible checkpoint data.
+The notebook loads the CLIP model and matching processor by the configured Hugging Face model name without an explicit `revision` argument. It records the model configuration's resolved commit hash when available, or `unavailable` otherwise, and carries that value into representation provenance and checkpoint compatibility checks.
 
-A future enhancement should configure and pin an explicit Hugging Face repository revision for both the CLIP model and its image processor. The pinned revision should be included explicitly in the representation-configuration fingerprint. This would guarantee that future regeneration uses exactly the same model weights and preprocessing files even if the upstream Hugging Face repository changes.
+Recording the resolved model revision helps trace generated artifacts, but does not pin the model or processor for a later regeneration. Loading the same model name again can resolve to different upstream files if the repository changes. Reuse therefore depends on compatible recorded provenance and fingerprints, not on the model name alone.
 
 ## 4. Required Inputs
 

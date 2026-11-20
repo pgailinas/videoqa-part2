@@ -92,7 +92,7 @@ Examples of where existing material belongs include:
 | Changing execution results | `Results_and_Insights.md` |
 | Output paths and file schemas | Generated Artifacts |
 | Downstream consumers | Generated Artifacts |
-| Future implementation decisions | The relevant primary section |
+| Implemented limitations and interpretation boundaries | Scope and Dependencies or Validation |
 
 ## Page Header
 
@@ -177,7 +177,7 @@ Define the notebook’s responsibilities and explicit exclusions. Describe its r
 
 ### 3. Configuration
 
-Document the user-controlled execution settings and the important shared configuration values. Use a table when several parameters must be compared. Include development, full-dataset, or full-training modes as subsections only when those modes exist.
+Document the user-controlled execution settings and the important shared configuration values. Identify the checked-in condition when it targets a specific experiment, and label other experiment configurations as examples rather than current defaults. Use a table when several parameters must be compared. Include development, full-dataset, or full-training modes as subsections only when those modes exist.
 
 ### 4. Required Inputs
 
@@ -189,7 +189,7 @@ Describe the workflow as an ordered list. Include the workflow diagram before th
 
 ### 6. Validation
 
-State the validation gates, schemas, tolerances, completion criteria, and interpretation boundaries. Keep changing run status, measured values, and result tables in `Results_and_Insights.md`; link to that page when useful. Do not invent results for a planned notebook.
+State the validation gates, schemas, tolerances, completion criteria, and interpretation boundaries. Keep changing run status, measured values, and result tables in `Results_and_Insights.md`; link to that page when useful. Do not infer observed results from checked-in defaults or execution settings.
 
 ### 7. Generated Artifacts
 
@@ -202,7 +202,10 @@ List the files, schemas, reports, checkpoints, or representations produced by th
 - Enclose filenames, paths, field names, configuration variables, model identifiers, and literal values in backticks.
 - Use sentence punctuation consistently in lists. Use semicolons only when list items form a single sentence.
 - Define an abbreviation on first use unless it is already defined in the page title.
-- Use present tense for implemented behavior and future tense for planned behavior.
+- Use present tense for implemented behavior. Describe limitations factually without proposing future enhancements or implying queued implementation work.
+- Write notebook descriptions as final project documentation. Exclude editing history, references to supplied or uploaded files, and commentary about earlier document versions.
+- Document execution controls, lifecycle rules, and validation requirements when they explain notebook behavior; keep run-specific completion status and measured outcomes on experiment or results pages.
+- Keep implementation proposals and task lists outside notebook descriptions. A documented limitation does not constitute a commitment to change the implementation.
 - Reserve “must” for requirements and validation gates; use “should” for recommendations.
 - Report exact counts, dimensions, checksums, and model revisions only when supported by retained evidence.
 - Do not claim semantic correctness solely from teacher agreement, reconstruction quality, or pretrained embeddings.
