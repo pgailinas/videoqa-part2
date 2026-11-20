@@ -10,11 +10,13 @@ This page is the project-wide synthesis. Individual experiment pages preserve ea
 
 ## Experimental Program
 
-The [Experiments index](Experiments.md) and individual experiment pages define the ten conditions. All use the same 8,564-question held-out test inventory; derived conditions preserve verified source lineage, and inapplicable producing stages are explicitly recorded rather than treated as missing work.
+The [Experiments index](Experiments.md) and individual experiment pages define the ten E000–E009 conditions. All use the same held-out inventory of 8,564 questions from 1,000 videos. Some conditions train students; others reuse shared frozen-CLIP representations or retained student artifacts to examine a different representation or answer interface.
 
 ## Metric Conventions
 
-Absolute accuracy is the primary descriptive result. Confidence intervals and paired tests use absolute question correctness while resampling or sign-flipping complete videos.
+**Absolute accuracy** is the percentage of questions answered correctly. **Parameter-free cosine scoring** compares compatible video and candidate-text embeddings without training an answer model. **Supervised scoring** trains an answer model on training labels and selects it using validation performance. The two families assess different ways of using the representations.
+
+Differences between accuracies are expressed in **percentage points**. For example, 42.62% minus 42.18% is approximately +0.44 percentage points; it is not a 0.44% relative increase. Reported differences use unrounded values, so subtracting displayed accuracies can differ slightly from the displayed difference.
 
 ```text
 CLIP-relative performance = experiment accuracy / matching E000 accuracy × 100
@@ -42,7 +44,7 @@ It shows retained improvement above five-choice chance. It is not used for confi
 | Notebook 27 training / validation / test questions | 34,132 / 4,996 / 8,564 |
 | Held-out video clusters | 1,000 |
 
-Every retained Notebook 27 result passed exact-scope, duplicate, split-isolation, representation, finite-value, label-withholding, prediction-completeness, artifact-reload, checksum, persistence, and lifecycle gates. Test predictions were frozen before labels were joined.
+Training, validation, and test splits remain separate. Validation data guide checkpoint and answer-model selection. Test predictions were frozen before labels were joined for scoring. Artifact validation and provenance procedures are described on the [notebook pages](Notebooks.md).
 
 ## Student Training and Representation Evidence
 
@@ -57,7 +59,7 @@ E001 trained on 30,157 segments from 3,870 videos and validated on 4,196 segment
 | Segment teacher cosine | **0.8023** | 0.7685 |
 | Combined validation loss | **0.21530** | 0.24712 |
 
-E004 removed reconstruction from the optimized objective; epoch 5 was selected. E008 replaced the frame-wise Conv2D encoder and temporal mean with an order-sensitive clip-wise Conv3D autoencoder; epoch 11 was selected.
+E004 removed reconstruction from the optimized objective; epoch 5 was selected. E008 replaced the frame-wise Conv2D encoder and temporal mean with an order-sensitive clip-wise Conv3D autoencoder; epoch 11 was selected. Both used validation candidate discrimination for checkpoint selection. E008's reference, E003, instead uses minimum validation total loss, so the E008–E003 comparison changes both architecture and checkpoint selection.
 
 | Measure | E004 semantic-only | E008 Conv3D |
 |---|---:|---:|
@@ -67,7 +69,9 @@ E004 removed reconstruction from the optimized objective; epoch 5 was selected. 
 | Validation video teacher cosine | 0.8270 | 0.8206 |
 | Selected-model reconstruction MSE | Diagnostic only | 0.02895 |
 
-Notebook 25 generated complete 41,231-segment and 5,440-video representation inventories for each applicable condition. E008 exposes no independent frame-latent artifact. All applicable student conditions later use an order-insensitive mean across segments to form video representations.
+**Reading the training measurements.** Candidate accuracy measures how often the correct answer ranks first. Mean reciprocal rank (MRR) gives more credit when the correct item appears nearer the top of a ranked list; higher is better. Reconstruction mean squared error (MSE) measures differences between reconstructed and input pixels; lower is better. Teacher cosine measures embedding alignment with CLIP; higher indicates closer imitation, not independently verified semantic correctness. Combined validation loss is the weighted training objective and is comparable only under matching loss definitions.
+
+Notebook 25 generated complete 41,231-segment and 5,440-video representation inventories for each applicable condition. E008 exposes no independent frame-latent artifact. Fixed-vector student conditions use an order-insensitive mean across segments to form video representations; E009 instead consumes the ordered segment sequence.
 
 ## Validation Semantic Diagnostics
 
@@ -80,11 +84,19 @@ Notebook 26 evaluates student semantic representations on 570 validation videos 
 | E004 semantic-only | 26.68% | 0.5110 | −0.00625 | 0.0557 | 0.8270 |
 | E008 Conv3D semantic | 26.08% | 0.5067 | −0.00644 | 0.0463 | 0.8206 |
 
-E004's stronger validation diagnostics did not yield E003's stronger supervised test result, confirming that teacher imitation and validation separation cannot substitute for downstream evaluation.
+The **top-negative margin** is the correct candidate's score minus the highest-scoring incorrect candidate's score; a negative average indicates that an incorrect candidate scores higher on average. **Retrieval MRR** measures the rank of the matching item in the retrieval task. These diagnostics examine properties of the embedding space rather than the performance of a trained answer model.
+
+E004 has higher validation candidate accuracy than E003, while E003 has higher supervised test accuracy. The differing rankings illustrate why validation semantic diagnostics cannot substitute for downstream evaluation. The 44.16% CLIP diagnostic uses validation data and is separate from E000's 42.18% held-out parameter-free reference.
 
 ## Held-Out VideoQA Results
 
 ### Absolute and CLIP-Relative Results
+
+Every row evaluates the same 8,564 test questions. E002 and E009 do not define a parameter-free condition. Supervised rows report each condition's validation-selected answer model; these are complete-system comparisons when scorer families differ.
+
+**Why include a 95% interval?** Accuracy is measured on a finite collection of videos. The interval describes uncertainty in that estimate by repeatedly resampling whole videos with all their questions. Questions about one video can share difficulty, so treating them as independent would overlook that dependence. A 95% confidence procedure is intended to cover the underlying accuracy in about 95% of repeated applications under its assumptions. It does not measure variation from retraining the model with different seeds.
+
+Individual intervals describe uncertainty in each accuracy. Whether two methods differ is assessed using their paired predictions on the same questions, not by checking whether their separate intervals overlap.
 
 | Experiment | Method | Correct | Accuracy | Video-clustered 95% interval | CLIP-relative performance |
 |---|---|---:|---:|---:|---:|
@@ -109,9 +121,11 @@ E004's stronger validation diagnostics did not yield E003's stronger supervised 
 
 ### Question-Type Diagnostics
 
-Notebook 28 also separates held-out accuracy by the NExT-QA question-type codes `CH`, `CW`, `DC`, `DL`, `DO`, `TC`, `TN`, and `TP`. These plots are descriptive diagnostics: the notebook does not compute question-type confidence intervals or hypothesis tests, and its saved output does not print the complete cross-experiment per-type table. Exact E003 and E009 values below come instead from their retained Notebook 27 outputs, which report the underlying counts and accuracies.
+Notebook 28 also separates held-out accuracy by NExT-QA question type. The codes identify causal how (`CH`) and why (`CW`), descriptive count (`DC`), location (`DL`) and other (`DO`), and temporal when (`TC`), next (`TN`) and previous (`TP`) questions. The [dataset's evaluation code](https://github.com/doc-doc/NExT-QA/blob/main/eval_mc.py) combines previous and next questions for its before/after category; this project's diagnostics keep them separate.
 
-The displayed results support four conclusions:
+These plots and counts are descriptive: no question-type confidence intervals or hypothesis tests are reported. The E003 and E009 table uses their retained Notebook 27 counts and accuracies.
+
+The displayed results show four descriptive patterns:
 
 1. `DL` is the strongest question type across both method families, while the other types are substantially more difficult.
 2. E000 and the E005–E007 frozen-CLIP variants preserve broadly similar type-by-type profiles. Their small changes do not reveal a consistent question-type advantage for hard localization or denser segmentation.
@@ -141,7 +155,7 @@ The displayed results support four conclusions:
 
 *Validation-selected supervised question-type accuracy, including E009 question-conditioned temporal attention.*
 
-These diagnostics show limited category-specific redistribution rather than uniform degradation, but they do not replace the all-question paired comparisons below. Per-type inferential claims would require video-clustered uncertainty and multiplicity-aware testing within question type.
+E009's changes relative to E003 vary by question type, but these observations do not establish category-specific advantages. Such claims would require paired uncertainty estimates that account for video grouping and the number of category comparisons. The all-question paired comparisons below remain the basis for the overall conclusions.
 
 ### Secondary Chance-Adjusted Index
 
@@ -162,7 +176,15 @@ This secondary view makes the student gap more visible: E003 retains 80.0% of E0
 
 ## Statistical Comparisons
 
-Notebook 28 used 2,000 video-clustered bootstrap replicates and 5,000 video-clustered permutation replicates. Both method-family omnibus tests had `p = 0.0002`. Pairwise conclusions depend on prespecified comparisons and Holm correction.
+Notebook 28 used 2,000 video-clustered bootstrap replicates to estimate uncertainty and 5,000 video-clustered permutation replicates for paired tests. The tests use absolute correctness, not CLIP-relative indices.
+
+**Paired comparisons** compare two methods on the same questions. **Video clustering** keeps all questions from a video together. For uncertainty intervals, bootstrap resampling draws videos with replacement. For the paired permutation test, the direction of the methods' correctness differences is randomly reversed for whole videos to construct a reference distribution under no systematic advantage.
+
+**The p-value** measures how often a difference at least as extreme as the observed one arises under the test's no-difference model. It is not the probability that the hypothesis is true or the probability that a result occurred by chance.
+
+**Holm correction** accounts for testing multiple comparisons: examining many pairs increases the risk of declaring an advantage that is not real. It adjusts the comparison p-values to control that risk across the declared test family. The conclusions below use the adjusted results at the 0.05 threshold; the permutation-p column contains the unadjusted values. “Not significant” means the evidence is insufficient to establish a difference under this procedure, not that the methods are equivalent.
+
+The omnibus tests ask whether all eligible methods in a family perform alike. Both had `p = 0.0002`, indicating differences somewhere within each family. They do not identify which pair differs; that requires the pairwise analysis.
 
 | Comparison | Method family | Difference in stated orientation | Cluster permutation p | Holm conclusion |
 |---|---|---:|---:|---|
@@ -178,36 +200,42 @@ Notebook 28 used 2,000 video-clustered bootstrap replicates and 5,000 video-clus
 | E008 minus E003 | Supervised | −3.50 points | 0.0002 | Significant after correction |
 | E009 minus E003 | Supervised | −0.71 points | 0.2136 | Adjusted `p = 1.0000` |
 
-E009's success criterion required a positive E009-minus-E003 difference and a video-clustered paired interval entirely above zero. The observed difference was negative, so the criterion failed. Question-level McNemar values remain descriptive; video-clustered inference governs conclusions.
+For example, E001's parameter-free advantage over E003 has an unadjusted `p = 0.0052`, but its Holm-adjusted `p = 0.0728` does not meet the 0.05 threshold. E003's supervised advantage over E001 does remain significant after correction. The two interfaces therefore support different conclusions about the checkpoint comparison.
+
+E008's supervised deficit relative to E003 is statistically supported for the evaluated systems. It cannot be attributed solely to Conv3D: the conditions also differ in checkpoint selection and retained answer scorer. Statistical evidence of a system difference does not remove those design differences.
+
+E009's success criterion required a positive E009-minus-E003 difference and a video-clustered paired interval entirely above zero. Its observed difference was negative, so it did not satisfy the criterion. The nonsignificant adjusted result does not establish equivalence with E003.
+
+Question-level McNemar tests count questions on which only one method is correct, but do not account for questions sharing a video. They are supplementary diagnostics; the video-clustered analysis governs the reported conclusions.
 
 ## Interpretation
 
-1. The students acquire useful semantic information, but none approaches matched frozen-CLIP performance.
-2. Checkpoint choice is interface-dependent: E001 improves the cosine point estimate, while E003 is significantly stronger under supervised interaction scoring.
-3. Most E001 supervised capability is already present in its internal latent; its semantic-interface advantage does not survive correction.
-4. Removing reconstruction loss does not materially change held-out VideoQA.
-5. Hard question-only localization and denser segmentation do not reliably improve frozen CLIP.
-6. E008 validates an order-sensitive Conv3D student but does not improve the matched representation result.
-7. E009 learns valid candidate-specific temporal weights but does not improve upon E003.
+1. The tested students support above-chance VideoQA but remain below the frozen-CLIP reference.
+2. Checkpoint choice is interface-dependent: E001 has the higher cosine point estimate without an adjusted significant advantage, while E003 is significantly stronger under supervised interaction scoring.
+3. E002's internal-latent interface retains much of E001's supervised accuracy. Different retained answer scorers prevent attributing their difference solely to the semantic projection.
+4. Removing reconstruction loss in E004 does not establish an improvement over E001. This does not prove that reconstruction has no effect or establish the causal contribution of teacher guidance without a reconstruction-only control.
+5. The tested question-only selection and denser-segmentation conditions do not establish improvements over their references. E007 changes both segment duration and frame-sampling density under fixed whole-video averaging.
+6. E008 does not establish a parameter-free improvement over E003 and has lower supervised accuracy. Architecture and checkpoint selection differ in both comparisons; the supervised scorer differs as well.
+7. E009 does not establish an improvement over E003. It changes both aggregation and the answer scorer; its candidate-specific attention weights are model diagnostics, not verified temporal localization.
 8. Teacher cosine, reconstruction quality, validation separation, and supervised test utility measure different properties.
 9. CLIP-relative percentages improve readability but do not change paired statistical conclusions.
 
-The negative temporal results do not establish that temporal order is irrelevant. E007 changes sampling under order-insensitive aggregation, E008 changes the complete student architecture, and E009 changes the downstream temporal-attention interface. Each rules out a specific tested mechanism rather than every possible temporal model.
+These temporal findings apply to the tested conditions and evaluation protocol. They do not establish that temporal order is irrelevant or exclude other objectives, sampling policies, architectures, or answer interfaces. The reported uncertainty also does not establish robustness across repeated training runs.
 
 ## Research Objectives
 
-| Objective | Status | Evidence |
+| Objective | Finding | Evidence |
 |---|---|---|
 | Acquire CLIP-compatible semantic information | Partially achieved | Student semantic vectors are normalized and useful, but remain below E000. |
 | Retain useful video information | Achieved at a limited level | Latent and semantic interfaces support above-chance supervised VideoQA. |
 | Improve VideoQA over frozen CLIP | Not achieved | E000 remains the strongest supervised result. |
-| Identify effective temporal improvements | Tested mechanisms unsuccessful | E007, E008, and E009 fail their improvement criteria. |
-| Maintain a reproducible workflow | Achieved | Resumable runs, manifests, checksums, and cross-platform paths were validated. |
+| Identify effective temporal improvements | No improvement established | E007, E008, and E009 do not establish gains under their primary comparisons. |
+| Preserve traceable experimental evidence | Supported by artifact controls | Manifests, checksums, source lineage, and split checks connect evaluated outputs to their inputs and configurations. These controls are not independent replication. |
 
 ## Answer to the Research Question
 
-The project demonstrates that a spatio-temporal autoencoder can acquire CLIP-compatible semantic information through teacher-guided learning while retaining information useful for VideoQA. The strongest supervised student, E003, reaches 37.42% accuracy: 80.0% of E000's raw supervised accuracy and 65.1% of its improvement above chance.
+The teacher-guided autoencoders produce CLIP-compatible semantic representations and retain information useful for VideoQA. The strongest supervised student condition, E003, reuses a frame-wise Conv2D autoencoder with temporal averaging; it is not the order-sensitive Conv3D condition. It reaches 37.42% accuracy: 80.0% of E000's raw supervised accuracy and 65.1% of its improvement above chance. A matched reconstruction-only control would be needed to isolate how much of that capability is caused by teacher guidance.
 
-The project does not demonstrate parity with frozen CLIP or improvement from the tested temporal mechanisms. E000 reaches 46.75%. Semantic-only training, denser segmentation, a Conv3D autoencoder, and question-conditioned attention do not close the gap under their controlled comparisons.
+The project does not demonstrate parity with frozen CLIP or an improvement from the tested temporal mechanisms. E000 reaches 46.75%. Removing reconstruction, changing fixed aggregation or segment duration, introducing Conv3D, and learning candidate-conditioned attention do not establish the intended gains under their respective comparisons. The design differences described above limit claims about individual causes.
 
-Future priorities and stopped branches are maintained in the [Experiment Roadmap](Experiment_Roadmap.md).
+The [Experiments page](Experiments.md) connects these findings to the completed research paths, individual scientific conditions, and their evidence boundaries.
