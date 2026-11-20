@@ -44,13 +44,13 @@ The selected vector supports both parameter-free candidate cosine scoring and le
 
 **Evaluation integrity.** Checks cover source segment coverage, deterministic selection of one segment per question, source-video membership, finite normalized vectors, complete question inventories, and split isolation. Test labels remain withheld until predictions are frozen.
 
-See [Notebook 27](27_Representation_VideoQA.md) for representation alignment, localization validation, supervised selection, and held-out prediction generation, and [Notebook 28](28_Analyze_Results.md) for paired comparisons. The [executable Notebook 27](../notebooks/27_Representation_VideoQA.ipynb) is the implementation reference. Full configuration fingerprints and checksums belong to the retained experiment artifacts.
+See [Notebook 27](27_Representation_VideoQA.md) for representation alignment, localization validation, supervised selection, and held-out prediction generation, and [Notebook 28](28_Analyze_Results.md) for paired comparisons. The [executable Notebook 27](https://github.com/pgailinas/videoqa-part2/blob/main/notebooks/27_Representation_VideoQA.ipynb) is the implementation reference. Full configuration fingerprints and checksums belong to the retained experiment artifacts.
 
 ## Code Changes
 
 E005 replaces the whole-video evidence supplied to answer scoring with a question-conditioned segment. The pseudocode below summarizes the relevant implementation; it is explanatory rather than executable. Configuration values remain in Design.
 
-The implementation reference is [Notebook 27](../notebooks/27_Representation_VideoQA.ipynb), with processing details in its [description page](27_Representation_VideoQA.md). 
+The implementation reference is [Notebook 27](https://github.com/pgailinas/videoqa-part2/blob/main/notebooks/27_Representation_VideoQA.ipynb), with processing details in its [description page](27_Representation_VideoQA.md). 
 **Enable single-segment localization.** Step 1 — Initialize Environment and Resolve Canonical Paths, variables `IS_HARD_LOCALIZATION` and `EFFECTIVE_LOCALIZATION_TOP_K`. The shared implementation forces the effective selection count to one for `question_max_segment`.
 
 **Pseudocode:**
