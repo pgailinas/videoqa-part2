@@ -7,7 +7,7 @@ has_toc: false
 
 # Experiments
 
-This page brings together the experiment directory, research paths, completed branch decisions, and evidence boundaries of the E000–E009 investigation.
+This page brings together the experiment directory, research paths, completed branch decisions, and evidence boundaries for completed experiments E000–E009 and the defined E010 investigation.
 
 Experiments are grouped in the reading order used by the [research narrative](index.md), rather than by identifier order. Their original identifiers and canonical names remain unchanged. These groups describe related scientific questions, not a single sequence of dependent experiments.
 
@@ -15,7 +15,7 @@ Each linked experiment page uses Purpose, Design, Code Changes, and Results to e
 
 ## Experiment Relationships
 
-All experiments shown below are complete. Arrows describe scientific comparisons or source-artifact reuse, rather than notebook execution order or performance improvements. E000 provides the matched frozen-CLIP reference for student comparisons.
+E000–E009 are complete; E010 is defined but has not yet been executed. The diagrams below show relationships among E000–E009. E010 reuses E000 and E003 video representations for concept-level dog/cat scoring and is not shown in these diagrams. Arrows describe scientific comparisons or source-artifact reuse, rather than notebook execution order or performance improvements. E000 provides the matched frozen-CLIP reference for student comparisons.
 
 <a href="images/overview/experiment_relationships_clip.png">
   <img src="images/overview/experiment_relationships_clip.png"
@@ -68,6 +68,16 @@ The student investigations examine the objective, checkpoint selection, and repr
 
 **Decision:** E003 remains the strongest retained supervised student condition and supplies the frozen segment representations evaluated by E009. These findings distinguish teacher imitation, representation exposure, and supervised task utility without treating them as interchangeable measures.
 
+## Checking Concept-Level Semantic Alignment
+
+| Experiment | Principal question |
+|---|---|
+| [E010 — Dog/Cat Semantic Alignment](E010_DogCatSemanticAlignment.md) | Do E000 CLIP and E003 student semantic representations rank the matching dog or cat text prompt for NExT-QA candidate videos? |
+
+E010 reuses E000 and E003 video-level representations and compares them with CLIP text prompts for dog and cat. Candidate videos are selected from NExT-QA question or correct-answer text; this creates annotation-derived candidates, not independent object labels. Notebook 29 is planned to score the candidates and display them with FiftyOne in Colab.
+
+**Decision:** E010 is defined, with implementation and results pending. Its candidate matches and future scores should be interpreted within this annotation-based evidence boundary.
+
 ## Investigating Temporal Evidence with Frozen CLIP
 
 These conditions reuse frozen CLIP features; they do not train a student encoder.
@@ -102,4 +112,3 @@ Two complementary investigations examine where temporal information could enter 
 | Does learned temporal attention improve use of frozen student segments? | [E009 — Temporal Attention](E009_QuestionConditionedTemporalAttention.md), compared with [E003](E003_TotalLossSelection.md) | Candidate-conditioned attention did not satisfy its primary improvement criterion. Because aggregation and the answer scorer both changed, this evaluates the complete attention interface. Attention weights are model diagnostics rather than verified temporal localization. |
 
 **Decision:** Retain both as evidence that the tested conditions did not establish the intended improvements. These findings do not show that temporal order is unimportant or rule out other temporal models. Video-clustered uncertainty describes variation across test videos; it does not establish robustness across repeated training runs.
-
