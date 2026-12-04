@@ -19,7 +19,7 @@ has_toc: true
 
 E000 and E003 have similar video-level representations, but paired teacher–student cosine similarity does not establish that either representation associates a video with a particular animal concept. E010 tests the narrower, interpretable question:
 
-**For NExT-QA videos whose annotations mention dog or cat, do the E000 and E003 video representations rank the corresponding CLIP text prompt highest?**
+**Among NExT-QA videos selected because their annotations mention “dog” or “cat,” do the E000 CLIP and E003 student semantic video representations assign higher cosine similarity to the matching frozen CLIP text prompt than to the competing prompt?**
 
 The working hypothesis is that E003 preserves enough of the CLIP-aligned semantic space to identify at least some dog and cat examples in the same way as E000. The minimum demonstration criterion is that both E000 and E003 rank the matching class prompt highest for at least one held-out dog candidate and one held-out cat candidate. Results across the full candidate set will also be reported; the minimum criterion alone will not support a broad recognition claim.
 
