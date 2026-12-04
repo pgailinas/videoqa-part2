@@ -10,7 +10,7 @@ This page is the project-wide synthesis. Individual experiment pages preserve ea
 
 ## Experimental Program
 
-The [Experiments index](Experiments.md) and individual experiment pages define the ten E000–E009 conditions. All use the same held-out inventory of 8,564 questions from 1,000 videos. Some conditions train students; others reuse shared frozen-CLIP representations or retained student artifacts to examine a different representation or answer interface.
+The [Experiments index](Experiments.md) and individual experiment pages define the E000–E009 conditions evaluated on the shared held-out inventory of 8,564 questions from 1,000 videos. Some conditions train students; others reuse frozen-CLIP representations or retained student artifacts. E010 is a separate validation-only dog/cat prompt-alignment analysis using a visually reviewed subset; its results are reported separately below and are not VideoQA benchmark scores.
 
 ## Metric Conventions
 
@@ -87,6 +87,20 @@ Notebook 26 evaluates student semantic representations on 570 validation videos 
 The **top-negative margin** is the correct candidate's score minus the highest-scoring incorrect candidate's score; a negative average indicates that an incorrect candidate scores higher on average. **Retrieval MRR** measures the rank of the matching item in the retrieval task. These diagnostics examine properties of the embedding space rather than the performance of a trained answer model.
 
 E004 has higher validation candidate accuracy than E003, while E003 has higher supervised test accuracy. The differing rankings illustrate why validation semantic diagnostics cannot substitute for downstream evaluation. The 44.16% CLIP diagnostic uses validation data and is separate from E000's 42.18% held-out parameter-free reference.
+
+## Dog/Cat Semantic Alignment (E010)
+
+E010 tested whether the E003 student semantic representation retains dog/cat distinctions when compared with frozen CLIP text prompts. It used 78 validation videos selected from NExT-QA dog/cat annotation mentions. Manual visual review labeled 55 videos dog, 14 cat, 2 both, 4 neither, and 3 unclear or inaccessible. Matching-prompt rates use the 69 single-animal videos.
+
+| Visual-review label | n | E000 matching prompt higher | E003 matching prompt higher | E000 mean signed dog-minus-cat margin | E003 mean signed dog-minus-cat margin |
+|---|---:|---:|---:|---:|---:|
+| Dog | 55 | 54/55 (98.2%) | 55/55 (100%) | +0.036637 | +0.015166 |
+| Cat | 14 | 13/14 (92.9%) | 0/14 (0%) | −0.027577 | +0.010461 |
+| Dog or cat combined | 69 | 67/69 (97.1%) | 55/69 (79.7%) | — | — |
+
+E003 favored the dog prompt for all 69 dog-or-cat videos, including every visually reviewed cat. It showed a dog-prompt preference on the reviewed dog videos but did not preserve the dog/cat distinction in this sample. E000 was substantially more balanced. Both, neither, and unclear cases are descriptive and excluded from matching-prompt rates.
+
+This is a targeted prompt-alignment diagnostic, not a VideoQA accuracy result. Candidates were selected from NExT-QA annotation text, and the reviewed cat group contains only 14 videos. E000’s source artifact recorded its CLIP revision as unavailable, so exact revision equality with the pinned prompt encoder could not be verified. Conclusions are limited to this reviewed validation sample.
 
 ## Held-Out VideoQA Results
 
