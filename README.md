@@ -2,7 +2,7 @@
 
 This repository contains ECE 551 Part 2, an investigation of representation learning and evaluation for Video Question Answering (VideoQA) using NExT-QA. It combines compact autoencoders aligned with a frozen CLIP teacher, complementary tests of frozen-CLIP aggregation and segmentation, and learned temporal attention over frozen student representations.
 
-The E000–E009 canonical experiment program and the separate E010 representation-space alignment diagnostic are complete. The [project home](docs/index.md) presents the research narrative, conclusions, and external research papers for further reading.
+The E000–E009 canonical experiment program and the separate E010 representation-space alignment diagnostic are complete. The [project home](docs/index.md) presents the research narrative, conclusions, and external research papers for further reading. The project is maintained in the [public GitHub repository](https://github.com/pgailinas/videoqa-part2).
 
 ## Research Question
 
@@ -35,7 +35,8 @@ See [Results and Insights](docs/Results_and_Insights.md) for quantitative findin
 │       ├── metadata/       # Lightweight dataset metadata
 │       ├── questions/      # Official NExT-QA question splits
 │       └── videos/         # Local cache placeholder; videos are not tracked
-├── docs/                   # GitHub Pages documentation and workflow diagrams
+├── docs/                   # GitHub Pages documentation, diagrams, and final paper
+│   └── paper/              # Final IEEE-format PDF; LaTeX sources remain local
 ├── notebooks/              # Ordered Part 2 Colab notebooks
 ├── src/                    # Shared configuration and reusable utilities
 ├── requirements.txt
@@ -61,6 +62,7 @@ Detailed notebook responsibilities, dependencies, and description pages are coll
 - [Notebooks](docs/Notebooks.md)
 - [Results and Insights](docs/Results_and_Insights.md)
 - [Frequently Asked Questions](docs/FAQs.md)
+- [IEEE-Format Project Paper](docs/paper/ECE-551_Part2_VideoQA_Representation_Learning_and_Evaluation.pdf)
 
 ## Configuration
 

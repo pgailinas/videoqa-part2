@@ -23,6 +23,10 @@ The baseline consumes frozen CLIP representations directly in Notebook 27. Stude
 
 Annotation inputs do not authorize answer-label supervision of the student encoder. Student training and checkpoint selection use representation-training validation criteria; NExT-QA training labels supervise downstream answer models in Notebook 27, and held-out predictions are frozen before test labels are joined.
 
+## Notebook Configuration Convention
+
+Each executable notebook begins with **Step 0**, which contains run-specific controls such as experiment identity, execution scope, diagnostics, resume behavior, and persistent-write authorization. Stable paths, schemas, filenames, dimensions, and shared defaults remain centralized in `src/videoqa_part2_config.py`. Each notebook description documents only the controls relevant to that notebook; separate Step 0 sections are not repeated when the required Configuration section already provides that explanation.
+
 ## Notebook Directory
 
 | Notebook | Role |

@@ -25,12 +25,13 @@ The GitHub repository is authoritative for implementation and documentation. The
 | Directory | Purpose |
 |---|---|
 | `datasets/` | Lightweight NExT-QA metadata, annotations, and the runtime video-cache location. Large archives are stored outside Git. |
-| `docs/` | GitHub Pages content, notebook descriptions, standards, results, and workflow diagrams. |
+| `docs/` | GitHub Pages content, notebook descriptions, standards, results, workflow diagrams, and the final IEEE-format paper. |
+| `docs/paper/` | Final IEEE-format project paper. LaTeX sources and intermediate build files remain outside the repository. |
 | `notebooks/` | Colab notebooks implementing the ordered Part 2 workflow. |
 | `src/` | Shared configuration, schemas, validation utilities, path helpers, and reusable model or dataset code. |
 | `README.md` | Repository overview and navigation entry point. |
 
-Generated models, checkpoints, representation files, predictions, and large reports are excluded from Git.
+Generated models, checkpoints, representation files, predictions, and large execution reports are excluded from Git. The finalized project paper is the deliberate exception and is retained at `docs/paper/ECE-551_Part2_VideoQA_Representation_Learning_and_Evaluation.pdf`.
 
 ## Runtime Structure
 

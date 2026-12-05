@@ -9,6 +9,14 @@ This ECE 551 Part 2 project investigates whether a compact video autoencoder can
 
 The research combines a teacher–student investigation with complementary tests of frozen-CLIP aggregation. The account below groups experiments by the questions they answer rather than their execution order. Original experiment identifiers remain fixed and link to the scientific details.
 
+**IMPORTANT:** This documentation is part of the complete ECE 551 Part 2 VideoQA research and experimental framework available through the project's [public GitHub repository](https://github.com/pgailinas/videoqa-part2). The documentation and notebooks may be viewed on GitHub without an account. Running the notebooks in Google Colab requires a Google account; Notebooks 21–28 also support the configured CARC environment, while Notebook 29 uses Colab for FiftyOne-assisted review. Large datasets, checkpoints, representations, and retained execution artifacts are stored outside GitHub and restored through the configured project storage and archive mechanisms. The repository may also be cloned for inspection or execution in a compatible local Jupyter environment.
+
+## Research Paper
+
+The complete IEEE-format paper, **Learning and Evaluating Representations for VideoQA**, presents the project motivation, experiment-centric methodology, notebook implementation, comparative results, limitations, and conclusions.
+
+[View the IEEE-format project paper](paper/ECE-551_Part2_VideoQA_Representation_Learning_and_Evaluation.pdf)
+
 ## The Research Challenge
 
 Answering a question about a video requires more than reconstructing its appearance. A useful representation must preserve evidence that distinguishes plausible answers, potentially across several moments. Reconstruction measures visual fidelity, while alignment with a pretrained teacher measures agreement with that teacher. Neither directly establishes that a student can select the correct answer.
