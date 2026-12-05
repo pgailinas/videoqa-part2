@@ -16,7 +16,7 @@ has_toc: false
 
 ## 1. Purpose
 
-Notebook 29 implements the [E010 — Dog/Cat Semantic Alignment diagnostic](E010_DogCatSemanticAlignment.md). It tests whether matched E000 frozen-CLIP video vectors and E003 student semantic vectors rank fixed dog and cat CLIP text prompts consistently with annotation-derived candidates and a manually reviewed subset.
+Notebook 29 implements the [E010 — Dog/Cat Semantic Alignment diagnostic](E010_DogCatSemanticAlignment.md). It tests whether matched E000 frozen-CLIP video vectors and E003 student semantic vectors rank fixed dog and cat CLIP text prompts consistently with annotation-derived candidates and a complete manually reviewed candidate set.
 
 This is a validation-only concept-alignment diagnostic. It does not train either representation, evaluate held-out VideoQA, or establish general object-recognition accuracy.
 
@@ -44,21 +44,25 @@ E000 records its CLIP revision as unavailable. Notebook 29 pins the prompt encod
 | `CAT_PROMPTS` | `("a photo of a cat",)` | Defines the cat prompt class. |
 | `EXCLUDE_OVERLAPPING_FROM_CLASS_METRICS` | `True` | Excludes dog-and-cat overlaps from single-class rates. |
 | `ENABLE_FIFTYONE` | `True` | Builds the review dataset and visualizations. |
+| `LAUNCH_FIFTYONE_APP` | `True` | Opens the FiftyOne App for manual visual review. |
 | `ENABLE_GOOGLE_DRIVE_WRITES` | `False` | Keeps persistent writes disabled by default. |
-
-The retained execution authorized persistent writes only after the core runtime artifacts were finalized and verified. That run scored validation candidates and kept test scoring disabled.
 
 ## 4. Required Inputs
 
+- `src/videoqa_part2_config.py`, the shared-artifact registry, and the experiment registry.
 - NExT-QA validation and test question CSVs with `question`, `answer`, and `a0`–`a4` fields.
-- E000 Notebook 23 `set_001` manifest, registry record, and `clip_video_representations.csv`.
-- E003 experiment manifest and completed Notebook 25 `student_video_semantic_representations.csv`.
+- E000 Notebook 23 `set_001` `clip_video_representations.csv`, its shared-artifact manifest, and the E000 experiment manifest.
+- E003 Notebook 25 `student_video_semantic_representations.csv`, its representation manifest, and the E003 experiment manifest.
 - The NExT-QA video archive when FiftyOne review is enabled.
-- `openai/clip-vit-base-patch32` and its processor for prompt encoding.
-- `e010_visual_review_labels.csv` only when the complete current visual-review comparison step is run.
-- Google Drive access for Colab restoration or explicitly authorized persistent copies.
+- The CLIP model and matching processor named by the E000 source artifact for prompt encoding.
+- `e010_visual_review_labels.csv` for Steps 17–18; the file must contain one valid, duplicate-free manual-review label for every scored candidate.
+- Google Drive access for Colab restoration and, when explicitly authorized, persistent copies.
 
 ## 5. Processing Workflow
+
+<a href="images/workflows/29_Dog-Cat_Semantic_Alignment_workflow.png" target="_blank">
+  <img src="images/workflows/29_Dog-Cat_Semantic_Alignment_workflow.png" width="800" alt="Notebook 29 dog-cat semantic alignment, FiftyOne review, and artifact workflow">
+</a>
 
 1. Validate the E010 identity, source conditions, split policy, prompts, display settings, and write controls.
 2. Initialize Colab, restore the video cache, load shared configuration, and resolve runtime and persistent paths.
@@ -73,8 +77,9 @@ The retained execution authorized persistent writes only after the core runtime 
 11. Build a review queue that prioritizes disagreements and low-margin cases while retaining annotation evidence.
 12. Save, reload, and checksum the candidate, score, metric, prompt-vector, configuration, summary, and manifest artifacts.
 13. When authorized, copy the verified artifacts to persistent storage and confirm destination checksums.
-14. Build the FiftyOne dataset and optionally export the shared PCA and signed-margin views.
-15. When a complete review-label CSV is available, require exact duplicate-free coverage of all scored candidates before exporting visual-review comparisons.
+14. Build and launch the FiftyOne dataset, then export the shared E000/E003 principal component analysis (PCA) map.
+15. Conduct manual visual review outside the notebook and record one completed label for each scored candidate in `e010_visual_review_labels.csv`.
+16. Validate exact duplicate-free review-label coverage, plot signed E000/E003 prompt margins by review label, compare prompt rankings with the reviewed dog/cat labels, and save the review artifacts.
 
 ## 6. Validation
 
@@ -82,13 +87,13 @@ Notebook 29 requires source identity and checksum agreement, E003 Notebook 25 co
 
 The implementation verifies the E000 and E003 lifecycle records. E010 is intentionally outside the canonical experiment registry and uses the stage-local `e010_dog_cat_run_manifest.json` to record diagnostic output checksums.
 
-The retained execution verified 78 validation candidates, exact E000/E003 coverage, and all core artifact checks. Its embedded Step 18 output is an earlier six-video review snapshot. The companion retained `e010_visual_review_labels.csv` contains 78 unique valid labels and exactly matches the current candidate-selection contract, so it is the authoritative review-label inventory for the completed comparison. See [Results and Insights](Results_and_Insights.md) for measured values and [E010](E010_DogCatSemanticAlignment.md) for scientific interpretation.
-
 Teacher-student cosine measures representation agreement, annotation-derived accuracy uses weak text labels, and manual review describes only the reviewed videos. None is independent proof of general dog/cat recognition.
+
+See [Results and Insights](Results_and_Insights.md) for retained measured values and [E010](E010_DogCatSemanticAlignment.md) for scientific interpretation.
 
 ## 7. Generated Artifacts
 
-The runtime and optional persistent directory is `experiments/E010_DogCatSemanticAlignment/notebook_29_dog_cat_alignment/`.
+The notebook writes to the `notebook_29_dog_cat_alignment/` stage directory beneath the E010 runtime experiment root and, when authorized, copies verified artifacts to the corresponding persistent experiment directory.
 
 | Artifact | Purpose |
 |---|---|
@@ -107,4 +112,4 @@ The runtime and optional persistent directory is `experiments/E010_DogCatSemanti
 | `e010_visual_review_prompt_summary.csv` | Current-code visual-review group summary. |
 | `e010_visual_review_prompt_manifest.json` | Visual-review artifact checksums. |
 
-The live FiftyOne dataset and App session are runtime objects rather than canonical retained artifacts.
+The live FiftyOne dataset and App session are runtime objects rather than canonical retained artifacts. No downstream notebook consumes these files; they are terminal diagnostic evidence used by the Notebook 29 description, the E010 experiment page, and project-level results documentation.
