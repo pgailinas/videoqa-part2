@@ -59,6 +59,12 @@ E001 trained on 30,157 segments from 3,870 videos and validated on 4,196 segment
 | Segment teacher cosine | **0.8023** | 0.7685 |
 | Combined validation loss | **0.21530** | 0.24712 |
 
+<a href="images/graphs/24_checkpoint_selection_20_epochs.png" target="_blank">
+  <img src="images/graphs/24_checkpoint_selection_20_epochs.png" width="1000" alt="Validation candidate performance and video-level teacher agreement across all 20 retained E001 training checkpoints">
+</a>
+
+*Validation behavior across all 20 retained E001 training checkpoints. The dotted marker identifies epoch 2, selected by the loss-monitor criterion and reused by E003; the dashed marker identifies epoch 10, selected by validation candidate discrimination and retained by E001. Candidate accuracy, mean reciprocal rank, and teacher agreement are validation diagnostics; test annotations were excluded from checkpoint selection.*
+
 E004 removed reconstruction from the optimized objective; epoch 5 was selected. E008 replaced the frame-wise Conv2D encoder and temporal mean with an order-sensitive clip-wise Conv3D autoencoder; epoch 11 was selected. Both used validation candidate discrimination for checkpoint selection. E008's reference, E003, instead uses minimum validation total loss, so the E008–E003 comparison changes both architecture and checkpoint selection.
 
 | Measure | E004 semantic-only | E008 Conv3D |
@@ -101,15 +107,27 @@ E010 tested whether E003 student semantic vectors preserve a dog/cat distinction
 
 E003 selected the dog prompt for every dog-only and cat-only annotation candidate. E000 selected the annotation-matching prompt for most candidates in both classes. This class asymmetry is evidence of an E003 dog-prompt bias under the fixed prompt pair, but the targets come from question and correct-answer text rather than visual confirmation.
 
+<a href="images/graphs/e010_fiftyone_e000_e003_shared_pca_dot_map.png" target="_blank">
+  <img src="images/graphs/e010_fiftyone_e000_e003_shared_pca_dot_map.png" width="1000" alt="Shared PCA map of E000 and E003 representations for the 78 annotation-derived E010 dog and cat candidates">
+</a>
+
+*Shared PCA projection of the 78 E010 candidates, with one E000 circle and one E003 triangle per video. Colors represent annotation-derived targets. The projection is exploratory representation-space context, not evidence of visible-animal recognition.*
+
 ### Completed Manual Review
 
-The companion retained review CSV contains 78 unique labels whose video IDs exactly match the 78 locally reconstructed validation candidates. The label inventory is 55 dog, 14 cat, 2 both, 4 neither, and 3 unclear. The executed notebook embeds an earlier six-video Step 18 snapshot; the CSV records the completed manual review used for the final synthesis.
+The completed review contains 78 unique labels whose video IDs exactly match the 78 scored validation candidates. The label inventory is 55 dog, 14 cat, 2 both, 4 neither, and 3 unclear.
 
 | Visual-review label | n | E000 matching prompt higher | E003 matching prompt higher | E000 mean signed margin | E003 mean signed margin |
 |---|---:|---:|---:|---:|---:|
 | Dog | 55 | 54/55 (98.2%) | 55/55 (100%) | +0.036637 | +0.015166 |
 | Cat | 14 | 13/14 (92.9%) | 0/14 (0%) | −0.027577 | +0.010461 |
 | Dog or cat combined | 69 | 67/69 (97.1%) | 55/69 (79.7%) | Not aggregated | Not aggregated |
+
+<a href="images/graphs/e010_fiftyone_signed_prompt_margin_comparison.png" target="_blank">
+  <img src="images/graphs/e010_fiftyone_signed_prompt_margin_comparison.png" width="900" alt="E000 and E003 signed dog-versus-cat CLIP prompt margins for all 78 manually reviewed E010 videos">
+</a>
+
+*Signed dog-versus-cat prompt margins for all 78 manually reviewed videos. Positive values favor the dog prompt, negative values favor the cat prompt, and the dotted diagonal marks equal E000 and E003 margins. Colors identify the manual visual-review labels.*
 
 E003 favors dog on all 69 reviewed dog-or-cat videos, including every reviewed cat. E000 favors the matching prompt on 67 of 69. This confirms a dog-prompt bias for E003 within the selected sample, but it is not a general recognition estimate: candidate selection is annotation-driven and only 14 reviewed videos are cats. E000’s source artifact also records its CLIP revision as unavailable, so exact revision equality with the pinned prompt encoder cannot be verified.
 
