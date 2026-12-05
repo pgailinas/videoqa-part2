@@ -1,82 +1,105 @@
 ---
-title: E010 — Dog/Cat Semantic Alignment
+title: E010 — Dog/Cat Semantic Alignment Diagnostic
 parent: Experiments
 nav_order: 10
 has_toc: true
 ---
 
-# E010 — Dog/Cat Semantic Alignment
+# E010 — Dog/Cat Semantic Alignment Diagnostic
 
 | Field | Value |
 |---|---|
-| Experiment | E010_DogCatSemanticAlignment |
-| Reference condition | E000 frozen CLIP video representation |
-| Student condition | E003 total-loss-selected student semantic representation |
-| Representation | Matched 512-dimensional video vectors scored against frozen CLIP dog/cat text prompts |
-| Evaluation split | Validation |
-| Notebook | 29_Dog-Cat_Semantic_Alignment.ipynb (Colab) |
-| Status | Evaluation and visual-review comparison completed |
+| Diagnostic ID | `E010_DogCatSemanticAlignment` |
+| Reference representation | [E000 — Frozen CLIP Baseline](E000_CLIPBaseline.md) |
+| Student representation | [E003 — Total-Loss Selection](E003_TotalLossSelection.md) |
+| Alignment space | Matched 512-dimensional video and frozen-CLIP text embeddings |
+| Evaluation scope | NExT-QA validation candidates selected by dog/cat annotation mentions |
+| Notebook | [29 — Dog-Cat Semantic Alignment](29_Dog-Cat_Semantic_Alignment.md) ([executable notebook](https://github.com/pgailinas/videoqa-part2/blob/main/notebooks/29_Dog-Cat_Semantic_Alignment.ipynb)) |
 
-## Purpose
+E010 is a representation-space alignment diagnostic, not a canonical registry experiment. It does not train a model, create a new representation condition, enter the Notebook 24–28 lifecycle, or contribute a held-out VideoQA score. The `E010` identifier preserves chronological navigation after E009.
 
-E000 and E003 have similar video-level representations, but paired teacher–student cosine similarity does not establish that either representation associates a video with a particular animal concept. E010 evaluates this question:
+The project shorthand “weight-space alignment” refers here to alignment within the learned 512-dimensional representation space. Notebook 29 compares embedding vectors and prompt projections; it does not compare neural-network parameter tensors.
 
-**For NExT-QA validation videos selected by dog/cat annotation mentions, do the E000 CLIP and E003 student semantic representations give the matching frozen CLIP text prompt a higher cosine score on videos visually reviewed as dogs or cats?**
+## Diagnostic Purpose
 
-E010 reuses the already-generated E000 and E003 video representations. It does not retrain either encoder. Candidate selection uses NExT-QA text; manual visual review supplies the labels used for the final prompt comparison.
+E000 and E003 have substantial video-level cosine agreement, but aggregate teacher-student similarity does not establish whether the student preserves a particular concept distinction. E010 asks whether E000 frozen-CLIP video vectors and E003 student semantic vectors rank a matching dog or cat text prompt higher for validation videos selected from dog/cat annotation mentions.
 
-## Design
+The working expectation was that both representation families would favor the matching prompt on single-concept candidates, with E003 potentially showing weaker separation because it compresses the teacher representation. No prespecified numerical success threshold was retained. The diagnostic therefore reports the observed alignment pattern and its limits rather than making an experiment-level success decision.
 
-**Candidates and review.** The validation candidate set contains 78 videos selected because dog or cat terms appear in NExT-QA question or correct-answer text. Its annotation-derived groups were 60 dog-only, 16 cat-only, and 2 with both terms. After inspecting the videos, all 78 received one visual-review label:
+## Evidence Sources
 
-| Visual-review label | Videos |
-|---|---:|
-| Dog | 55 |
-| Cat | 14 |
-| Both | 2 |
-| Neither | 4 |
-| Unclear/inaccessible | 3 |
-| **Total** | **78** |
+E010 reuses immutable upstream evidence without retraining or copying the encoders:
 
-Annotation mentions are weak candidate-selection labels, not verified object labels. The manually reviewed labels are used for the final results below.
+- E000 Notebook 23 `set_001` frozen-CLIP video representations;
+- E003 Notebook 25 video-level semantic representations;
+- NExT-QA validation questions and correct-answer text for candidate selection;
+- fixed frozen-CLIP prompts, `a photo of a dog` and `a photo of a cat`; and
+- the completed `e010_visual_review_labels.csv` inventory.
 
-**Representations and prompts.** E000 video vectors come from Notebook 23 artifact set set_001; E003 semantic vectors come from Notebook 25. Both are 512-dimensional and paired by video_id. Each video vector is scored against the frozen CLIP text embeddings for “a photo of a dog” and “a photo of a cat.” Prompt encoding used openai/clip-vit-base-patch32 at pinned revision 3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268.
+The retained execution verified the E000 shared manifest and registry entry, the E003 experiment manifest and completed Notebook 25 stage, source sizes and checksums, matching split assignments, and identical 5,440-video coverage. E010 itself intentionally uses a stage-local diagnostic manifest rather than an experiment registry entry or root lifecycle manifest.
 
-The E000 artifact metadata recorded its model revision as unavailable. Therefore, exact revision equality between the source E000 video encoder and the pinned prompt encoder could not be confirmed; this is a provenance limitation.
+The executed notebook embeds an earlier six-video Step 18 snapshot. The companion review CSV is the completed label inventory: 78 unique IDs that exactly match the candidates reconstructed from the local validation annotations, with 55 dog, 14 cat, 2 both, 4 neither, and 3 unclear labels.
 
-For each representation, the signed margin is dog-prompt cosine minus cat-prompt cosine. A positive margin means the dog prompt scores higher; a negative margin means the cat prompt scores higher. Matching-prompt rates are calculated for visually reviewed dog and cat videos. Both, neither, and unclear cases are reported descriptively and excluded from that rate.
+## Alignment Method
+
+Whole-word matches for `dog`, `dogs`, `cat`, or `cats` are drawn from each validation question and its correct answer. Incorrect answer choices are excluded. This produces 78 candidates: 60 dog-only, 16 cat-only, and 2 annotation overlaps.
+
+Both video representation families are normalized and scored against the normalized dog and cat prompt vectors. The signed margin is:
+
+```text
+dog-prompt cosine − cat-prompt cosine
+```
+
+A positive margin favors dog and a negative margin favors cat. Annotation overlaps are excluded from single-class weak-label rates. For the manual-review comparison, dog-only and cat-only review labels receive a matching-prompt interpretation; both, neither, and unclear labels remain descriptive.
+
+| Setting | Retained value | Purpose |
+|---|---|---|
+| CLIP video source | E000 Notebook 23 `set_001` | Preserve the frozen-CLIP reference representation. |
+| Student source | E003 Notebook 25 semantic vectors | Inspect the strongest retained supervised student source. |
+| Scored split | Validation | Keep the diagnostic separate from held-out VideoQA. |
+| Test scoring | Disabled | Prevent test candidates from guiding prompts or review. |
+| Prompts | `a photo of a dog`; `a photo of a cat` | Use one fixed matched prompt pair. |
+| Prompt encoder | `openai/clip-vit-base-patch32` at `3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268` | Reproduce the named frozen-CLIP text space. |
+
+E000 records its source model revision as unavailable, so exact checkpoint equality with the pinned prompt encoder cannot be established.
+
+## Implementation
+
+Notebook 29 Steps 2–6 verify upstream lineage, resolve correct-answer text, match whole-word dog/cat terms, and join the E000 and E003 vectors by split and video ID. Steps 8–11 encode the fixed prompts, compute cosine scores and signed margins, and prepare the annotation-derived review queue. Steps 12–14 save and checksum the core diagnostic artifacts. Steps 15–18 build the FiftyOne review dataset, export visualizations, validate the complete review CSV, and summarize prompt rankings by manual label.
+
+The current review path requires exactly one valid label for every scored candidate and rejects missing, extra, or duplicate IDs. The retained notebook’s six-video embedded output records an intermediate review state; the 78-row CSV records the completed review inventory used by the final synthesis.
 
 ## Results
 
-| Visual label | n | E000 mean signed margin | E000 matching prompt higher | E003 mean signed margin | E003 matching prompt higher |
+The diagnostic verified all 78 validation candidates in a shared 512-dimensional space. Mean paired E000/E003 cosine was `0.85318`; this is a representation-agreement measurement, not dog/cat correctness.
+
+### Annotation-Derived Prompt Separation
+
+| Representation | Dog-only matching prompt | Cat-only matching prompt | Single-label matching prompt | Macro rate |
+|---|---:|---:|---:|---:|
+| E000 CLIP | 59/60 (98.3%) | 14/16 (87.5%) | 73/76 (96.1%) | 92.9% |
+| E003 student | 60/60 (100%) | 0/16 (0%) | 60/76 (78.9%) | 50.0% |
+
+E003 selected the dog prompt for every single-label annotation candidate. E000 made the annotation-matching choice for most dog-only and cat-only candidates. Because these targets come from question and correct-answer text, they are weak alignment evidence rather than visual ground truth.
+
+### Completed Manual Review
+
+| Visual label | n | E000 matching prompt higher | E003 matching prompt higher | E000 mean signed margin | E003 mean signed margin |
 |---|---:|---:|---:|---:|---:|
-| Dog | 55 | +0.036637 | 54/55 (98.2%) | +0.015166 | 55/55 (100%) |
-| Cat | 14 | −0.027577 | 13/14 (92.9%) | +0.010461 | 0/14 (0%) |
+| Dog | 55 | 54/55 (98.2%) | 55/55 (100%) | +0.036637 | +0.015166 |
+| Cat | 14 | 13/14 (92.9%) | 0/14 (0%) | −0.027577 | +0.010461 |
+| Dog or cat combined | 69 | 67/69 (97.1%) | 55/69 (79.7%) | Not aggregated | Not aggregated |
 
-Across the 69 single-animal videos, E000 favored the visually matching prompt on 67/69 (97.1%); E003 did so on 55/69 (79.7%). E003’s dog prompt scored higher on all 69 dog-or-cat videos, including all 14 videos visually labeled cat. E000 distinguished the two labels substantially better in this reviewed sample.
+E003 favors the dog prompt on all 69 reviewed dog-or-cat videos, including every reviewed cat. E000 favors the visually matching prompt on 67 of 69. The completed review therefore confirms a class-asymmetric E003 response under this prompt pair within the selected sample.
 
-**Conclusion.** E003 retains a dog-prompt preference on the reviewed dog videos, but does not preserve the dog/cat distinction: it also prefers the dog prompt on every reviewed cat. E010 therefore does not support a claim of balanced dog/cat semantic alignment for E003. The result is descriptive for this annotation-selected validation set; the cat group is small, and the unverified E000 model revision limits exact prompt-encoder provenance.
+## Interpretation Boundaries
 
-**Separate annotation-derived metrics.** Before visual review, the weak annotation targets yielded E000 accuracies of 98.3% for dog and 87.5% for cat, and E003 accuracies of 100% for dog and 0% for cat. These are mention-derived results, not visually verified recognition metrics, and should not be combined with the table above.
+E010 shows that high aggregate teacher-student cosine can coexist with loss of a specific concept distinction. It supports describing E003 as dog-prompt biased under this fixed prompt pair and candidate inventory. It does not establish a general dog/cat recognition rate, explain where the bias originates, or measure neural-network parameter alignment.
 
-## FiftyOne Figures
+Candidate selection is annotation-driven rather than independently sampled, only 14 reviewed videos are cats, and E000’s exact source revision is unavailable. Both, neither, and unclear review labels have no single matching prompt and are excluded from matching-prompt rates. The diagnostic is complementary to the held-out VideoQA experiments and must not be ranked with E000–E009 accuracy results.
 
-Step 16 exports a supplementary shared PCA map with 156 points: one E000 and one E003 representation for each of the 78 videos. It colors by annotation-derived dog/cat/both target and uses marker shape for representation. This projection is exploratory and does not establish object recognition.
+## Retained Artifacts
 
-Step 17 exports the final E000-versus-E003 signed-margin plot. Each point is one video; the x-axis is the E000 signed margin, the y-axis is the E003 signed margin, and color represents the manual visual-review label (dog, cat, both, neither, or unclear). Zero lines indicate which prompt wins for each representation.
+Notebook 29 retains its outputs under `E010_DogCatSemanticAlignment/notebook_29_dog_cat_alignment/`. Core artifacts include candidate and score tables, annotation-derived metrics, normalized prompt embeddings, resolved configuration, summary, and `e010_dog_cat_run_manifest.json`. Review outputs include the completed label CSV, prompt-score and grouped-summary tables, figure files, and checksum manifests.
 
-## Saved Artifacts
-
-The notebook saves the core scoring artifacts, visual-review results, figures, and manifests under the E010 Notebook 29 output directory in Google Drive. The relevant visual-review artifacts are:
-
-- e010_visual_review_prompt_scores.csv
-- e010_visual_review_prompt_summary.csv
-- e010_visual_review_prompt_manifest.json
-- e010_fiftyone_e000_e003_shared_pca_dot_map.png
-- e010_fiftyone_dot_map_manifest.json
-- e010_fiftyone_signed_prompt_margin_comparison.png
-- e010_fiftyone_signed_prompt_margin_manifest.json
-
-The Step 16, Step 17, and Step 18 outputs reported successful Drive copies with matching SHA-256 checksums. The input review-label file, e010_visual_review_labels.csv, contains one label for each candidate video.
-
-The notebook’s final Colab save state should be confirmed after the final output cells run so the executed notebook can be recovered along with the Drive artifacts.
+The stage-local run manifest is the intended diagnostic artifact record. A canonical experiment registry entry and root `experiment_manifest.json` are not applicable to E010.

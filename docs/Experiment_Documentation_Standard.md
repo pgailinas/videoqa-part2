@@ -6,7 +6,9 @@ has_toc: true
 
 # Experiment Documentation Standard
 
-Experiment pages document individual scientific investigations. Use exactly four main sections, in this order: **Purpose**, **Design**, **Code Changes**, and **Results**. Configuration changes belong in Design; Code Changes explains implementation changes using pseudocode and precise source references by default. Results includes interpretation, limitations, and the documented branch decision. Keep experiment identity, reference condition, representation, and notebooks used in a short introductory table. Omit the Status row because E000–E009 are complete. Add subsections only when the content warrants them; do not turn every requirement below into a separate heading.
+This standard applies to the canonical E000–E009 VideoQA experiments. Their pages use exactly four main sections, in this order: **Purpose**, **Design**, **Code Changes**, and **Results**. Configuration changes belong in Design; Code Changes explains implementation changes using pseudocode and precise source references by default. Results includes interpretation, limitations, and the documented branch decision. Keep experiment identity, reference condition, representation, and notebooks used in a short introductory table. Omit the Status row because E000–E009 are complete. Add subsections only when the content warrants them; do not turn every requirement below into a separate heading.
+
+E010 is a named representation-space alignment diagnostic rather than a canonical registry experiment. Its page may use a diagnostic-specific structure covering purpose, evidence sources, alignment method, implementation, results, interpretation boundaries, and retained artifacts. It must still preserve source lineage, distinguish annotation-derived targets from manual review, and ground observed values in retained evidence. The E010 identifier preserves project chronology and navigation; it does not imply applicability of the canonical experiment lifecycle or four-section template.
 
 ## Purpose
 
@@ -14,7 +16,7 @@ State the research question, the limitation or prior finding that motivated it, 
 
 Explain each scientific investigation once. Preserve original experiment identifiers, canonical names, configurations, and results when changing presentation order. Describe parallel investigations and documented follow-ups without implying that experiment numbers define a causal sequence.
 
-The E000–E009 program is complete. Unresolved questions may be identified as limitations or possible future research; they do not create queued experiments or implementation commitments.
+The E000–E009 canonical experiment program and the E010 diagnostic are complete. Unresolved questions may be identified as limitations or possible future research; they do not create queued experiments or implementation commitments.
 
 ## Design
 
@@ -46,7 +48,7 @@ has_toc: true
 | Notebooks Used | 27 — VideoQA evaluation; 28 — comparison and analysis |
 ```
 
-Use the experiment's numeric ID for child `nav_order`: E000–E009 use 0–9. The Experiments landing page retains top-level position 10. This sidebar order supports lookup; the narrative and experiment groups may use a different reading order.
+Use the experiment's numeric ID for child `nav_order`: E000–E009 use 0–9. The E010 diagnostic may use child `nav_order: 10` to preserve chronological lookup. The Experiments landing page retains top-level position 10; parent and child navigation orders are scoped independently. This sidebar order supports lookup, while the narrative and experiment groups may use a different reading order.
 
 **Approach and controls.** Explain the changed factor or factors, reference condition, important fixed conditions, representations, architecture, data splits, training, checkpoint selection, and evaluation scope. Identify the primary comparison and any secondary or exploratory comparisons. If aggregation, architecture, representation interface, and answer scorer change together, describe the complete system comparison and its attribution limits rather than claiming a single-factor test.
 

@@ -2,7 +2,7 @@
 
 This repository contains ECE 551 Part 2, an investigation of representation learning and evaluation for Video Question Answering (VideoQA) using NExT-QA. It combines compact autoencoders aligned with a frozen CLIP teacher, complementary tests of frozen-CLIP aggregation and segmentation, and learned temporal attention over frozen student representations.
 
-The E000–E009 experimental program is complete. The [project home](docs/index.md) presents the research narrative, conclusions, and external research papers for further reading.
+The E000–E009 canonical experiment program and the separate E010 representation-space alignment diagnostic are complete. The [project home](docs/index.md) presents the research narrative, conclusions, and external research papers for further reading.
 
 ## Research Question
 
@@ -20,6 +20,7 @@ Student optimization uses video and frozen-CLIP targets rather than NExT-QA answ
 - Semantic validation and supervised VideoQA favor different checkpoints. E001 has the higher parameter-free point estimate without a significant advantage after multiple-comparison correction; E003 has the stronger supervised result. Semantic diagnostics and downstream task utility require separate evaluation.
 - Removing reconstruction, hard question-only segment selection, and finer fixed segmentation did not establish improvements under their matched comparisons.
 - The tested Conv3D encoder and candidate-conditioned temporal attention did not establish improvements under their respective primary comparisons. E008 differs from E003 in both architecture and checkpoint-selection rule; its supervised comparison additionally changes the retained answer scorer. E009 changes both aggregation and the scorer, so it evaluates a complete attention interface.
+- E010’s fixed dog/cat prompt analysis exposes a class-asymmetric E003 response hidden by aggregate teacher cosine: E003 favors dog on all 69 reviewed dog-or-cat candidates, while E000 favors the visually matching prompt on 67. This annotation-selected validation sample is diagnostic rather than a general recognition benchmark.
 
 These findings apply to the tested conditions. Nonsignificant differences do not establish equivalence, and the temporal findings do not rule out other temporal models.
 
@@ -51,7 +52,7 @@ The project coordinates text, video, student-training, and evaluation workflows.
   <img src="docs/images/overview/overview_pipeline.png" width="1000" alt="ECE 551 Part 2 overview showing NExT-QA inputs, notebook dependencies, and execution paths">
 </a>
 
-Dashed arrows show external NExT-QA input data, dotted arrows show artifacts passed between notebooks, and solid arrows show notebook execution paths. Notebook 21 independently creates the shared CLIP text representations. Notebooks 22 and 23 prepare the aligned video inventory and frozen CLIP video representations. From those common inputs, the project supports a direct CLIP baseline, a derived student-latent evaluation, and a student-semantic workflow that includes training, representation generation, and semantic evaluation. E009 reuses frozen E003 segment representations and trains a candidate-conditioned attention interface without retraining the student encoder. Notebook 27 produces the held-out VideoQA results, and Notebook 28 performs the final read-only comparison of eligible methods and experiments.
+Dashed arrows show external NExT-QA input data, dotted arrows show artifacts passed between notebooks, and solid arrows show notebook execution paths. Notebook 21 independently creates the shared CLIP text representations. Notebooks 22 and 23 prepare the aligned video inventory and frozen CLIP video representations. From those common inputs, the project supports a direct CLIP baseline, a derived student-latent evaluation, and a student-semantic workflow that includes training, representation generation, and semantic evaluation. E009 reuses frozen E003 segment representations and trains a candidate-conditioned attention interface without retraining the student encoder. Notebook 27 produces the held-out VideoQA results, Notebook 28 performs the final read-only comparison of eligible VideoQA methods, and Notebook 29 performs the separate E010 validation-only dog/cat prompt analysis with FiftyOne-assisted review.
 
 Detailed notebook responsibilities, dependencies, and description pages are collected in [Notebooks](docs/Notebooks.md). The main documentation entry points are:
 
@@ -75,7 +76,7 @@ Notebook Step 0 cells contain run-specific controls such as dataset scope, exper
 
 ## Colab and CARC Execution
 
-Notebooks 21–28 support explicit `colab` and `carc` execution. Colab uses `/content`, Google Drive, and the `GITHUB_TOKEN` secret. CARC uses scratch runtime storage, a mounted persistent filesystem, and a protected token file. Both platforms follow the same artifact, manifest, fingerprint, and experiment methodology. Under the current CARC policy, generated outputs remain in scratch; persistent promotion requires enabled controls and platform authorization. See [Project Directory Structure](docs/Project_Directory_Structure.md) for the storage contract and platform-specific paths.
+Notebooks 21–28 support explicit `colab` and `carc` execution. Colab uses `/content`, Google Drive, and the `GITHUB_TOKEN` secret. CARC uses scratch runtime storage, a mounted persistent filesystem, and a protected token file. Both platforms follow the same artifact, manifest, fingerprint, and experiment methodology. Under the current CARC policy, generated outputs remain in scratch; persistent promotion requires enabled controls and platform authorization. Notebook 29 is the Colab-specific E010 review workflow because it restores videos and launches FiftyOne. See [Project Directory Structure](docs/Project_Directory_Structure.md) for the storage contract and platform-specific paths.
 
 ## Local Environment
 
@@ -96,7 +97,7 @@ Each retained scientific condition receives an immutable experiment identity. De
 
 ## Interpretation Boundaries
 
-- NExT-QA annotations are the only ground-truth labels currently used by the project.
+- NExT-QA answer annotations provide the benchmark labels. E010 additionally uses manual dog/cat review labels for a small, annotation-selected validation sample; those labels do not define a general recognition benchmark.
 - CLIP teacher targets are supervisory signals, not independent truth.
 - Reconstruction quality measures retained visual detail.
 - Teacher cosine similarity measures imitation of the frozen teacher.

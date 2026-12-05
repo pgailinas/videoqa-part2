@@ -37,7 +37,7 @@ The completed text representations are consumed by Notebook 24 for validation-on
 
 The notebook operates under these experimental boundaries:
 
-- NExT-QA annotations are the only ground-truth source.
+- NExT-QA annotations are the only ground-truth source used to build these reusable question-answer text representations.
 - The pretrained CLIP text encoder is frozen and used only for representation extraction.
 - CLIP representations are learned features, not independent semantic labels or ground truth.
 - Each question-answer candidate is encoded independently using the same fixed text template.

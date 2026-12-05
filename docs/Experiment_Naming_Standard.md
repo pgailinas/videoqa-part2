@@ -6,7 +6,7 @@ has_toc: true
 
 # Experiment Naming Standard
 
-An experiment is one uniquely identified scientific condition with its own canonical artifacts and lifecycle manifest. Newly trained student experiments normally begin with Notebook 24 and proceed through Notebook 27. A derived experiment may begin later when it records verified lineage to an immutable source artifact. Frozen-CLIP conditions such as `E000_CLIPBaseline` and `E005_QuestionOnlyMaxSegment` begin in Notebook 27 because they consume shared CLIP representations directly. Notebook 28 is a read-only examination of every eligible registered experiment and is not an experiment stage.
+An experiment is one uniquely identified scientific condition with its own canonical artifacts and lifecycle manifest. Newly trained student experiments normally begin with Notebook 24 and proceed through Notebook 27. A derived experiment may begin later when it records verified lineage to an immutable source artifact. Frozen-CLIP conditions such as `E000_CLIPBaseline` and `E005_QuestionOnlyMaxSegment` begin in Notebook 27 because they consume shared CLIP representations directly. Notebook 28 is a read-only examination of every eligible registered VideoQA experiment and is not an experiment stage.
 
 | Element | Format | Example |
 |---|---|---|
@@ -19,7 +19,13 @@ An experiment is one uniquely identified scientific condition with its own canon
 
 ## Scope and Presentation Order
 
-This standard records the identity, artifact, and lifecycle conventions used by the completed E000–E009 implementation. Registration, resume, and stage-completion instructions describe those implemented conventions; they do not constitute a plan to add experiments or modify completed artifacts.
+This standard records the identity, artifact, and lifecycle conventions used by the completed E000–E009 canonical experiment implementation. Registration, resume, and stage-completion instructions describe those implemented conventions; they do not constitute a plan to add experiments or modify completed artifacts.
+
+### E010 Diagnostic Identifier
+
+`E010_DogCatSemanticAlignment` is a project-local identifier for a representation-space alignment diagnostic implemented by Notebook 29. It reuses immutable E000 and E003 artifacts, performs no training or held-out VideoQA evaluation, and does not participate in the experiment registry or Notebook 24–28 lifecycle. Its `e010_dog_cat_run_manifest.json` is the diagnostic’s stage-local artifact record.
+
+The `E010` prefix preserves chronological navigation after E009. It does not convert the diagnostic into a canonical registered experiment, require a root `experiment_manifest.json`, or make the standard experiment-page template applicable. Documentation must identify E010 as a diagnostic wherever that distinction affects interpretation or artifact expectations.
 
 Experiment identity is independent of presentation order. The [project home](index.md) and [Experiments index](Experiments.md) may group conditions by research question and narrative progression. The numerical experiment sidebar remains available for lookup. Reordering a discussion never changes an assigned ID, canonical name, artifact path, configuration, result, or source lineage.
 
@@ -51,7 +57,7 @@ Examples include `E001_N27_representation_videoqa_metrics.csv` and `E002_N27_rep
 
 The prefix is an export convention, not authorization to rename canonical artifacts in place. Canonical renames require coordinated updates to producing notebooks, consuming notebooks, configuration helpers, manifest paths, sizes, and checksums.
 
-The [Experiments page](Experiments.md) provides the human-readable inventory of assigned conditions, completed research paths, branch decisions, and evidence boundaries. The `experiment_registry.json` file is authoritative for identity allocation. This naming standard defines identity and artifact conventions; it does not prescribe additional experiments.
+The [Experiments page](Experiments.md) provides the human-readable inventory of assigned conditions, completed research paths, branch decisions, and evidence boundaries. The `experiment_registry.json` file is authoritative for canonical experiment identity allocation. E010’s Notebook 29 files remain identified by their diagnostic directory and stage-local manifest. This naming standard defines identity and artifact conventions; it does not prescribe additional experiments.
 
 ## Shared Artifact-Set Names
 

@@ -82,6 +82,7 @@ VideoQA_Part2/
 | `notebook_25_representations/` | Model-specific representation shards, finalized representations, schemas, validation reports, and manifest. |
 | `notebook_26_semantic_evaluation/` | Semantic-discrimination, retrieval, teacher-agreement, embedding-health, and comparison reports. |
 | `notebook_27_videoqa/` | VideoQA predictions, learned task models when applicable, validation reports, and summaries. |
+| `notebook_29_dog_cat_alignment/` | E010 candidate scores, prompt embeddings, review handoffs, visualizations, summaries, and checksum manifests. |
 
 Stage responsibilities, including Notebook 28's read-only role, are defined under [Notebook Responsibilities](#notebook-responsibilities).
 
@@ -99,6 +100,7 @@ Canonical artifact identity includes the complete experiment and stage path, so 
 | Student representations | `experiments/<experiment>/notebook_25_representations/` | Must remain tied to the exact selected-model fingerprint |
 | Semantic evaluation | `experiments/<experiment>/notebook_26_semantic_evaluation/` | Measures one experiment's representations |
 | VideoQA outputs | `experiments/<experiment>/notebook_27_videoqa/` | Measures one experiment under the configured task protocol |
+| Dog/cat alignment outputs | `experiments/E010_DogCatSemanticAlignment/notebook_29_dog_cat_alignment/` | Retains the validation-only concept-alignment analysis and review handoffs |
 
 Shared-set compatibility and reuse are defined under [Shared Artifact Set Versioning](#shared-artifact-set-versioning).
 
@@ -144,6 +146,8 @@ Every canonical experiment folder must contain `experiment_manifest.json`. The m
 - stage artifact-manifest paths;
 - timestamps and runtime information retained by the notebooks.
 
+E010 is a diagnostic outlier rather than a canonical experiment. Notebook 29 writes `e010_dog_cat_run_manifest.json` inside `notebook_29_dog_cat_alignment/`; that stage-local record is the intended diagnostic manifest. E010 does not require a registry entry or root `experiment_manifest.json`.
+
 ### Notebook Responsibilities
 
 | Notebooks | Responsibility |
@@ -151,6 +155,7 @@ Every canonical experiment folder must contain `experiment_manifest.json`. The m
 | 21–23 | Produce and validate shared artifact sets, resolve shared-set paths, and update the applicable shared-set records. |
 | 24–27 | Produce the applicable experiment stages, resolve paths from experiment identity and manifest, validate upstream fingerprints, and write outputs within their own local stage directories. |
 | 28 | Discover eligible experiments through the registry, validate each applicable canonical handoff, and present comparisons. It creates no persistent output directory, writes no files, and updates no stage, manifest, registry, or lifecycle state. |
+| 29 | Reuse verified E000 and E003 video representations for E010 validation scoring, persist its own analysis artifacts when authorized, and support FiftyOne-assisted manual review. |
 
 Each experiment-producing stage updates only its own stage record using a staged, atomic manifest write. An experiment includes only the producing stages applicable to its condition; derived experiments retain verified references to their source artifacts.
 
@@ -186,11 +191,11 @@ The configuration module provides helpers that resolve:
 
 - the experiment registry and experiment manifest;
 - local and persistent experiment roots;
-- Notebook 24–27 producing-stage directories;
+- Notebook 24–27 producing-stage directories and the E010 Notebook 29 analysis directory;
 - checkpoint, model, representation, report, and manifest paths;
 - shared Notebook 21–23 registry, set manifests, and versioned artifact paths.
 
-Notebooks 21–28 use these shared-set and experiment-aware helpers rather than constructing canonical paths independently.
+Notebooks 21–29 use the shared-set and experiment-aware helpers appropriate to their workflows rather than constructing canonical source paths independently. Notebook 29 derives its E010 diagnostic output directory from the configured experiments storage root without registering a canonical experiment.
 
 ## Important Rules
 

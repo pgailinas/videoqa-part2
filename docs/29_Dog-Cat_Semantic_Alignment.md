@@ -16,85 +16,95 @@ has_toc: false
 
 ## 1. Purpose
 
-Notebook 29 evaluates whether E000 CLIP video representations and E003 student semantic representations rank the CLIP dog or cat text prompt higher for NExT-QA validation videos. Annotation text selects the candidates; manual visual review provides the labels for the final comparison.
+Notebook 29 implements the [E010 — Dog/Cat Semantic Alignment diagnostic](E010_DogCatSemanticAlignment.md). It tests whether matched E000 frozen-CLIP video vectors and E003 student semantic vectors rank fixed dog and cat CLIP text prompts consistently with annotation-derived candidates and a manually reviewed subset.
 
-The notebook uses FiftyOne in Colab to inspect videos and create two figures: a supplementary shared PCA map and a signed-margin plot colored by visual-review label.
+This is a validation-only concept-alignment diagnostic. It does not train either representation, evaluate held-out VideoQA, or establish general object-recognition accuracy.
 
 ## 2. Scope and Dependencies
 
-- **Experiment:** E010 — Dog-Cat Semantic Alignment.
-- **Execution:** Google Colab. Step 1 restores the compressed NExT-QA video archive from Google Drive to Colab runtime storage for video review.
-- **Scored split:** Validation only; test scoring is disabled for this run.
-- **Candidate set:** 78 validation videos selected from NExT-QA question/correct-answer mentions of dog or cat.
-- **Source representations:** E000 CLIP video representations and E003 student semantic representations, each 512-dimensional and paired by video ID.
-- **Prompt encoder:** Frozen openai/clip-vit-base-patch32; the prompt-encoding revision is pinned in the E010 configuration.
-- **Visual-review input:** e010_visual_review_labels.csv, with one label per candidate: dog, cat, both, neither, or unclear.
-- **Visualization:** FiftyOne runs in the Colab notebook using the restored local video files and E010 score/review fields.
+The notebook reuses E000 Notebook 23 `set_001` video representations and E003 Notebook 25 semantic representations. It selects candidate videos from whole-word dog or cat mentions in NExT-QA questions or correct-answer text, aligns both 512-dimensional representation families by video ID, and scores them against fixed frozen-CLIP prompts.
 
-The notebook consumes completed upstream artifacts; it does not train the student or regenerate the E000/E003 representations.
+Validation candidates are the active scoring scope. Test annotations may be scanned to verify candidate selection, but test scoring remains disabled unless `RUN_TEST_EVALUATION` is explicitly enabled. Annotation mentions are weak selection labels rather than confirmation that an animal is visible. Manual review is a separate descriptive evidence layer.
 
-## 3. Configuration and Inputs
+E000 records its CLIP revision as unavailable. Notebook 29 pins the prompt encoder when it resolves the model, but cannot prove that this revision exactly matches the E000 video encoder.
 
-Step 0 controls the E010 experiment, source artifact IDs, annotation splits, dog/cat prompts, candidate cap, test-scoring gate, FiftyOne settings, and Google Drive writes.
+## 3. Configuration
 
-Required inputs are the verified E000 set_001 video representation artifacts, the completed E003 Notebook 25 semantic representations, NExT-QA question annotations, the compressed video archive in Google Drive, and the completed visual-review CSV. The notebook validates source manifests, checksums, candidate coverage, video IDs, embedding dimensions, and split assignments before scoring.
+| Setting | Checked-in value | Effect |
+|---|---|---|
+| `EXPERIMENT_NAME` | `E010_DogCatSemanticAlignment` | Selects the E010 output namespace. |
+| `SOURCE_CLIP_EXPERIMENT_NAME` | `E000_CLIPBaseline` | Selects frozen-CLIP video vectors. |
+| `SOURCE_CLIP_VIDEO_ARTIFACT_SET_ID` | `set_001` | Selects the six-second Notebook 23 artifact set. |
+| `SOURCE_STUDENT_EXPERIMENT_NAME` | `E003_TotalLossSelection` | Selects the student source condition. |
+| `SOURCE_STUDENT_REPRESENTATION` | `semantic` | Uses E003 video-level semantic vectors. |
+| `ANNOTATION_SPLITS` | `("val", "test")` | Scans both annotation inventories for candidate provenance. |
+| `RUN_TEST_EVALUATION` | `False` | Restricts scoring to validation candidates. |
+| `MAX_CANDIDATES_PER_SPLIT` | `None` | Retains every eligible candidate. |
+| `DOG_PROMPTS` | `("a photo of a dog",)` | Defines the dog prompt class. |
+| `CAT_PROMPTS` | `("a photo of a cat",)` | Defines the cat prompt class. |
+| `EXCLUDE_OVERLAPPING_FROM_CLASS_METRICS` | `True` | Excludes dog-and-cat overlaps from single-class rates. |
+| `ENABLE_FIFTYONE` | `True` | Builds the review dataset and visualizations. |
+| `ENABLE_GOOGLE_DRIVE_WRITES` | `False` | Keeps persistent writes disabled by default. |
 
-The prompt encoder used the pinned revision 3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268. The E000 source artifact metadata reported its revision as unavailable, so exact revision equality could not be confirmed.
+The retained execution authorized persistent writes only after the core runtime artifacts were finalized and verified. That run scored validation candidates and kept test scoring disabled.
 
-## 4. Processing Workflow
+## 4. Required Inputs
 
-1. Initialize Colab, mount Google Drive, update the Part 2 repository, and restore the local NExT-QA video cache.
-2. Resolve and validate E000, E003, and annotation inputs; align representations by video ID.
-3. Select the 78 validation candidates and compute E000/E003 dog and cat cosine scores.
-4. Validate embedding health and report paired representation and geometry diagnostics.
-5. Encode the configured dog/cat prompts with the pinned frozen CLIP text model.
-6. Build the E010 FiftyOne review dataset and candidate review queue.
-7. Step 14 saves and verifies the core E010 scoring artifacts in Drive when Google Drive writes are enabled.
-8. Step 16 creates a supplementary shared E000/E003 PCA map. Each candidate contributes two points; marker shape distinguishes representation and color shows the NExT-QA annotation-derived target.
-9. Step 17 creates the final signed-margin plot using visual-review labels for color. The x-axis is E000’s dog-minus-cat cosine margin and the y-axis is E003’s. Positive values favor dog; negative values favor cat. The plot and checksum manifest are copied to Drive and verified.
-10. Step 18 joins visual-review labels to the prompt scores, reports results by label, and saves a per-video score table, summary, and manifest to Drive.
+- NExT-QA validation and test question CSVs with `question`, `answer`, and `a0`–`a4` fields.
+- E000 Notebook 23 `set_001` manifest, registry record, and `clip_video_representations.csv`.
+- E003 experiment manifest and completed Notebook 25 `student_video_semantic_representations.csv`.
+- The NExT-QA video archive when FiftyOne review is enabled.
+- `openai/clip-vit-base-patch32` and its processor for prompt encoding.
+- `e010_visual_review_labels.csv` only when the complete current visual-review comparison step is run.
+- Google Drive access for Colab restoration or explicitly authorized persistent copies.
 
-## 5. Completed Visual Review and Prompt Results
+## 5. Processing Workflow
 
-The 78 candidate videos received these visual-review labels:
+1. Validate the E010 identity, source conditions, split policy, prompts, display settings, and write controls.
+2. Initialize Colab, restore the video cache, load shared configuration, and resolve runtime and persistent paths.
+3. Verify the shared and experiment registries, source manifests, source checksums, stage completion, and annotation files.
+4. Load E000 and E003 video representations; require unique, finite, nonzero 512-dimensional vectors with identical video and split coverage.
+5. Resolve correct-answer text and select whole-word dog or cat mentions from questions or correct answers, retaining overlap and annotation provenance.
+6. Align enabled candidates to both representation families and normalize the vectors.
+7. Measure embedding health and paired E000/E003 cosine agreement as diagnostics.
+8. Resolve and pin the frozen CLIP prompt encoder, encode the dog and cat prompts, and validate the normalized prompt vectors.
+9. Compute dog and cat cosine scores, winning classes, and signed margins for each representation.
+10. Summarize annotation-derived class separation, excluding overlap candidates from single-class accuracy.
+11. Build a review queue that prioritizes disagreements and low-margin cases while retaining annotation evidence.
+12. Save, reload, and checksum the candidate, score, metric, prompt-vector, configuration, summary, and manifest artifacts.
+13. When authorized, copy the verified artifacts to persistent storage and confirm destination checksums.
+14. Build the FiftyOne dataset and optionally export the shared PCA and signed-margin views.
+15. When a complete review-label CSV is available, require exact duplicate-free coverage of all scored candidates before exporting visual-review comparisons.
 
-| Label | Count |
-|---|---:|
-| Dog | 55 |
-| Cat | 14 |
-| Both | 2 |
-| Neither | 4 |
-| Unclear/inaccessible | 3 |
+## 6. Validation
 
-Matching-prompt rates apply only to dog-only and cat-only videos:
+Notebook 29 requires source identity and checksum agreement, E003 Notebook 25 completion, matching 5,440-video coverage, consistent split assignments, finite nonzero vectors, a 512-dimensional shared space, exact candidate joins, and test-gate compliance. Prompt vectors must be finite, normalized, and dimensionally compatible. Saved tables are reloaded and checked for row counts, schemas, file sizes, and SHA-256 values before persistence.
 
-| Visual label | E000 CLIP | E003 student |
-|---|---:|---:|
-| Dog: dog prompt higher | 54/55 (98.2%) | 55/55 (100%) |
-| Cat: cat prompt higher | 13/14 (92.9%) | 0/14 (0%) |
-| Dog-or-cat combined | 67/69 (97.1%) | 55/69 (79.7%) |
+The implementation verifies the E000 and E003 lifecycle records. E010 is intentionally outside the canonical experiment registry and uses the stage-local `e010_dog_cat_run_manifest.json` to record diagnostic output checksums.
 
-E003 favors the dog prompt for all 69 dog-or-cat videos, including every reviewed cat. This indicates a dog-prompt bias in this sample rather than preservation of the dog/cat distinction. E000 is substantially more balanced on the reviewed candidates. Both, neither, and unclear cases are descriptive and do not have a single matching prompt.
+The retained execution verified 78 validation candidates, exact E000/E003 coverage, and all core artifact checks. Its embedded Step 18 output is an earlier six-video review snapshot. The companion retained `e010_visual_review_labels.csv` contains 78 unique valid labels and exactly matches the current candidate-selection contract, so it is the authoritative review-label inventory for the completed comparison. See [Results and Insights](Results_and_Insights.md) for measured values and [E010](E010_DogCatSemanticAlignment.md) for scientific interpretation.
 
-The earlier annotation-derived metrics are separate: E000 reached 98.3% dog and 87.5% cat accuracy; E003 reached 100% dog and 0% cat accuracy on the single-label weak targets. Those labels come from QA text, not visual confirmation.
+Teacher-student cosine measures representation agreement, annotation-derived accuracy uses weak text labels, and manual review describes only the reviewed videos. None is independent proof of general dog/cat recognition.
 
-These findings describe a small, annotation-selected validation sample, especially the 14 reviewed cats. They do not establish general recognition accuracy. The E000 source model revision was recorded as unavailable, so exact revision equality with the pinned CLIP prompt encoder remains unverified.
+## 7. Generated Artifacts
 
-## 6. Generated Artifacts and Persistence
+The runtime and optional persistent directory is `experiments/E010_DogCatSemanticAlignment/notebook_29_dog_cat_alignment/`.
 
-Core E010 artifacts include candidate and video-score CSVs, metrics, prompt embeddings, configuration, summary, and run manifest. Visual-review comparison outputs are:
+| Artifact | Purpose |
+|---|---|
+| `e010_dog_cat_candidates.csv` | Candidate identities and annotation provenance. |
+| `e010_dog_cat_video_scores.csv` | E000/E003 prompt scores, predictions, and margins. |
+| `e010_dog_cat_metrics.csv` | Annotation-derived separation summaries. |
+| `e010_dog_cat_prompt_embeddings.npz` | Normalized dog and cat prompt vectors. |
+| `e010_dog_cat_configuration.json` | Resolved source, split, prompt, model, and output configuration. |
+| `e010_dog_cat_summary.json` | Concise execution summary. |
+| `e010_dog_cat_run_manifest.json` | Artifact paths, sizes, and SHA-256 values. |
+| `e010_fiftyone_e000_e003_shared_pca_dot_map.png` | Supplementary shared PCA visualization. |
+| `e010_fiftyone_dot_map_manifest.json` | PCA figure provenance and checksum. |
+| `e010_fiftyone_signed_prompt_margin_comparison.png` | Signed E000/E003 prompt-margin visualization. |
+| `e010_fiftyone_signed_prompt_margin_manifest.json` | Signed-margin figure provenance and checksum. |
+| `e010_visual_review_prompt_scores.csv` | Current-code visual-review join and per-video scores. |
+| `e010_visual_review_prompt_summary.csv` | Current-code visual-review group summary. |
+| `e010_visual_review_prompt_manifest.json` | Visual-review artifact checksums. |
 
-- e010_visual_review_prompt_scores.csv
-- e010_visual_review_prompt_summary.csv
-- e010_visual_review_prompt_manifest.json
-
-Figures and their manifests are:
-
-- e010_fiftyone_e000_e003_shared_pca_dot_map.png
-- e010_fiftyone_dot_map_manifest.json
-- e010_fiftyone_signed_prompt_margin_comparison.png
-- e010_fiftyone_signed_prompt_margin_manifest.json
-
-The Step 16 PCA output is supplementary. The Step 17 signed-margin figure is the primary alignment visualization because it shows which prompt each representation favors and uses manually reviewed labels for color.
-
-Step 14, Step 16, Step 17, and Step 18 outputs reported successful Google Drive copies with matching SHA-256 checksums. The FiftyOne dataset and live App are runtime objects; the notebook itself must also be saved in Colab with its final outputs so the executed analysis is recoverable.
+The live FiftyOne dataset and App session are runtime objects rather than canonical retained artifacts.

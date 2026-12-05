@@ -7,7 +7,7 @@ has_toc: false
 
 # Notebooks
 
-Notebooks 21–28 implement the complete Part 2 workflow. Their description pages document stable behavior, inputs, outputs, validation gates, artifact contracts, and downstream consumers. Experiment-specific findings remain on the experiment pages and in [Results and Insights](Results_and_Insights.md).
+Notebooks 21–29 implement the complete Part 2 workflow. Their description pages document stable behavior, inputs, outputs, validation gates, artifact contracts, and downstream consumers. Experiment-specific findings remain on the experiment pages and in [Results and Insights](Results_and_Insights.md).
 
 ## Workflow Overview
 
@@ -19,7 +19,7 @@ Select the diagram to view it at full size.
 
 Dashed arrows represent external NExT-QA inputs, dotted arrows represent internal artifact dependencies, and solid arrows represent notebook execution paths. Notebook 21 generates shared text representations independently of the video preparation path in Notebooks 22–23.
 
-The baseline consumes frozen CLIP representations directly in Notebook 27. Student workflows train and select a model in Notebook 24, generate verified representations in Notebook 25, and use Notebook 26 for semantic evaluation where applicable. Derived conditions reuse verified source representations rather than repeating upstream training. Notebook 28 reads eligible results and presents comparisons without writing artifacts or updating experiment lifecycle state.
+The baseline consumes frozen CLIP representations directly in Notebook 27. Student workflows train and select a model in Notebook 24, generate verified representations in Notebook 25, and use Notebook 26 for semantic evaluation where applicable. Derived conditions reuse verified source representations rather than repeating upstream training. Notebook 28 reads eligible VideoQA results and presents comparisons without writing artifacts or updating experiment lifecycle state. Notebook 29 performs the separate E010 validation-only dog/cat prompt-alignment analysis with optional FiftyOne review.
 
 Annotation inputs do not authorize answer-label supervision of the student encoder. Student training and checkpoint selection use representation-training validation criteria; NExT-QA training labels supervise downstream answer models in Notebook 27, and held-out predictions are frozen before test labels are joined.
 
@@ -35,6 +35,7 @@ Annotation inputs do not authorize answer-label supervision of the student encod
 | [26 — Semantic Recognition Evaluation](26_Semantic_Recognition_Evaluation.md) | Evaluate validation-only semantic agreement, separation, geometry, and retrieval. |
 | [27 — Representation VideoQA](27_Representation_VideoQA.md) | Train downstream methods and produce frozen held-out predictions. |
 | [28 — Analyze Results](28_Analyze_Results.md) | Perform read-only, video-clustered cross-experiment analysis. |
+| [29 — Dog-Cat Semantic Alignment](29_Dog-Cat_Semantic_Alignment.md) | Score E000/E003 validation candidates against fixed dog/cat prompts and support visual review. |
 
 ## Execution Paths
 
@@ -44,8 +45,9 @@ Annotation inputs do not authorize answer-label supervision of the student encod
 | Derived latent | Notebook 21 and compatible shared video artifacts | Verified source Notebook 25 latent representations, produced by the source Notebook 24–25 workflow | Notebook 27, then Notebook 28 |
 | Student semantic | Notebook 21 and Notebooks 22–23 | Notebook 24 model selection, Notebook 25 representation generation, and Notebook 26 semantic evaluation | Notebook 27, then Notebook 28 |
 | Derived attention | Notebook 21 and compatible shared artifacts | Verified ordered E003 segment representations and source lineage; E009 reuses them without retraining the encoder | Notebook 27 attention and answer-model training, then Notebook 28 |
+| Concept alignment | NExT-QA annotations and restored videos | Verified E000 Notebook 23 and E003 Notebook 25 video representations | Notebook 29 validation scoring and optional FiftyOne review |
 
-These paths describe dependencies, not a requirement to rerun upstream notebooks for every experiment. Compatible experiments reuse validated shared sets and immutable source artifacts. Notebook 28 also reads Notebook 26 semantic results where applicable.
+These paths describe dependencies, not a requirement to rerun upstream notebooks for every experiment. Compatible experiments reuse validated shared sets and immutable source artifacts. Notebook 28 also reads Notebook 26 semantic results where applicable. Notebook 29 is outside the held-out VideoQA path and does not feed Notebook 28.
 
 See [Experiments](Experiments.md) for the scientific questions, completed branch decisions, and evidence boundaries, and [Project Directory Structure](Project_Directory_Structure.md) for artifact locations and promotion rules.
 

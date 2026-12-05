@@ -29,6 +29,7 @@ Short answers to questions about the research, experiment design, and notebook w
   - [Why keep the test split separate?](#why-keep-the-test-split-separate)
   - [What makes a comparison controlled?](#what-makes-a-comparison-controlled)
   - [Does an unsuccessful condition rule out the broader idea?](#does-an-unsuccessful-condition-rule-out-the-broader-idea)
+  - [What does E010 establish about dog and cat concepts?](#what-does-e010-establish-about-dog-and-cat-concepts)
 - [Notebooks](#notebooks)
   - [Can notebooks be run out of order?](#can-notebooks-be-run-out-of-order)
   - [What distinguishes shared artifacts from experiment artifacts?](#what-distinguishes-shared-artifacts-from-experiment-artifacts)
@@ -76,7 +77,7 @@ No. Reconstructing visual appearance does not establish that a representation pr
 
 ### What defines an experiment?
 
-An experiment is a uniquely identified scientific condition with a defined purpose, design, and evaluation. It may train a model, reuse an existing checkpoint, or evaluate shared representations. See the [Experiments page](Experiments.md).
+An experiment is a uniquely identified scientific condition with a defined purpose, design, and evaluation. It may train a model, reuse an existing checkpoint, or evaluate shared representations. E010 is explicitly an outlier representation-space diagnostic rather than a canonical registry experiment. See the [Experiments page](Experiments.md).
 
 ### How does an experiment differ from a notebook?
 
@@ -113,6 +114,10 @@ A controlled comparison keeps relevant settings matched while changing the facto
 ### Does an unsuccessful condition rule out the broader idea?
 
 No. Evidence applies to the architecture, objective, data, and evaluation actually tested. A condition that does not demonstrate an improvement does not establish that every approach to the broader idea will fail.
+
+### What does E010 establish about dog and cat concepts?
+
+E010 shows a dog-prompt bias in E003 for its fixed prompt pair and annotation-selected validation sample. E003 favors dog on all 69 reviewed dog-or-cat videos, including all 14 reviewed cats; E000 favors the visually matching prompt on 67 of 69. This is a targeted diagnostic, not a general dog/cat recognition benchmark. The complete 78-video review also includes both, neither, and unclear labels that do not have one matching prompt.
 
 ## Notebooks
 
@@ -151,6 +156,8 @@ Retained artifacts are treated as immutable evidence. A scientific change requir
 ### Is every generated file part of the scientific evidence?
 
 No. Some files hold primary evidence; others support validation, provenance, or recovery. Temporary working files do not automatically belong in the retained artifact collection.
+
+For E010, the executed notebook, persisted score artifacts, and complete 78-row review-label CSV form separate evidence layers. The embedded notebook output includes an earlier six-video review snapshot, while the companion CSV records the completed review inventory.
 
 ### Do all notebooks require a GPU?
 

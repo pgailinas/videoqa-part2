@@ -34,3 +34,6 @@ representations/
 
 # Notebook scratch files (not part of the Part 2 framework)
 .ipynb_checkpoints/
+
+# Local retained execution evidence (intentionally excluded from GitHub)
+Executed-Notebooks_Not-in-GitHub/
