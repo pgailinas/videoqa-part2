@@ -15,7 +15,7 @@ Each linked experiment page uses Purpose, Design, Code Changes, and Results to e
 
 ## Experiment Relationships
 
-E000–E009 are complete canonical experiments. E010 is a completed diagnostic that reuses their retained artifacts without joining the canonical lifecycle. The diagrams below show relationships among E000–E009. E010 reuses E000 and E003 video representations for concept-level dog/cat scoring and is not shown because the existing image assets are being held for later review. Arrows describe scientific comparisons or source-artifact reuse, rather than notebook execution order or performance improvements. E000 provides the matched frozen-CLIP reference for student comparisons.
+E000–E009 are complete canonical experiments. E010 is a completed diagnostic that reuses their retained artifacts without joining the canonical lifecycle. The diagrams below show relationships among the canonical E000–E009 experiments. E010’s reuse of E000 and E003 video representations is documented separately on its diagnostic page and in the Notebook 29 workflow. Arrows describe scientific comparisons or source-artifact reuse, rather than notebook execution order or performance improvements. E000 provides the matched frozen-CLIP reference for student comparisons.
 
 <a href="images/overview/experiment_relationships_clip.png">
   <img src="images/overview/experiment_relationships_clip.png"
@@ -74,7 +74,7 @@ The student investigations examine the objective, checkpoint selection, and repr
 |---|---|
 | [E010 — Dog/Cat Semantic Alignment](E010_DogCatSemanticAlignment.md) | Do E000 CLIP and E003 student semantic representations rank the matching dog or cat text prompt for NExT-QA candidate videos? |
 
-E010 reuses E000 and E003 video-level representations and compares them with fixed CLIP text prompts for dog and cat. Candidate videos are selected from NExT-QA question or correct-answer text; this creates annotation-derived candidates rather than an independently sampled benchmark. Notebook 29 verified and scored all 78 validation candidates and displayed them with FiftyOne in Colab. The completed review-label CSV exactly covers those 78 candidates; the executed notebook itself embeds an earlier six-video Step 18 snapshot.
+E010 reuses E000 and E003 video-level representations and compares them with fixed CLIP text prompts for dog and cat. Candidate videos are selected from NExT-QA question or correct-answer text; this creates annotation-derived candidates rather than an independently sampled benchmark. Notebook 29 verified and scored all 78 validation candidates and displayed them with FiftyOne in Colab. Its completed review path validates exactly one manual label for each candidate and retains the final prompt-margin figure, per-video comparison, grouped summary, and checksum manifests.
 
 **Decision:** Retain E010 as a diagnostic showing that E003 has a dog-prompt bias under this fixed prompt pair. It selects dog for every dog-only and cat-only annotation candidate and every one of the 69 reviewed dog-or-cat videos. E000 favors the visually matching prompt on 67 of 69. The result applies to this annotation-selected sample and does not establish general recognition accuracy. E010’s stage-local run manifest is its intended artifact record; canonical experiment registration is not applicable.
 

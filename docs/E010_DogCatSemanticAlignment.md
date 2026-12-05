@@ -38,7 +38,7 @@ E010 reuses immutable upstream evidence without retraining or copying the encode
 
 The retained execution verified the E000 shared manifest and registry entry, the E003 experiment manifest and completed Notebook 25 stage, source sizes and checksums, matching split assignments, and identical 5,440-video coverage. E010 itself intentionally uses a stage-local diagnostic manifest rather than an experiment registry entry or root lifecycle manifest.
 
-The executed notebook embeds an earlier six-video Step 18 snapshot. The companion review CSV is the completed label inventory: 78 unique IDs that exactly match the candidates reconstructed from the local validation annotations, with 55 dog, 14 cat, 2 both, 4 neither, and 3 unclear labels.
+The retained executed notebook is stored outside GitHub with the project’s execution evidence and contains the completed Steps 17–18 review analysis. Its review CSV contains 78 unique IDs that exactly match the scored validation candidates, with 55 dog, 14 cat, 2 both, 4 neither, and 3 unclear labels.
 
 ## Alignment Method
 
@@ -67,7 +67,7 @@ E000 records its source model revision as unavailable, so exact checkpoint equal
 
 Notebook 29 Steps 2–6 verify upstream lineage, resolve correct-answer text, match whole-word dog/cat terms, and join the E000 and E003 vectors by split and video ID. Steps 8–11 encode the fixed prompts, compute cosine scores and signed margins, and prepare the annotation-derived review queue. Steps 12–14 save and checksum the core diagnostic artifacts. Steps 15–18 build the FiftyOne review dataset, export visualizations, validate the complete review CSV, and summarize prompt rankings by manual label.
 
-The current review path requires exactly one valid label for every scored candidate and rejects missing, extra, or duplicate IDs. The retained notebook’s six-video embedded output records an intermediate review state; the 78-row CSV records the completed review inventory used by the final synthesis.
+The review path requires exactly one valid label for every scored candidate and rejects missing, extra, or duplicate IDs. The retained rerun validates all 78 labels and records the completed comparison used by the final synthesis.
 
 ## Results
 

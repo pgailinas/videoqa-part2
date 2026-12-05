@@ -157,7 +157,7 @@ Retained artifacts are treated as immutable evidence. A scientific change requir
 
 No. Some files hold primary evidence; others support validation, provenance, or recovery. Temporary working files do not automatically belong in the retained artifact collection.
 
-For E010, the executed notebook, persisted score artifacts, and complete 78-row review-label CSV form separate evidence layers. The embedded notebook output includes an earlier six-video review snapshot, while the companion CSV records the completed review inventory.
+For E010, the retained executed notebook, persisted score artifacts, complete 78-row review-label CSV, comparison tables, figures, and checksum manifests form linked evidence layers. The executed notebook is retained outside GitHub and records the completed review comparison for all 78 candidates.
 
 ### Do all notebooks require a GPU?
 
