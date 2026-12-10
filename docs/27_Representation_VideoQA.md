@@ -56,7 +56,7 @@ The notebook does not regenerate shared question-answer or video embeddings, ret
 
 The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
-Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously, mirrors the complete public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`, and requires persistent writes to remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
+Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously and stages only the artifacts derived from the active experiment, source experiment, representation family, and aggregation method. The checked-in E009 development condition downloads ten files from the public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`: six shared lifecycle/data files, the experiment registry, and three E003 source files. Its target E009 manifest is intentionally not staged because this configuration uses the documented unregistered local-development path. Existing files are reused, required files fail fast when absent, progress is reported every 30 seconds, and persistent writes remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
 
 All run-specific controls are defined in Step 0. Stable paths, filenames, supported representation families, and lifecycle locations come from `videoqa_part2_config.py`.
 
@@ -69,6 +69,9 @@ All run-specific controls are defined in Step 0. Stable paths, filenames, suppor
 | `SOURCE_CLIP_TEXT_ARTIFACT_SET_ID` | Selects the immutable Notebook 21 text set. |
 | `SOURCE_SEGMENT_ARTIFACT_SET_ID` | Selects the segment metadata set used to verify ordered temporal lineage. |
 | `SOURCE_CLIP_VIDEO_ARTIFACT_SET_ID` | Selects the immutable Notebook 23 video set. |
+| `PUBLIC_ARTIFACT_REQUIRED_RELATIVE_PATHS` | Derives the exact shared, lifecycle, and selected representation files staged in public-download mode. |
+| `PUBLIC_ARTIFACT_DOWNLOAD_ESTIMATE_MINUTES` | Displays the conservative ten-minute first-run estimate before downloads begin. |
+| `PUBLIC_ARTIFACT_PROGRESS_INTERVAL_SECONDS` | Reports completed-file progress every 30 seconds. |
 | `VIDEO_REPRESENTATION_FAMILY` | Selects `clip`, `student_latent`, or `student_semantic`. |
 | `VIDEO_AGGREGATION_METHOD` | Selects `whole_video_mean`, `question_max_segment`, `question_top_k_segments`, or `question_answer_temporal_attention`. |
 | `LOCALIZATION_TOP_K` | Selects the number of segments averaged by `question_top_k_segments`; inactive for other aggregation methods. |
@@ -106,8 +109,7 @@ Existing student-semantic runs additionally require:
 
 - `student_video_semantic_representations.csv` from Notebook 25;
 - `student_representation_manifest.csv`;
-- `semantic_evaluation_manifest.csv` and its validation evidence from Notebook 26; and
-- the existing experiment manifest.
+- an existing experiment manifest whose Notebook 26 stage has an accepted lifecycle state.
 
 Derived student-latent runs instead require the source experiment's:
 
@@ -125,6 +127,8 @@ E009 requires the source E003 experiment's:
 The derived run records the source experiment manifest SHA-256 observed at execution time together with the stable source experiment, source stage, stage-configuration, artifact, representation-family, and changed-factor fields. The execution-time manifest hash is historical provenance. If later metadata-only lifecycle maintenance changes the current source manifest hash, the completed Notebook 27 configuration and artifacts remain immutable; downstream validation must revalidate the current source manifest while comparing the stable lineage fields.
 
 E000 and E007 use their configured shared CLIP video vectors directly. E005 and E006 use shared CLIP segment vectors and create one pure-question embedding per scoped question before selecting the maximum-similarity segment or averaging the top-k segments. E009 uses E003 student artifacts but does not require a local Notebook 26 stage because it is a derived representation-reuse experiment. None of these paths retrains a representation learner.
+
+The public dependency list follows the same branches. Hard-localization runs stage `clip_video_segment_representations.csv`; other runs stage `clip_video_representations.csv`. Derived runs stage only the selected source experiment representation and its Notebook 25 manifest. Direct student runs stage the selected video-level student family and its manifest. A target experiment manifest is required except for the checked-in unregistered E009 development path. The NExT-QA question CSVs come from the repository's `datasets` sparse-checkout directory rather than Google Drive.
 
 ## 5. Processing Workflow
 
