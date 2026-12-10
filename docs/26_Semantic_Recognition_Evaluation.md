@@ -64,7 +64,7 @@ Each student semantic experiment runs independently through the applicable produ
 
 The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
-Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously, mirrors the complete public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`, and requires persistent writes to remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
+Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously and stages only Notebook 26's nine audited dependencies from the public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`. These are the selected Notebook 21 and Notebook 23 manifests and representation files, both registries, the selected experiment manifest, and the two-file Notebook 25 semantic handoff. Existing files are reused, required files fail fast when absent, progress is reported every 30 seconds, and persistent writes remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
 
 Step 0 contains only run-specific controls. Stable paths, artifact names, dimensions, and shared defaults remain in `videoqa_part2_config.py`.
 
@@ -73,6 +73,9 @@ Step 0 contains only run-specific controls. Stable paths, artifact names, dimens
 | `EXPERIMENT_NAME` | `E008_Conv3DAutoencoder` | Selects the experiment whose completed Notebook 25 stage is evaluated. |
 | `SOURCE_CLIP_TEXT_ARTIFACT_SET_ID` | `set_001` | Selects the compatible Notebook 21 text set. |
 | `SOURCE_CLIP_VIDEO_ARTIFACT_SET_ID` | `set_001` | Selects the compatible Notebook 23 video-reference set. |
+| `PUBLIC_ARTIFACT_REQUIRED_RELATIVE_PATHS` | Nine identifier-derived paths | Declares the exact shared, lifecycle, and Notebook 25 files staged in public-download mode. |
+| `PUBLIC_ARTIFACT_DOWNLOAD_ESTIMATE_MINUTES` | `10` | Displays a conservative first-run estimate before downloads begin. |
+| `PUBLIC_ARTIFACT_PROGRESS_INTERVAL_SECONDS` | `30` | Reports completed-file progress during public downloads. |
 | `RUN_FULL_SEMANTIC_EVALUATION` | `False` | Chooses development-subset or complete validation evaluation. |
 | `DEVELOPMENT_VIDEO_COUNT` | `100` | Sets the deterministic validation-video count in development mode. |
 | `BOOTSTRAP_REPLICATES` | `2000` | Sets the number of paired bootstrap replicates. |
@@ -113,7 +116,7 @@ The public inputs are intentionally minimized and match the workflow diagram. Th
 | Experiment lifecycle | `experiment_manifest.json`<br>`experiment_registry.json` | Confirms the completed Notebook 25 stage and selected experiment. |
 | Run configuration | `videoqa_part2_config.py` and Notebook Step 0 | Supplies stable settings and run-specific evaluation and write controls. |
 
-Access to the configured artifact root is required for promoted upstream artifacts. The public repository requires no GitHub credentials. Explicit write authorization is required for persistent promotion, and public-download mode is read-only.
+Public-download mode stages the required upstream artifacts beneath `/content`; mounted Colab and CARC execution continue to use their configured persistent roots. The public repository requires no GitHub credentials. Explicit write authorization is required for persistent promotion, and public-download mode is read-only.
 
 The notebook verifies file presence, manifest checksums, source-run identity, dimensions, row uniqueness, split labels, finite values, and normalization before computing semantic results.
 
