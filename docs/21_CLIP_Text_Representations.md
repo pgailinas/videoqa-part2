@@ -48,11 +48,11 @@ The notebook operates under these experimental boundaries:
 
 The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
-Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously, mirrors the complete public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`, and requires persistent writes to remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
+Colab Step 0 selects `ARTIFACT_ACCESS_MODE` and declares the existing public artifacts required by the notebook. Notebook 21 produces the CLIP text artifact set and does not consume an existing Part 2 artifact, so the checked-in `public_download` mode clones the public GitHub repository anonymously but skips the public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) download. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
 
 Step 0 defines the notebook-level execution controls:
 
-The checked-in public-access configuration selects Colab, downloads the public artifact hierarchy to `/content/VideoQA_Part2`, and keeps persistent writes disabled. CARC remains available by changing `EXECUTION_PLATFORM` to `"carc"`.
+The checked-in public-access configuration selects Colab, declares an empty `PUBLIC_ARTIFACT_REQUIRED_RELATIVE_PATHS` tuple, skips public artifact transfer, and keeps persistent writes disabled. CARC remains available by changing `EXECUTION_PLATFORM` to `"carc"`.
 
 | Setting | Purpose |
 |---|---|
@@ -60,6 +60,9 @@ The checked-in public-access configuration selects Colab, downloads the public a
 | `DEVELOPMENT_SUBSET_SIZE` | Sets the number of annotations used in development mode. |
 | `GENERATE_FULL_DATASET` | Selects development-subset or full-dataset generation. |
 | `CLIP_TEXT_ARTIFACT_SET_ID` | Selects the versioned Notebook 21 shared artifact set. |
+| `PUBLIC_ARTIFACT_REQUIRED_RELATIVE_PATHS` | Declares existing public Part 2 files required by the run; empty for Notebook 21. |
+| `PUBLIC_ARTIFACT_DOWNLOAD_ESTIMATE_MINUTES` | Provides a first-run estimate when required public files are declared. |
+| `PUBLIC_ARTIFACT_PROGRESS_INTERVAL_SECONDS` | Sets the heartbeat interval for selective public downloads. |
 | `VERBOSE` | Controls detailed progress reporting. |
 | `ENABLE_GOOGLE_DRIVE_WRITES` | Authorizes persistent access for a complete-dataset run. |
 | `CREATE_NEW_ARTIFACT_SET` | Separately authorizes creation of a previously absent shared set. |
@@ -92,7 +95,7 @@ The following diagram summarizes the Notebook 21 inputs, processing stages, and 
 </a>
 
 1. Configure notebook execution controls.
-2. Clone or update the public Part 2 repository anonymously, initialize the selected artifact-access mode, and load the shared configuration.
+2. Clone or update the public Part 2 repository anonymously, validate the audited artifact dependency list, skip the public Drive download when the list is empty, and load the shared configuration.
 3. Initialize the selected persistent-storage interface only when writes are enabled.
 4. Load and combine the NExT-QA train, validation, and test annotations.
 5. Define and display the active CLIP text representation configuration.
