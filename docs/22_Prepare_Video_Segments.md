@@ -30,7 +30,7 @@ Notebook 23 consumes one explicitly selected Notebook 22 artifact set and genera
 
 The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
-Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously, mirrors the complete public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`, and requires persistent writes to remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
+Colab Step 0 selects `ARTIFACT_ACCESS_MODE` and declares the existing public Part 2 artifacts required by the notebook. Notebook 22 produces the segment-metadata artifact set and does not consume an existing Part 2 artifact, so the checked-in `public_download` mode clones the public GitHub repository anonymously but skips the public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) download. This does not skip the separate read-only NExT-QA video archive restoration. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
 
 Step 0 contains only execution-specific controls. Notebook 22 does not require GPU acceleration.
 
@@ -39,6 +39,9 @@ Step 0 contains only execution-specific controls. Notebook 22 does not require G
 | `GENERATE_FULL_DATASET` | Selects development-subset or complete generation. |
 | `DEVELOPMENT_SUBSET_SIZE` | Sets the development video count. |
 | `SEGMENT_ARTIFACT_SET_ID` | Selects the versioned Notebook 22 shared set. |
+| `PUBLIC_ARTIFACT_REQUIRED_RELATIVE_PATHS` | Declares existing public Part 2 files required by the run; empty for Notebook 22. |
+| `PUBLIC_ARTIFACT_DOWNLOAD_ESTIMATE_MINUTES` | Provides a first-run estimate when required public Part 2 files are declared. |
+| `PUBLIC_ARTIFACT_PROGRESS_INTERVAL_SECONDS` | Sets the heartbeat interval for selective public Part 2 downloads. |
 | `SEGMENT_DURATION_SEC` | Sets the target fixed-window duration. |
 | `SEGMENT_STRIDE_SEC` | Sets the interval between consecutive window starts. |
 | `MIN_SEGMENT_DURATION_SEC` | Sets the minimum duration retained for a final partial window. |
@@ -85,7 +88,7 @@ The following diagram summarizes the notebook workflow, including the required i
 
 ### 5.1 Processing Summary
 
-1. Clone or update the public Part 2 repository anonymously, initialize artifact access, and restore the NExT-QA video dataset when necessary.
+1. Clone or update the public Part 2 repository anonymously, validate the empty Part 2 artifact dependency list, and independently restore the NExT-QA video dataset when necessary.
 2. Load the centralized Part 2 training metadata schema.
 3. Configure video segmentation parameters.
 4. Inspect representative source videos.
