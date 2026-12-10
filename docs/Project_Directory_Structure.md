@@ -50,15 +50,15 @@ Runtime artifacts may be deleted when the allocation or runtime ends. Retention 
 
 ## Colab Artifact Access Modes
 
-- `public_download` is the checked-in read-only mode. It clones GitHub anonymously, downloads the complete public folder ID `1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ` to `/content/VideoQA_Part2`, reuses existing downloaded files, and verifies both artifact registries before continuing. `ENABLE_GOOGLE_DRIVE_WRITES` must remain `False`.
+- `public_download` is the checked-in read-only mode. It clones GitHub anonymously and selectively stages each notebook's audited dependencies from public folder ID `1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ` beneath `/content/VideoQA_Part2`. Existing files are reused, canonical relative paths are preserved, and `ENABLE_GOOGLE_DRIVE_WRITES` must remain `False`.
 - `mounted` preserves the existing Google Drive workflow. Colab mounts the current user's Drive and uses `/content/drive/MyDrive/VideoQA_Part2`; existing promotion gates continue to control writes.
 - CARC retains its existing scratch and persistent filesystem paths and uses anonymous HTTPS for the public GitHub checkout.
 
-The public artifact mirror does not contain the external NExT-QA video archive. Notebooks that require source videos continue to reuse the configured read-only archive when available or use the existing public Hugging Face fallback, subject to the dataset terms.
+The public artifact folder does not contain the external NExT-QA video archive. Notebooks that require source videos continue to reuse the configured read-only archive when available or use the existing public Hugging Face fallback, subject to the dataset terms.
 
 ## Persistent Project Structure
 
-The Part 2 artifact root is `PERSISTENT_ROOT/VideoQA_Part2`. In checked-in Colab public-download mode, `PERSISTENT_ROOT=/content`, so the complete public folder is mirrored at `/content/VideoQA_Part2`. In mounted Colab mode, it resolves to `/content/drive/MyDrive/VideoQA_Part2`. CARC uses the configured mounted filesystem root.
+The Part 2 artifact root is `PERSISTENT_ROOT/VideoQA_Part2`. In checked-in Colab public-download mode, `PERSISTENT_ROOT=/content`, so selected dependencies retain their canonical paths beneath `/content/VideoQA_Part2`. In mounted Colab mode, it resolves to `/content/drive/MyDrive/VideoQA_Part2`. CARC uses the configured mounted filesystem root.
 
 ```text
 VideoQA_Part2/

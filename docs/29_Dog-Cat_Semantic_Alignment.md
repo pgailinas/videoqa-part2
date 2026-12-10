@@ -30,7 +30,9 @@ E000 records its CLIP revision as unavailable. Notebook 29 pins the prompt encod
 
 ## 3. Configuration
 
-Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously, mirrors the complete public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`, and requires persistent writes to remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
+Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously and stages eight required inputs from the public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`: both registries, the Notebook 23 manifest and video vectors, the E000 and E003 manifests, and E003's Notebook 25 semantic vectors and manifest. The retained E010 visual-review labels are staged when available so the optional review-comparison steps can run. Existing files are reused, required files fail fast when absent, progress is reported every 30 seconds, and persistent writes remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes.
+
+The NExT-QA video cache is restored separately from the public dataset archive when it is not already available. It is not part of the nine-file Google Drive artifact list.
 
 | Setting | Checked-in value | Effect |
 |---|---|---|
@@ -39,6 +41,10 @@ Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mo
 | `SOURCE_CLIP_VIDEO_ARTIFACT_SET_ID` | `set_001` | Selects the six-second Notebook 23 artifact set. |
 | `SOURCE_STUDENT_EXPERIMENT_NAME` | `E003_TotalLossSelection` | Selects the student source condition. |
 | `SOURCE_STUDENT_REPRESENTATION` | `semantic` | Uses E003 video-level semantic vectors. |
+| `PUBLIC_ARTIFACT_REQUIRED_RELATIVE_PATHS` | Eight source files | Declares the exact required files staged from the public artifact folder. |
+| `PUBLIC_ARTIFACT_OPTIONAL_RELATIVE_PATHS` | E010 review-label file | Stages the completed review labels when available without blocking initial scoring. |
+| `PUBLIC_ARTIFACT_DOWNLOAD_ESTIMATE_MINUTES` | `10` | Displays a conservative first-run artifact estimate before downloads begin. |
+| `PUBLIC_ARTIFACT_PROGRESS_INTERVAL_SECONDS` | `30` | Reports completed-file progress during public restoration. |
 | `ANNOTATION_SPLITS` | `("val", "test")` | Scans both annotation inventories for candidate provenance. |
 | `RUN_TEST_EVALUATION` | `False` | Restricts scoring to validation candidates. |
 | `MAX_CANDIDATES_PER_SPLIT` | `None` | Retains every eligible candidate. |
