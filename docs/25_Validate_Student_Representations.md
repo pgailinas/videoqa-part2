@@ -106,7 +106,7 @@ The source registry, source manifest, Notebook 24 stage fingerprint, checkpoint 
 
 The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
-Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously, mirrors the complete public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`, and requires persistent writes to remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
+Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously and stages only Notebook 25's audited dependencies from the public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`. For the checked-in E008 published-model run, this is ten files: seven Notebook 22–23 shared files, the experiment registry, the E008 experiment manifest, and `selected_student_model.pt`. Existing files are reused, required files fail fast when absent, progress is reported every 30 seconds, and persistent writes remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
 
 Step 0 contains only run-specific execution controls. Stable dataset, architecture, path, filename, schema, diagnostic, and tolerance constants are defined in `src/videoqa_part2_config.py`.
 
@@ -125,6 +125,9 @@ Step 0 selects the experiment and execution scope:
 | `SOURCE_MODEL_SELECTION_RULE` | Declares and validates the source-selection policy. The checked-in value is `published_selected_model`; `minimum_validation_total_loss` validates an exact epoch against the source training history. |
 | `SOURCE_SEGMENT_ARTIFACT_SET_ID` | Selects the Notebook 22 shared set. |
 | `SOURCE_CLIP_VIDEO_ARTIFACT_SET_ID` | Selects the Notebook 23 shared set. |
+| `PUBLIC_ARTIFACT_REQUIRED_RELATIVE_PATHS` | Derives the exact shared, lifecycle, source-model, and conditional selection-evidence files staged in public-download mode. |
+| `PUBLIC_ARTIFACT_DOWNLOAD_ESTIMATE_MINUTES` | Displays the conservative ten-minute first-run estimate before downloads begin. |
+| `PUBLIC_ARTIFACT_PROGRESS_INTERVAL_SECONDS` | Reports completed-file progress every 30 seconds. |
 | `RUN_FULL_REPRESENTATION_GENERATION` | Chooses development or complete generation. |
 | `DEVELOPMENT_VIDEO_COUNT_PER_SPLIT` | Sets development videos per split. |
 | `SAVE_FRAME_LATENT_ARCHIVE` | Optionally retains frame-level latent tensors in internal working storage; it does not add a downstream output artifact. |
@@ -198,7 +201,9 @@ The public inputs are intentionally minimized and match the workflow diagram. Sh
 | Experiment lifecycle | Source and target `experiment_manifest.json` plus `experiment_registry.json` | Verifies the Notebook 24 source, records immutable checkpoint lineage, optionally registers the target, and records stage status. |
 | Run configuration | `videoqa_part2_config.py` and Notebook Step 0 | Supplies stable settings and run-specific scope, diagnostic, resume, and write controls. |
 
-A compatible PyTorch runtime is required; CUDA is used for efficient mixed-precision inference when available and required by policy. Access to the configured persistent root is required for upstream artifacts and any persistent shard store. Explicit write authorization is required for persistent promotion.
+A compatible PyTorch runtime is required; CUDA is used for efficient mixed-precision inference when available and required by policy. Public-download mode stages upstream inputs beneath `/content`; mounted Colab and CARC execution continue to use their configured persistent roots. Explicit write authorization is required for persistent shards or promotion.
+
+The public dependency list follows the configured source policy. A published-model run downloads `selected_student_model.pt`; an epoch-based run downloads only the named `epoch_NNN_model.pt`. The `minimum_validation_total_loss` rule additionally downloads `training_history.csv` and Notebook 24's `artifact_manifest.csv`. Source and target manifests are deduplicated when they identify the same experiment.
 
 NExT-QA question-answer annotations and Notebook 21 text representations are not required by Notebook 25. They are consumed by later evaluation notebooks.
 
