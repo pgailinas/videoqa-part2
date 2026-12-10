@@ -82,7 +82,7 @@ Notebooks 26 and 27 consume the validated Notebook 25 representations for semant
 
 The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
-Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously, mirrors the complete public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`, and requires persistent writes to remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
+Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously and stages only Notebook 24's audited dependencies from the public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`. It downloads nine required shared files derived from the selected Notebook 21–23 artifact-set IDs and the selected experiment manifest when that optional file already exists. Required files fail fast when absent, existing local files are reused, progress is reported every 30 seconds, and persistent writes remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
 
 ### 3.1 Execution-Specific Controls
 
@@ -96,6 +96,10 @@ Step 0 contains only controls expected to vary between experiment executions.
 | `SOURCE_CLIP_TEXT_ARTIFACT_SET_ID` | `set_001` | Selects the compatible Notebook 21 set |
 | `SOURCE_SEGMENT_ARTIFACT_SET_ID` | `set_001` | Selects the compatible Notebook 22 set |
 | `SOURCE_CLIP_VIDEO_ARTIFACT_SET_ID` | `set_001` | Selects the compatible Notebook 23 set |
+| `PUBLIC_ARTIFACT_REQUIRED_RELATIVE_PATHS` | Nine set-derived paths | Declares the exact required shared files staged in public-download mode |
+| `PUBLIC_ARTIFACT_OPTIONAL_RELATIVE_PATHS` | Selected experiment manifest | Restores existing experiment lifecycle state when available without blocking a new authorized experiment |
+| `PUBLIC_ARTIFACT_DOWNLOAD_ESTIMATE_MINUTES` | `10` | Displays a conservative first-run estimate before downloads begin |
+| `PUBLIC_ARTIFACT_PROGRESS_INTERVAL_SECONDS` | `30` | Reports completed-file progress during public downloads |
 | `TRAINING_CONDITION` | `teacher_guided` | Enables reconstruction plus semantic distillation |
 | `AUTOENCODER_ARCHITECTURE` | `clipwise_conv3d` | Selects E008's joint spatiotemporal clip encoder |
 | `RUN_FULL_TRAINING` | `False` | Uses a safe development default; full execution is explicitly authorized per run |
@@ -200,10 +204,10 @@ Notebook 24 uses the minimized input contract shown in the workflow diagram:
 | CLIP video validation | `clip_video_representation_validation.csv` | Upstream coverage, schema, and integrity gate |
 | CLIP video summary | `clip_video_representation_summary.csv` | Upstream representation provenance and run summary |
 | Shared lifecycle | `shared_artifact_manifest.json`, `shared_artifact_registry.json` | Resolve and verify immutable Notebook 21–23 artifact sets |
-| Experiment lifecycle | `experiment_manifest.json`, `experiment_registry.json` | Resume or verify the selected experiment when it already exists |
+| Experiment lifecycle | `experiment_manifest.json` when available | Resume or verify the selected experiment when it already exists; public development execution does not require the experiment registry |
 | Run configuration | `videoqa_part2_config.py` and Notebook Step 0 | Architecture, optimization, scope, checkpoint, and persistence controls |
 
-A CUDA-capable runtime is required for training. Access to the configured persistent root is required for upstream shared artifacts and is also used when persistent checkpoints or experiment-stage promotion are enabled.
+A CUDA-capable runtime is required for training. Public-download mode stages upstream shared artifacts beneath `/content`; mounted Colab and CARC execution continue to use their configured persistent roots. Persistent storage is also used when persistent checkpoints or experiment-stage promotion are enabled.
 
 The Notebook 23 video-level teacher representation is not used to update the student. Test annotations are not required or permitted for checkpoint selection.
 
