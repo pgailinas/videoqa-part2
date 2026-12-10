@@ -68,11 +68,11 @@ Notebook 23 does not consume Notebook 21 artifacts during representation generat
 
 The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
-Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously, mirrors the complete public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`, and requires persistent writes to remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
+Colab Step 0 selects `ARTIFACT_ACCESS_MODE` and derives the exact public inputs from `SOURCE_SEGMENT_ARTIFACT_SET_ID`. The checked-in `public_download` mode clones the public GitHub repository anonymously and downloads only `shared/shared_artifact_registry.json`, the selected Notebook 22 `shared_artifact_manifest.json`, and the selected `training_metadata.csv` beneath `/content/VideoQA_Part2`. It does not mirror unrelated shared sets, experiments, transfers, or archived artifacts. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
 
 Shared settings are loaded from `src/videoqa_part2_config.py`; execution controls are defined in Step 0.
 
-The checked-in public-access configuration selects Colab, restores the public artifact hierarchy beneath `/content/VideoQA_Part2`, uses local checkpoints, and disables persistent writes and new-set creation. CARC generation and Colab promotion remain supported explicit configurations; the retained E007 CARC execution evidence is unchanged.
+The checked-in public-access configuration selects Colab generation, restores the three audited Notebook 22 dependency files beneath `/content/VideoQA_Part2`, uses local checkpoints, and disables persistent writes and new-set creation. Generation remains supported in Colab and CARC; Colab promotion remains a separate explicit configuration. The retained E007 CARC execution evidence is unchanged.
 
 The notebook has two explicit lifecycle modes:
 
@@ -82,6 +82,9 @@ The notebook has two explicit lifecycle modes:
 | `PROMOTION_SOURCE_DIR` | In promotion mode, identifies the transferred directory containing the four generated CSVs and `carc_generation_manifest.json`. |
 | `SOURCE_SEGMENT_ARTIFACT_SET_ID` | Selects the immutable Notebook 22 input set. |
 | `CLIP_VIDEO_ARTIFACT_SET_ID` | Selects the Notebook 23 destination set. |
+| `PUBLIC_ARTIFACT_REQUIRED_RELATIVE_PATHS` | Derives the shared registry, source manifest, and segment-metadata paths for the selected Notebook 22 set. |
+| `PUBLIC_ARTIFACT_DOWNLOAD_ESTIMATE_MINUTES` | Provides the selective-download first-run estimate. |
+| `PUBLIC_ARTIFACT_PROGRESS_INTERVAL_SECONDS` | Sets the selective-download heartbeat interval. |
 
 | Setting | Implemented configuration |
 |---|---|
@@ -119,7 +122,7 @@ Generating representations for a split does not authorize using that split for m
 
 ### 3.2 Generation and Promotion Modes
 
-In `generate` mode, the notebook performs CLIP inference, validation, local serialization, and checkpoint completion. For a validated full-dataset CARC run, Step 12 writes `carc_generation_manifest.json` beside the four CSV files. That transport manifest records the source and destination set identities, source-manifest and source-metadata fingerprints, representation configuration, checkpoint identity, artifact sizes, and artifact checksums. The implemented E007 path refuses direct persistent promotion from CARC generation mode.
+In `generate` mode, the notebook performs CLIP inference, validation, local serialization, and checkpoint completion in Colab or CARC. For a validated full-dataset CARC run, Step 12 writes `carc_generation_manifest.json` beside the four CSV files. That transport manifest records the source and destination set identities, source-manifest and source-metadata fingerprints, representation configuration, checkpoint identity, artifact sizes, and artifact checksums. The implemented E007 path refuses direct persistent promotion from CARC generation mode.
 
 In `promote` mode, Colab loads the selected Notebook 22 shared set, then Step 12 validates the transferred files against `carc_generation_manifest.json`. Promotion requires full scope, persistent-write authorization, new-set authorization, an absent destination set, exact artifact inventory and canonical relative paths, a complete source checkpoint, and matching sizes, checksums, set identities, and source fingerprints. It stages the four CSVs, atomically creates the immutable destination, writes its manifest, registers it, and verifies the promoted checksums. Promotion mode does not rerun CLIP inference.
 
