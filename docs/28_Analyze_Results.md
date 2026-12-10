@@ -44,6 +44,8 @@ Notebook 28 does not persist a `notebook_28_analysis` stage. The obsolete Notebo
 
 The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook 28 remains read-only on both platforms and has no persistent-write authorization control.
 
+Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously, mirrors the complete public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`, and requires persistent writes to remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
+
 Step 0 contains only read-only discovery and uncertainty controls. Canonical paths are resolved through `videoqa_part2_config.py`.
 
 | Setting | Default | Purpose |
@@ -69,7 +71,7 @@ Notebook 28 always examines complete persisted held-out results. It has no devel
 - Each experiment's `experiment_manifest.json`.
 - `experiment_registry.json` for canonical discovery and identity validation.
 - `videoqa_part2_config.py` for canonical path resolution.
-- A Colab or CARC runtime with NumPy, pandas, Matplotlib, access to the configured persistent root, and private-repository authentication through the platform-specific token source.
+- A Colab or CARC runtime with NumPy, pandas, Matplotlib, anonymous access to the public repository, and access to the configured artifact root.
 
 No GPU is required. Notebook 28 analyzes retained tabular results and does not execute a neural model.
 

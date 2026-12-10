@@ -68,7 +68,11 @@ Notebook 23 does not consume Notebook 21 artifacts during representation generat
 
 The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
+Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously, mirrors the complete public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`, and requires persistent writes to remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
+
 Shared settings are loaded from `src/videoqa_part2_config.py`; execution controls are defined in Step 0.
+
+The checked-in public-access configuration selects Colab, restores the public artifact hierarchy beneath `/content/VideoQA_Part2`, uses local checkpoints, and disables persistent writes and new-set creation. CARC generation and Colab promotion remain supported explicit configurations; the retained E007 CARC execution evidence is unchanged.
 
 The notebook has two explicit lifecycle modes:
 
@@ -207,7 +211,7 @@ Checkpointing is enabled by default. Complete videos are committed in shards aft
 
 The checkpoint manifest records the run identity, committed shards, completed videos and segments, timing, and completion status. Resume is allowed only when the source, resolved inputs, configuration, model revision, and checkpoint compatibility metadata match the active run.
 
-Checkpoints are stored beneath the selected artifact set and dataset mode. The checked-in CARC generation path uses local scratch:
+Checkpoints are stored beneath the selected artifact set and dataset mode. Local checkpoint storage uses the active runtime root; the retained E007 CARC generation used scratch:
 
 ```text
 <RUNTIME_ROOT>/videoqa-part2/outputs/shared/notebook_23_clip_video/<artifact_set_id>/checkpoints/<dataset_mode>/<checkpoint_run_sha256>/

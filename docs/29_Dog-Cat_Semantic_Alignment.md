@@ -30,6 +30,8 @@ E000 records its CLIP revision as unavailable. Notebook 29 pins the prompt encod
 
 ## 3. Configuration
 
+Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously, mirrors the complete public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`, and requires persistent writes to remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
+
 | Setting | Checked-in value | Effect |
 |---|---|---|
 | `EXPERIMENT_NAME` | `E010_DogCatSemanticAlignment` | Selects the E010 output namespace. |
@@ -56,7 +58,7 @@ E000 records its CLIP revision as unavailable. Notebook 29 pins the prompt encod
 - The NExT-QA video archive when FiftyOne review is enabled.
 - The CLIP model and matching processor named by the E000 source artifact for prompt encoding.
 - `e010_visual_review_labels.csv` for Steps 17–18; the file must contain one valid, duplicate-free manual-review label for every scored candidate.
-- Google Drive access for Colab restoration and, when explicitly authorized, persistent copies.
+- Access to either the public artifact folder or mounted Google Drive; mounted storage is required for explicitly authorized persistent copies.
 
 ## 5. Processing Workflow
 

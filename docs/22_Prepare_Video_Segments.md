@@ -30,6 +30,8 @@ Notebook 23 consumes one explicitly selected Notebook 22 artifact set and genera
 
 The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
+Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously, mirrors the complete public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`, and requires persistent writes to remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
+
 Step 0 contains only execution-specific controls. Notebook 22 does not require GPU acceleration.
 
 | Setting | Purpose |
@@ -45,7 +47,7 @@ Step 0 contains only execution-specific controls. Notebook 22 does not require G
 | `ENABLE_GOOGLE_DRIVE_WRITES` | Authorizes persistent access for a complete run. |
 | `CREATE_NEW_ARTIFACT_SET` | Separately authorizes creation of a previously absent set. |
 
-The repository is private. Colab uses the `GITHUB_TOKEN` secret; CARC reads the protected token file selected by `GITHUB_TOKEN_PATH`. Initialization uses temporary Git authentication configuration without saving credentials in the remote URL.
+The repository is public. Colab and CARC clone it anonymously over HTTPS without a GitHub token or stored credentials.
 
 ### 3.1 Active Segmentation Parameters
 
@@ -71,7 +73,7 @@ The checked-in Step 0 cell declares these E007 values explicitly and restores th
 - NExT-QA videos: the immutable Part 1 archive beneath the configured persistent root when available, with the configured public Hugging Face archive as fallback.
 - NExT-QA annotations: `train.csv`, `val.csv`, and `test.csv`.
 - Run configuration: `src/videoqa_part2_config.py` and Notebook Step 0.
-- Private-repository access through the Colab `GITHUB_TOKEN` secret or protected CARC token file.
+- Anonymous HTTPS access to the public GitHub repository.
 
 ## 5. Processing Workflow
 
@@ -83,7 +85,7 @@ The following diagram summarizes the notebook workflow, including the required i
 
 ### 5.1 Processing Summary
 
-1. Authenticate to the private Part 2 repository, initialize the environment, and restore the NExT-QA video dataset when necessary.
+1. Clone or update the public Part 2 repository anonymously, initialize artifact access, and restore the NExT-QA video dataset when necessary.
 2. Load the centralized Part 2 training metadata schema.
 3. Configure video segmentation parameters.
 4. Inspect representative source videos.

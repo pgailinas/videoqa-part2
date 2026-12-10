@@ -12,7 +12,7 @@ The VideoQA Part 2 project uses four complementary storage roles:
 1. **GitHub Repository** — version-controlled notebooks, source code, documentation, configuration, and lightweight dataset support files.
 2. **Hugging Face Dataset Repository** — public archives used to restore large tutorial resources.
 3. **Part 1 Persistent Dataset Source** — the immutable NExT-QA video archive used only as a read-only external input.
-4. **Part 2 Persistent Project Storage** — shared artifacts, experiment folders, checkpoints, representations, and evaluation results beneath the selected platform's persistent root.
+4. **Part 2 Artifact Storage** — the publicly readable Google Drive folder or an authorized mounted filesystem containing shared artifacts, experiment folders, checkpoints, representations, and evaluation results.
 
 Temporary outputs reside in the active runtime. Reusable upstream artifacts reside in versioned shared sets, while each experiment has a uniquely identified folder containing its applicable producing stages.
 
@@ -48,9 +48,17 @@ RUNTIME_ROOT/videoqa-part2/
 
 Runtime artifacts may be deleted when the allocation or runtime ends. Retention is governed by [Output Validation and Promotion](#output-validation-and-promotion).
 
+## Colab Artifact Access Modes
+
+- `public_download` is the checked-in read-only mode. It clones GitHub anonymously, downloads the complete public folder ID `1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ` to `/content/VideoQA_Part2`, reuses existing downloaded files, and verifies both artifact registries before continuing. `ENABLE_GOOGLE_DRIVE_WRITES` must remain `False`.
+- `mounted` preserves the existing Google Drive workflow. Colab mounts the current user's Drive and uses `/content/drive/MyDrive/VideoQA_Part2`; existing promotion gates continue to control writes.
+- CARC retains its existing scratch and persistent filesystem paths and uses anonymous HTTPS for the public GitHub checkout.
+
+The public artifact mirror does not contain the external NExT-QA video archive. Notebooks that require source videos continue to reuse the configured read-only archive when available or use the existing public Hugging Face fallback, subject to the dataset terms.
+
 ## Persistent Project Structure
 
-The persistent Part 2 root is `PERSISTENT_ROOT/VideoQA_Part2`; in Colab this normally resolves beneath `/content/drive/MyDrive`.
+The Part 2 artifact root is `PERSISTENT_ROOT/VideoQA_Part2`. In checked-in Colab public-download mode, `PERSISTENT_ROOT=/content`, so the complete public folder is mirrored at `/content/VideoQA_Part2`. In mounted Colab mode, it resolves to `/content/drive/MyDrive/VideoQA_Part2`. CARC uses the configured mounted filesystem root.
 
 ```text
 VideoQA_Part2/

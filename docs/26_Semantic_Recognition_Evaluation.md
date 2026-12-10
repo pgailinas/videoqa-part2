@@ -64,6 +64,8 @@ Each student semantic experiment runs independently through the applicable produ
 
 The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
+Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously, mirrors the complete public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`, and requires persistent writes to remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
+
 Step 0 contains only run-specific controls. Stable paths, artifact names, dimensions, and shared defaults remain in `videoqa_part2_config.py`.
 
 | Configuration item | Default value | Purpose |
@@ -111,7 +113,7 @@ The public inputs are intentionally minimized and match the workflow diagram. Th
 | Experiment lifecycle | `experiment_manifest.json`<br>`experiment_registry.json` | Confirms the completed Notebook 25 stage and selected experiment. |
 | Run configuration | `videoqa_part2_config.py` and Notebook Step 0 | Supplies stable settings and run-specific evaluation and write controls. |
 
-Access to the configured persistent root is required for promoted upstream artifacts. Private-repository authentication uses the Colab secret or CARC token file. Explicit write authorization is required for persistent promotion.
+Access to the configured artifact root is required for promoted upstream artifacts. The public repository requires no GitHub credentials. Explicit write authorization is required for persistent promotion, and public-download mode is read-only.
 
 The notebook verifies file presence, manifest checksums, source-run identity, dimensions, row uniqueness, split labels, finite values, and normalization before computing semantic results.
 

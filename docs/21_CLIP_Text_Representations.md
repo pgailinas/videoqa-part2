@@ -48,7 +48,11 @@ The notebook operates under these experimental boundaries:
 
 The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
+Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously, mirrors the complete public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`, and requires persistent writes to remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
+
 Step 0 defines the notebook-level execution controls:
+
+The checked-in public-access configuration selects Colab, downloads the public artifact hierarchy to `/content/VideoQA_Part2`, and keeps persistent writes disabled. CARC remains available by changing `EXECUTION_PLATFORM` to `"carc"`.
 
 | Setting | Purpose |
 |---|---|
@@ -75,7 +79,7 @@ Full-dataset mode processes all NExT-QA train, validation, and test annotations.
 - `src/videoqa_part2_config.py` and the Notebook Step 0 execution controls.
 - NExT-QA `train.csv`, `val.csv`, and `test.csv` question-answer annotations.
 - Pretrained `openai/clip-vit-base-patch32` text model and matching CLIP processor/tokenizer.
-- Private-repository access through the Colab `GITHUB_TOKEN` secret or the protected CARC token file.
+- Anonymous HTTPS access to the public GitHub repository.
 - A CUDA-capable GPU when `REQUIRE_CUDA` is enabled.
 - Optional persistent-storage access when full-run artifact writes are enabled.
 
@@ -88,7 +92,7 @@ The following diagram summarizes the Notebook 21 inputs, processing stages, and 
 </a>
 
 1. Configure notebook execution controls.
-2. Authenticate to GitHub, clone or update the private Part 2 repository, and load the shared configuration.
+2. Clone or update the public Part 2 repository anonymously, initialize the selected artifact-access mode, and load the shared configuration.
 3. Initialize the selected persistent-storage interface only when writes are enabled.
 4. Load and combine the NExT-QA train, validation, and test annotations.
 5. Define and display the active CLIP text representation configuration.

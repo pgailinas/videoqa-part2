@@ -106,6 +106,8 @@ The source registry, source manifest, Notebook 24 stage fingerprint, checkpoint 
 
 The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook-specific controls follow.
 
+Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously, mirrors the complete public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`, and requires persistent writes to remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
+
 Step 0 contains only run-specific execution controls. Stable dataset, architecture, path, filename, schema, diagnostic, and tolerance constants are defined in `src/videoqa_part2_config.py`.
 
 The checked-in Step 0 configuration generates representations from E008's published selected Conv3D model. Both the output experiment and source training experiment are `E008_Conv3DAutoencoder`; `SOURCE_MODEL_EPOCH = None` and `SOURCE_MODEL_SELECTION_RULE = "published_selected_model"`. Both shared input sets are `set_001`. E003 is a separate checkpoint-reuse example, not the active configuration.
