@@ -44,7 +44,9 @@ Notebook 28 does not persist a `notebook_28_analysis` stage. The obsolete Notebo
 
 The shared Colab/CARC bootstrap and storage contract are documented in [Project Directory Structure](Project_Directory_Structure.md). Notebook 28 remains read-only on both platforms and has no persistent-write authorization control.
 
-Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously, mirrors the complete public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`, and requires persistent writes to remain disabled. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path for authorized reads and writes. CARC retains its configured filesystem roots.
+Colab Step 0 selects `ARTIFACT_ACCESS_MODE`. The checked-in `public_download` mode clones the public GitHub repository anonymously and performs a two-stage selective restore from the public [`VideoQA_Part2` folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ) beneath `/content/VideoQA_Part2`. It first reads the experiment registry and available manifests for the frozen E000–E009 Notebook 28 roster, then stages only the applicable Notebook 26 reports, required Notebook 27 reports, and derived-source lineage files. Existing files are reused, progress is reported every 30 seconds, and missing evidence remains available to Notebook 28's existing eligibility-exclusion logic. The `mounted` mode retains the existing `/content/drive/MyDrive/VideoQA_Part2` path. CARC retains its configured filesystem roots.
+
+E010 remains a Notebook 29 diagnostic rather than a canonical registered experiment. Notebook 28 therefore does not request E010's stage-local files or alter its `e010_dog_cat_run_manifest.json` contract.
 
 Step 0 contains only read-only discovery and uncertainty controls. Canonical paths are resolved through `videoqa_part2_config.py`.
 
@@ -52,6 +54,11 @@ Step 0 contains only read-only discovery and uncertainty controls. Canonical pat
 |---|---:|---|
 | `INCLUDE_EXPERIMENTS` | `()` | Discovers every registered experiment when empty or restricts examination to exact canonical names. |
 | `EXCLUDE_EXPERIMENTS` | `()` | Removes named experiments before eligibility validation. |
+| `PUBLIC_NOTEBOOK_28_EXPERIMENTS` | E000–E009 canonical roster | Freezes public-download discovery to the registered Notebook 28 lifecycle conditions. |
+| `PUBLIC_NOTEBOOK_26_REQUIRED_FILENAMES` | Five report files | Declares the semantic evidence staged only for applicable student-semantic experiments. |
+| `PUBLIC_NOTEBOOK_27_REQUIRED_FILENAMES` | Six report files | Declares the held-out VideoQA evidence staged for each available experiment manifest. |
+| `PUBLIC_ARTIFACT_DOWNLOAD_ESTIMATE_MINUTES` | `10` | Displays a conservative first-run estimate after dependency discovery. |
+| `PUBLIC_ARTIFACT_PROGRESS_INTERVAL_SECONDS` | `30` | Reports completed-file progress during public restoration. |
 | `PRIMARY_COMPARISONS` | E001/E003, E000/E005, E005/E006, E000/E007, E003/E008, and E009/E003 | Declares the checkpoint-selection, localization, segment-duration, Conv3D, and temporal-attention comparisons. |
 | `SECONDARY_COMPARISONS` | E000/E001, E000/E002, E000/E006, E001/E002, E001/E008, E009/E000, and E009/E006 | Declares supporting teacher-reference, representation-interface, architecture, and E009 reference comparisons. |
 | `REPORT_EXPLORATORY_ALL_PAIRS` | `True` | Displays every remaining compatible pair with an explicit exploratory label. |
@@ -74,6 +81,8 @@ Notebook 28 always examines complete persisted held-out results. It has no devel
 - A Colab or CARC runtime with NumPy, pandas, Matplotlib, anonymous access to the public repository, and access to the configured artifact root.
 
 No GPU is required. Notebook 28 analyzes retained tabular results and does not execute a neural model.
+
+Public-download mode derives the exact local file list from the frozen roster's available manifests. Every available experiment contributes its root manifest and six Notebook 27 files. A non-derived student-semantic experiment additionally contributes five Notebook 26 files. A derived representation-reuse experiment additionally contributes its source experiment manifest, Notebook 25 representation manifest, and exact source representation named by its lineage. The experiment registry is always required. Files absent from the public folder are not downloaded; the normal eligibility checks report and exclude the affected automatically discovered experiment.
 
 ## 5. Processing Workflow
 
