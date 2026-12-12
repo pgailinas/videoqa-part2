@@ -357,4 +357,4 @@ Artifact promotion is distinct from working checkpoint storage. It occurs only w
 - **Notebook 25 — Validate Student Representations:** generates and validates the standardized student representation corpus from the selected model.
 - **Notebook 26 — Semantic Recognition Evaluation:** evaluates semantic discrimination, retrieval behavior, teacher agreement, and embedding health.
 - **Notebook 27 — Representation VideoQA:** evaluates configured student latent or semantic representations in the VideoQA task.
-- **Notebook 28 — Analyze Results: compares frozen held-out predictions across the E000–E009 conditions and reports video-clustered uncertainty and paired statistical comparisons.
+- **Notebook 28 — Analyze Results:** compares frozen held-out predictions across the E000–E009 conditions and reports video-clustered uncertainty and paired statistical comparisons.
