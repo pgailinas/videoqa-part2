@@ -91,7 +91,7 @@ The source registry, source manifest, Notebook 24 stage fingerprint, checkpoint 
 
 - **Notebook 26 — Semantic Recognition Evaluation:** consumes the validated student semantic representations for recognition, retrieval, teacher-agreement, and embedding-quality experiments.
 - **Notebook 27 — Representation VideoQA:** consumes the configured video-level latent or semantic representations, or ordered segment-semantic representations for a derived attention condition such as E009.
-- **Notebook 28 — Analyze Results:** compares the completed representation conditions, limitations, uncertainty, and computational cost.
+- **Notebook 28 — Analyze Results: compares frozen held-out predictions across the E000–E009 conditions and reports video-clustered uncertainty and paired statistical comparisons.
 
 ### 2.4 Experimental Boundaries
 
