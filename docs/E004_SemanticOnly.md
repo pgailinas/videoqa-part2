@@ -1,7 +1,7 @@
 ---
 title: E004 — Semantic Only
 parent: Experiments
-nav_order: 4
+nav_order: 7
 has_toc: true
 ---
 
@@ -10,6 +10,7 @@ has_toc: true
 | Field | Value |
 |---|---|
 | Experiment | `E004_SemanticOnly` |
+| Scientific group | Group C — Teacher–Student Representation Learning |
 | Reference condition | [E001 — Semantic Selection](E001_SemanticSelection.md) |
 | Representation | Frame-wise Conv2D student with a 256-dimensional latent and normalized 512-dimensional semantic output |
 | Notebooks Used | 24 — student training and checkpoint selection; 25 — representation generation; 26 — validation diagnostics; 27 — VideoQA evaluation; 28 — analysis |

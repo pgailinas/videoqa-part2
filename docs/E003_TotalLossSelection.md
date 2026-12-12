@@ -1,7 +1,7 @@
 ---
 title: E003 — Total-Loss Selection
 parent: Experiments
-nav_order: 3
+nav_order: 6
 has_toc: true
 ---
 
@@ -10,6 +10,7 @@ has_toc: true
 | Field | Value |
 |---|---|
 | Experiment | `E003_TotalLossSelection` |
+| Scientific group | Group C — Teacher–Student Representation Learning |
 | Reference condition | [E001 — Semantic Selection](E001_SemanticSelection.md) |
 | Representation | Frame-wise Conv2D student; 256-dimensional segment latents and normalized 512-dimensional semantic outputs |
 | Notebooks Used | 24 — reused E001 training checkpoints; 25 — representation generation; 26 — semantic diagnostics; 27 — VideoQA evaluation; 28 — comparison and analysis |

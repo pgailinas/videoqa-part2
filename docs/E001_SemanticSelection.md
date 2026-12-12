@@ -1,7 +1,7 @@
 ---
 title: E001 — Semantic Selection
 parent: Experiments
-nav_order: 1
+nav_order: 4
 has_toc: true
 ---
 
@@ -10,6 +10,7 @@ has_toc: true
 | Field | Value |
 |---|---|
 | Experiment | `E001_SemanticSelection` |
+| Scientific group | Group C — Teacher–Student Representation Learning |
 | Reference condition | [E000 — Frozen CLIP Baseline](E000_CLIPBaseline.md) |
 | Representation | Frame-wise Conv2D student with a 256-dimensional latent and normalized 512-dimensional semantic output |
 | Notebooks Used | 24 — student training and checkpoint selection; 25 — representation generation; 26 — validation diagnostics; 27 — VideoQA evaluation; 28 — comparison and analysis |

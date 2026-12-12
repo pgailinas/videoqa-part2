@@ -1,7 +1,7 @@
 ---
 title: E005 — Question-Only Maximum Segment
 parent: Experiments
-nav_order: 5
+nav_order: 1
 has_toc: true
 ---
 
@@ -10,6 +10,7 @@ has_toc: true
 | Field | Value |
 |---|---|
 | Experiment | `E005_QuestionOnlyMaxSegment` |
+| Scientific group | Group B — CLIP Temporal Optimization |
 | Reference condition | [E000 — Frozen CLIP Baseline](E000_CLIPBaseline.md) |
 | Representation | Shared frozen-CLIP six-second segment embeddings |
 | Notebooks Used | 27 — VideoQA evaluation; 28 — comparison and analysis |

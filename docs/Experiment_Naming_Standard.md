@@ -25,9 +25,21 @@ This standard records the identity, artifact, and lifecycle conventions used by 
 
 `E010_DogCatSemanticAlignment` is a project-local identifier for a representation-space alignment diagnostic implemented by Notebook 29. It reuses immutable E000 and E003 artifacts, performs no training or held-out VideoQA evaluation, and does not participate in the experiment registry or Notebook 24–28 lifecycle. Its `e010_dog_cat_run_manifest.json` is the diagnostic’s stage-local artifact record.
 
-The `E010` prefix preserves chronological navigation after E009. It does not convert the diagnostic into a canonical registered experiment, require a root `experiment_manifest.json`, or make the standard experiment-page template applicable. Documentation must identify E010 as a diagnostic wherever that distinction affects interpretation or artifact expectations.
+The `E010` prefix preserves chronological identity after E009. It does not convert the diagnostic into a canonical registered experiment, require a root `experiment_manifest.json`, or make the standard experiment-page template applicable. Documentation must identify E010 as a diagnostic wherever that distinction affects interpretation or artifact expectations.
 
-Experiment identity is independent of presentation order. The [project home](index.md) and [Experiments index](Experiments.md) may group conditions by research question and narrative progression. The numerical experiment sidebar remains available for lookup. Reordering a discussion never changes an assigned ID, canonical name, artifact path, configuration, result, or source lineage.
+Experiment identity is independent of presentation order. The [project home](index.md), [Experiments index](Experiments.md), and experiment-page sidebar follow the scientific groups established below. Numeric identifiers remain visible for chronological lookup. Reordering presentation never changes an assigned ID, canonical name, artifact path, configuration, result, or source lineage.
+
+The project-wide scientific presentation order is:
+
+| Group | Scientific objective | Conditions |
+|---|---|---|
+| A | Reference Baseline | E000 |
+| B | CLIP Temporal Optimization | E005–E007 |
+| C | Teacher–Student Representation Learning | E001–E004 |
+| D | Alternative Student Methods | E008–E009 |
+| E | Semantic Representation Analysis | E010 diagnostic |
+
+These groups are documentation and analysis categories, not identity namespaces or lifecycle states. They do not change numeric allocation, canonical filenames, artifact layout, registry membership, or notebook execution dependencies. In particular, Group E does not make E010 a canonical VideoQA experiment.
 
 ## Rules
 

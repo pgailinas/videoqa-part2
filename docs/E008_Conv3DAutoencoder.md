@@ -10,6 +10,7 @@ has_toc: true
 | Field | Value |
 |---|---|
 | Experiment | `E008_Conv3DAutoencoder` |
+| Scientific group | Group D — Alternative Student Methods |
 | Reference condition | [E003 — Total-Loss Selection](E003_TotalLossSelection.md) |
 | Representation | Conv3D student segment latents and normalized semantic representations |
 | Notebooks Used | 24 — training; 25 — representation generation; 26 — semantic diagnostics; 27 — VideoQA evaluation; 28 — comparison and analysis |

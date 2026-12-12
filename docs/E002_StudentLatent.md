@@ -1,7 +1,7 @@
 ---
 title: E002 — Student Latent
 parent: Experiments
-nav_order: 2
+nav_order: 5
 has_toc: true
 ---
 
@@ -10,6 +10,7 @@ has_toc: true
 | Field | Value |
 |---|---|
 | Experiment | `E002_StudentLatent` |
+| Scientific group | Group C — Teacher–Student Representation Learning |
 | Reference condition | [E001 — Semantic Selection](E001_SemanticSelection.md) |
 | Representation | E001's frozen 256-dimensional internal video latent |
 | Notebooks Used | 25 — reused E001 latent representations; 27 — answer-model training and held-out evaluation; 28 — comparison and analysis |

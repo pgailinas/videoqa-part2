@@ -9,7 +9,7 @@ has_toc: false
 
 This page brings together the completed E000–E009 canonical experiment program and the separate E010 representation-space alignment diagnostic.
 
-Experiments are grouped in the reading order used by the [research narrative](index.md), rather than by identifier order. Their original identifiers and canonical names remain unchanged. These groups describe related scientific questions, not a single sequence of dependent experiments.
+Experiments are grouped in the A–E scientific reading order established in Table III of the final paper, rather than by identifier order. Their original identifiers and canonical names remain unchanged. These groups describe related scientific objectives, not a single sequence of dependent experiments.
 
 Each linked experiment page uses Purpose, Design, Code Changes, and Results to explain the scientific condition, its implementation changes, and its interpretation, with links to the relevant notebook descriptions. The [project home](index.md) presents the overall research narrative and unresolved questions; [Results and Insights](Results_and_Insights.md) owns consolidated numerical findings, uncertainty, and statistical comparisons. This page records the questions investigated, why each branch concluded, and the limits of those decisions.
 
@@ -30,7 +30,7 @@ E000, E005, E006, and E007 examine whole-video pooling, question-only segment se
 
 E001–E004, E008, and E009 examine student objectives, representation interfaces, checkpoint selection, encoder architecture, and downstream temporal attention. Solid arrows identify reuse; dashed arrows identify comparisons. Select either diagram to view it at full size.
 
-## Establishing a Semantic Reference
+## Group A — Reference Baseline
 
 | Experiment | Principal question |
 |---|---|
@@ -40,7 +40,26 @@ E001–E004, E008, and E009 examine student objectives, representation interface
 
 **Decision:** Retain E000 as the reference within each evaluation family. Frozen-CLIP aggregation variants and teacher-guided students answer different questions and are identified separately below.
 
-## Student Learning and Evaluation
+## Group B — CLIP Temporal Optimization
+
+These conditions reuse frozen CLIP features; they do not train a student encoder.
+
+| Experiment | Principal question |
+|---|---|
+| [E005 — Question-Only Maximum Segment](E005_QuestionOnlyMaxSegment.md) | Does selecting one question-relevant segment improve upon E000's whole-video averaging? |
+| [E006 — Question-Only Top-2 Segments](E006_QuestionOnlyTop2Segments.md) | Does retaining a second question-relevant segment recover context omitted by E005? |
+| [E007 — CLIP Three-Second Segments](E007_CLIPThreeSecondSegments.md) | Does finer fixed segmentation improve frozen CLIP under whole-video averaging? |
+
+This branch tests segment selection and sampling using frozen CLIP representations, independently of student training.
+
+| Research question | Experiments | Completed branch decision and evidence boundary |
+|---|---|---|
+| Does hard question-only selection improve whole-video averaging? | [E005 — Maximum Segment](E005_QuestionOnlyMaxSegment.md), [E006 — Top-2 Segments](E006_QuestionOnlyTop2Segments.md), compared with [E000](E000_CLIPBaseline.md) | E005 had a lower supervised point estimate than whole-video averaging; E006 retained a second segment and recovered most of that descriptive deficit. These observations do not establish that context loss caused the difference. Neither condition established an improvement over whole-video averaging. |
+| Does finer fixed sampling preserve more useful evidence? | [E007 — Three-Second Segments](E007_CLIPThreeSecondSegments.md), compared with [E000](E000_CLIPBaseline.md) | Three-second segmentation did not establish an improvement over the six-second reference under whole-video averaging. Each segment still contributes eight sampled frames, so both segment density and frame-sampling density change. This does not isolate duration independently of sampling density. |
+
+**Decision:** Preserve the near-baseline frozen-CLIP results as evidence about the tested aggregation and sampling choices. They do not establish equivalence with E000, resolve the student representation gap, or show that temporal resolution is irrelevant under other mechanisms.
+
+## Group C — Teacher–Student Representation Learning
 
 ### Learning Through Teacher–Student Alignment
 
@@ -68,36 +87,7 @@ The student investigations examine the objective, checkpoint selection, and repr
 
 **Decision:** E003 remains the strongest retained supervised student condition and supplies the frozen segment representations evaluated by E009. These findings distinguish teacher imitation, representation exposure, and supervised task utility without treating them as interchangeable measures.
 
-## Checking Concept-Level Semantic Alignment
-
-| Experiment | Principal question |
-|---|---|
-| [E010 — Dog/Cat Semantic Alignment](E010_DogCatSemanticAlignment.md) | Do E000 CLIP and E003 student semantic representations rank the matching dog or cat text prompt for NExT-QA candidate videos? |
-
-E010 reuses E000 and E003 video-level representations and compares them with fixed CLIP text prompts for dog and cat. Candidate videos are selected from NExT-QA question or correct-answer text; this creates annotation-derived candidates rather than an independently sampled benchmark. Notebook 29 verified and scored all 78 validation candidates and displayed them with FiftyOne in Colab. Its completed review path validates exactly one manual label for each candidate and retains the final prompt-margin figure, per-video comparison, grouped summary, and checksum manifests.
-
-**Decision:** Retain E010 as a diagnostic showing that E003 has a dog-prompt bias under this fixed prompt pair. It selects dog for every dog-only and cat-only annotation candidate and every one of the 69 reviewed dog-or-cat videos. E000 favors the visually matching prompt on 67 of 69. The result applies to this annotation-selected sample and does not establish general recognition accuracy. E010’s stage-local run manifest is its intended artifact record; canonical experiment registration is not applicable.
-
-## Investigating Temporal Evidence with Frozen CLIP
-
-These conditions reuse frozen CLIP features; they do not train a student encoder.
-
-| Experiment | Principal question |
-|---|---|
-| [E005 — Question-Only Maximum Segment](E005_QuestionOnlyMaxSegment.md) | Does selecting one question-relevant segment improve upon E000's whole-video averaging? |
-| [E006 — Question-Only Top-2 Segments](E006_QuestionOnlyTop2Segments.md) | Does retaining a second question-relevant segment recover context omitted by E005? |
-| [E007 — CLIP Three-Second Segments](E007_CLIPThreeSecondSegments.md) | Does finer fixed segmentation improve frozen CLIP under whole-video averaging? |
-
-This branch tests segment selection and sampling using frozen CLIP representations, independently of student training.
-
-| Research question | Experiments | Completed branch decision and evidence boundary |
-|---|---|---|
-| Does hard question-only selection improve whole-video averaging? | [E005 — Maximum Segment](E005_QuestionOnlyMaxSegment.md), [E006 — Top-2 Segments](E006_QuestionOnlyTop2Segments.md), compared with [E000](E000_CLIPBaseline.md) | E005 had a lower supervised point estimate than whole-video averaging; E006 retained a second segment and recovered most of that descriptive deficit. These observations do not establish that context loss caused the difference. Neither condition established an improvement over whole-video averaging. |
-| Does finer fixed sampling preserve more useful evidence? | [E007 — Three-Second Segments](E007_CLIPThreeSecondSegments.md), compared with [E000](E000_CLIPBaseline.md) | Three-second segmentation did not establish an improvement over the six-second reference under whole-video averaging. Each segment still contributes eight sampled frames, so both segment density and frame-sampling density change. This does not isolate duration independently of sampling density. |
-
-**Decision:** Preserve the near-baseline frozen-CLIP results as evidence about the tested aggregation and sampling choices. They do not establish equivalence with E000, resolve the student representation gap, or show that temporal resolution is irrelevant under other mechanisms.
-
-## Testing Learned Temporal Mechanisms
+## Group D — Alternative Student Methods
 
 | Experiment | Principal question |
 |---|---|
@@ -112,3 +102,13 @@ Two complementary investigations examine where temporal information could enter 
 | Does learned temporal attention improve use of frozen student segments? | [E009 — Temporal Attention](E009_QuestionConditionedTemporalAttention.md), compared with [E003](E003_TotalLossSelection.md) | Candidate-conditioned attention did not satisfy its primary improvement criterion. Because aggregation and the answer scorer both changed, this evaluates the complete attention interface. Attention weights are model diagnostics rather than verified temporal localization. |
 
 **Decision:** Retain both as evidence that the tested conditions did not establish the intended improvements. These findings do not show that temporal order is unimportant or rule out other temporal models. Video-clustered uncertainty describes variation across test videos; it does not establish robustness across repeated training runs.
+
+## Group E — Semantic Representation Analysis
+
+| Diagnostic | Principal question |
+|---|---|
+| [E010 — Dog/Cat Semantic Alignment](E010_DogCatSemanticAlignment.md) | Do E000 CLIP and E003 student semantic representations rank the matching dog or cat text prompt for NExT-QA candidate videos? |
+
+E010 reuses E000 and E003 video-level representations and compares them with fixed CLIP text prompts for dog and cat. Candidate videos are selected from NExT-QA question or correct-answer text; this creates annotation-derived candidates rather than an independently sampled benchmark. Notebook 29 verified and scored all 78 validation candidates and displayed them with FiftyOne in Colab. Its completed review path validates exactly one manual label for each candidate and retains the final prompt-margin figure, per-video comparison, grouped summary, and checksum manifests.
+
+**Decision:** Retain E010 as a diagnostic showing that E003 has a dog-prompt bias under this fixed prompt pair. It selects dog for every dog-only and cat-only annotation candidate and every one of the 69 reviewed dog-or-cat videos. E000 favors the visually matching prompt on 67 of 69. The result applies to this annotation-selected sample and does not establish general recognition accuracy. E010’s stage-local run manifest is its intended artifact record; canonical experiment registration is not applicable.

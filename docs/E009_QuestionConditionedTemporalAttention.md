@@ -10,6 +10,7 @@ has_toc: true
 | Field | Value |
 |---|---|
 | Experiment | `E009_QuestionConditionedTemporalAttention` |
+| Scientific group | Group D — Alternative Student Methods |
 | Reference condition | [E003 — Total-Loss Selection](E003_TotalLossSelection.md) |
 | Representation | E003's frozen 512-dimensional segment-semantic embeddings, retained as an ordered sequence |
 | Notebooks Used | 25 — reused E003 segment representations; 27 — attention-model training and VideoQA evaluation; 28 — comparison and analysis |

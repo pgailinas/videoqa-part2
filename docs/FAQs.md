@@ -20,6 +20,7 @@ Short answers to questions about the research, experiment design, and notebook w
   - [Does good reconstruction imply good question answering?](#does-good-reconstruction-imply-good-question-answering)
 - [Experiments](#experiments)
   - [What defines an experiment?](#what-defines-an-experiment)
+  - [How are the experiments scientifically grouped?](#how-are-the-experiments-scientifically-grouped)
   - [How does an experiment differ from a notebook?](#how-does-an-experiment-differ-from-a-notebook)
   - [When does a change require a new experiment ID?](#when-does-a-change-require-a-new-experiment-id)
   - [Do experiment IDs specify the method or selection rule?](#do-experiment-ids-specify-the-method-or-selection-rule)
@@ -77,7 +78,11 @@ No. Reconstructing visual appearance does not establish that a representation pr
 
 ### What defines an experiment?
 
-An experiment is a uniquely identified scientific condition with a defined purpose, design, and evaluation. It may train a model, reuse an existing checkpoint, or evaluate shared representations. E010 is explicitly an outlier representation-space diagnostic rather than a canonical registry experiment. See the [Experiments page](Experiments.md).
+An experiment is a uniquely identified scientific condition with a defined purpose, design, and evaluation. It may train a model, reuse an existing checkpoint, or evaluate shared representations. E010 is explicitly the Group E representation-space diagnostic rather than a canonical registry experiment. See the [Experiments page](Experiments.md).
+
+### How are the experiments scientifically grouped?
+
+The final paper organizes the conditions by objective: Group A is the E000 reference baseline; Group B contains E005–E007 CLIP temporal optimization; Group C contains E001–E004 teacher–student representation learning; Group D contains E008–E009 alternative student methods; and Group E contains the E010 semantic representation diagnostic. This A–E order guides the research narrative and result presentation. Numeric IDs remain unchanged and preserve chronological lookup; they are not the scientific reading order. E010 remains outside the canonical held-out VideoQA lifecycle and ranking.
 
 ### How does an experiment differ from a notebook?
 

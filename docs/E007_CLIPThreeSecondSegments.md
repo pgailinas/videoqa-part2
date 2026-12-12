@@ -1,7 +1,7 @@
 ---
 title: E007 — CLIP Three-Second Segments
 parent: Experiments
-nav_order: 7
+nav_order: 3
 has_toc: true
 ---
 
@@ -10,6 +10,7 @@ has_toc: true
 | Field | Value |
 |---|---|
 | Experiment | `E007_CLIPThreeSecondSegments` |
+| Scientific group | Group B — CLIP Temporal Optimization |
 | Reference condition | [E000 — Frozen CLIP Baseline](E000_CLIPBaseline.md) |
 | Representation | Frozen CLIP embeddings from three-second segments, averaged into one normalized video vector |
 | Notebooks Used | 22 and 23 — shared `set_002` input generation; 27 — VideoQA evaluation; 28 — comparison and analysis |

@@ -10,6 +10,18 @@ This standard applies to the canonical E000–E009 VideoQA experiments. Their pa
 
 E010 is a named representation-space alignment diagnostic rather than a canonical registry experiment. Its page may use a diagnostic-specific structure covering purpose, evidence sources, alignment method, implementation, results, interpretation boundaries, and retained artifacts. It must still preserve source lineage, distinguish annotation-derived targets from manual review, and ground observed values in retained evidence. The E010 identifier preserves project chronology and navigation; it does not imply applicability of the canonical experiment lifecycle or four-section template.
 
+Project-level scientific presentation follows the grouping established in Table III of the final paper:
+
+| Group | Scientific objective | Conditions |
+|---|---|---|
+| A | Reference Baseline | E000 |
+| B | CLIP Temporal Optimization | E005–E007 |
+| C | Teacher–Student Representation Learning | E001–E004 |
+| D | Alternative Student Methods | E008–E009 |
+| E | Semantic Representation Analysis | E010 diagnostic |
+
+Use this A–E order for the project narrative, experiment directory, consolidated results, and experiment-page sidebar. Each individual condition page must identify its scientific group in the introductory table. Numeric experiment IDs remain unchanged for chronological lookup; child `nav_order` follows the scientific grouping. Group E must remain visibly separate from the canonical E000–E009 held-out VideoQA program.
+
 ## Purpose
 
 State the research question, the limitation or prior finding that motivated it, and the original hypothesis. Include any documented prespecified success or stopping criterion. Do not rewrite an expectation after seeing the outcome or describe a retrospectively reconstructed hypothesis as prespecified. A reference baseline may state its benchmark objective rather than an improvement hypothesis.
@@ -34,7 +46,7 @@ Use Jekyll front matter followed by one first-level heading:
 ---
 title: E005 — Question-Only Maximum Segment
 parent: Experiments
-nav_order: 5
+nav_order: 1
 has_toc: true
 ---
 
@@ -43,12 +55,13 @@ has_toc: true
 | Field | Value |
 |---|---|
 | Experiment | E005_QuestionOnlyMaxSegment |
+| Scientific group | Group B — CLIP Temporal Optimization |
 | Reference condition | [E000 — Frozen CLIP Baseline](E000_CLIPBaseline.md) |
 | Representation | Shared frozen-CLIP six-second segment embeddings |
 | Notebooks Used | 27 — VideoQA evaluation; 28 — comparison and analysis |
 ```
 
-Use the experiment's numeric ID for child `nav_order`: E000–E009 use 0–9. The E010 diagnostic may use child `nav_order: 10` to preserve chronological lookup. The Experiments landing page retains top-level position 10; parent and child navigation orders are scoped independently. This sidebar order supports lookup, while the narrative and experiment groups may use a different reading order.
+Use child `nav_order` to match the A–E scientific presentation: E000 uses 0; E005–E007 use 1–3; E001–E004 use 4–7; E008–E009 use 8–9; and E010 uses 10. The Experiments landing page retains top-level position 10; parent and child navigation orders are scoped independently. This ordering changes website presentation only and does not alter experiment identity, chronology, artifact paths, or notebook execution order.
 
 **Approach and controls.** Explain the changed factor or factors, reference condition, important fixed conditions, representations, architecture, data splits, training, checkpoint selection, and evaluation scope. Identify the primary comparison and any secondary or exploratory comparisons. If aggregation, architecture, representation interface, and answer scorer change together, describe the complete system comparison and its attribution limits rather than claiming a single-factor test.
 

@@ -10,6 +10,7 @@ has_toc: true
 | Field | Value |
 |---|---|
 | Experiment | `E000_CLIPBaseline` |
+| Scientific group | Group A — Reference Baseline |
 | Reference condition | Baseline for the Part 2 experiments; no predecessor condition |
 | Representation | Shared frozen-CLIP 512-dimensional video and question-answer embeddings |
 | Notebooks Used | 21 — shared text representations; 22 — shared segment metadata; 23 — shared video representations; 27 — VideoQA evaluation; 28 — verification and analysis |

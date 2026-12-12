@@ -10,13 +10,14 @@ has_toc: true
 | Field | Value |
 |---|---|
 | Diagnostic ID | `E010_DogCatSemanticAlignment` |
+| Scientific group | Group E — Semantic Representation Analysis |
 | Reference representation | [E000 — Frozen CLIP Baseline](E000_CLIPBaseline.md) |
 | Student representation | [E003 — Total-Loss Selection](E003_TotalLossSelection.md) |
 | Alignment space | Matched 512-dimensional video and frozen-CLIP text embeddings |
 | Evaluation scope | NExT-QA validation candidates selected by dog/cat annotation mentions |
 | Notebook | [29 — Dog-Cat Semantic Alignment](29_Dog-Cat_Semantic_Alignment.md) ([executable notebook](https://github.com/pgailinas/videoqa-part2/blob/main/notebooks/29_Dog-Cat_Semantic_Alignment.ipynb)) |
 
-E010 is a representation-space alignment diagnostic, not a canonical registry experiment. It does not train a model, create a new representation condition, enter the Notebook 24–28 lifecycle, or contribute a held-out VideoQA score. The `E010` identifier preserves chronological navigation after E009.
+E010 is a representation-space alignment diagnostic, not a canonical registry experiment. It does not train a model, create a new representation condition, enter the Notebook 24–28 lifecycle, or contribute a held-out VideoQA score. The `E010` identifier preserves chronological identity after E009.
 
 The project shorthand “weight-space alignment” refers here to alignment within the learned 512-dimensional representation space. Notebook 29 compares embedding vectors and prompt projections; it does not compare neural-network parameter tensors.
 

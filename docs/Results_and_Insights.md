@@ -12,6 +12,16 @@ This page is the project-wide synthesis. Individual experiment pages preserve ea
 
 The [Experiments index](Experiments.md) and individual experiment pages define the completed E000–E009 canonical experiment program. Those conditions are evaluated on the shared held-out inventory of 8,564 questions from 1,000 videos. Some train students; others reuse frozen-CLIP representations or retained student artifacts. E010 is a separate validation-only representation-space diagnostic; its results are reported separately below and are not VideoQA benchmark scores or a canonical experiment stage.
 
+Results follow the scientific groups established in Table III of the final paper:
+
+| Group | Scientific objective | Conditions | Evaluation role |
+|---|---|---|---|
+| A | Reference Baseline | E000 | Matched parameter-free and supervised VideoQA reference |
+| B | CLIP Temporal Optimization | E005–E007 | Held-out VideoQA comparisons using frozen CLIP |
+| C | Teacher–Student Representation Learning | E001–E004 | Held-out VideoQA and student-representation evidence |
+| D | Alternative Student Methods | E008–E009 | Held-out VideoQA comparisons of alternative student interfaces |
+| E | Semantic Representation Analysis | E010 | Validation-only representation diagnostic; excluded from VideoQA ranking |
+
 ## Metric Conventions
 
 **Absolute accuracy** is the percentage of questions answered correctly. **Parameter-free cosine scoring** compares compatible video and candidate-text embeddings without training an answer model. **Supervised scoring** trains an answer model on training labels and selects it using validation performance. The two families assess different ways of using the representations.
@@ -46,7 +56,7 @@ It shows retained improvement above five-choice chance. It is not used for confi
 
 Training, validation, and test splits remain separate. Validation data guide checkpoint and answer-model selection. Test predictions were frozen before labels were joined for scoring. Artifact validation and provenance procedures are described on the [notebook pages](Notebooks.md).
 
-## Student Training and Representation Evidence
+## Groups C–D — Student Training and Representation Evidence
 
 E001 trained on 30,157 segments from 3,870 videos and validated on 4,196 segments from 570 videos. All 20 epoch checkpoints were retained. Epoch 10 maximized validation candidate discrimination; epoch 2 minimized validation total loss and became E003.
 
@@ -79,7 +89,7 @@ E004 removed reconstruction from the optimized objective; epoch 5 was selected. 
 
 Notebook 25 generated complete 41,231-segment and 5,440-video representation inventories for each applicable condition. E008 exposes no independent frame-latent artifact. Fixed-vector student conditions use an order-insensitive mean across segments to form video representations; E009 instead consumes the ordered segment sequence.
 
-## Validation Semantic Diagnostics
+## Groups C–D — Validation Semantic Diagnostics
 
 Notebook 26 evaluates student semantic representations on 570 validation videos and 4,996 annotations. These are diagnostic measurements, not held-out VideoQA results.
 
@@ -94,44 +104,7 @@ The **top-negative margin** is the correct candidate's score minus the highest-s
 
 E004 has higher validation candidate accuracy than E003, while E003 has higher supervised test accuracy. The differing rankings illustrate why validation semantic diagnostics cannot substitute for downstream evaluation. The 44.16% CLIP diagnostic uses validation data and is separate from E000's 42.18% held-out parameter-free reference.
 
-## Dog/Cat Semantic Alignment (E010)
-
-E010 tested whether E003 student semantic vectors preserve a dog/cat distinction when compared with fixed frozen-CLIP text prompts. It verified and scored 78 validation videos selected from NExT-QA dog/cat mentions: 60 dog-only, 16 cat-only, and 2 overlaps. Mean paired E000/E003 cosine was `0.85318`, which measures representation agreement rather than semantic correctness.
-
-### Annotation-Derived Prompt Separation
-
-| Condition | Dog-only correct | Cat-only correct | Single-label correct | Macro accuracy |
-|---|---:|---:|---:|---:|
-| E000 CLIP | 59/60 (98.3%) | 14/16 (87.5%) | 73/76 (96.1%) | 92.9% |
-| E003 student | 60/60 (100%) | 0/16 (0%) | 60/76 (78.9%) | 50.0% |
-
-E003 selected the dog prompt for every dog-only and cat-only annotation candidate. E000 selected the annotation-matching prompt for most candidates in both classes. This class asymmetry is evidence of an E003 dog-prompt bias under the fixed prompt pair, but the targets come from question and correct-answer text rather than visual confirmation.
-
-<a href="images/graphs/e010_fiftyone_e000_e003_shared_pca_dot_map.png" target="_blank">
-  <img src="images/graphs/e010_fiftyone_e000_e003_shared_pca_dot_map.png" width="1000" alt="Shared PCA map of E000 and E003 representations for the 78 annotation-derived E010 dog and cat candidates">
-</a>
-
-*Shared PCA projection of the 78 E010 candidates, with one E000 circle and one E003 triangle per video. Colors represent annotation-derived targets. The projection is exploratory representation-space context, not evidence of visible-animal recognition.*
-
-### Completed Manual Review
-
-The completed review contains 78 unique labels whose video IDs exactly match the 78 scored validation candidates. The label inventory is 55 dog, 14 cat, 2 both, 4 neither, and 3 unclear.
-
-| Visual-review label | n | E000 matching prompt higher | E003 matching prompt higher | E000 mean signed margin | E003 mean signed margin |
-|---|---:|---:|---:|---:|---:|
-| Dog | 55 | 54/55 (98.2%) | 55/55 (100%) | +0.036637 | +0.015166 |
-| Cat | 14 | 13/14 (92.9%) | 0/14 (0%) | −0.027577 | +0.010461 |
-| Dog or cat combined | 69 | 67/69 (97.1%) | 55/69 (79.7%) | Not aggregated | Not aggregated |
-
-<a href="images/graphs/e010_fiftyone_signed_prompt_margin_comparison.png" target="_blank">
-  <img src="images/graphs/e010_fiftyone_signed_prompt_margin_comparison.png" width="900" alt="E000 and E003 signed dog-versus-cat CLIP prompt margins for all 78 manually reviewed E010 videos">
-</a>
-
-*Signed dog-versus-cat prompt margins for all 78 manually reviewed videos. Positive values favor the dog prompt, negative values favor the cat prompt, and the dotted diagonal marks equal E000 and E003 margins. Colors identify the manual visual-review labels.*
-
-E003 favors dog on all 69 reviewed dog-or-cat videos, including every reviewed cat. E000 favors the matching prompt on 67 of 69. This confirms a dog-prompt bias for E003 within the selected sample, but it is not a general recognition estimate: candidate selection is annotation-driven and only 14 reviewed videos are cats. E000’s source artifact also records its CLIP revision as unavailable, so exact revision equality with the pinned prompt encoder cannot be verified.
-
-## Held-Out VideoQA Results
+## Groups A–D — Held-Out VideoQA Results
 
 ### Absolute and CLIP-Relative Results
 
@@ -141,26 +114,26 @@ Every row evaluates the same 8,564 test questions. E002 and E009 do not define a
 
 Individual intervals describe uncertainty in each accuracy. Whether two methods differ is assessed using their paired predictions on the same questions, not by checking whether their separate intervals overlap.
 
-| Experiment | Method | Correct | Accuracy | Video-clustered 95% interval | CLIP-relative performance |
-|---|---|---:|---:|---:|---:|
-| E005 | Parameter-free cosine | 3,650 | **42.62%** | 41.45–43.72% | **101.1%** |
-| E006 | Parameter-free cosine | 3,635 | **42.45%** | 41.34–43.60% | **100.6%** |
-| E000 | Parameter-free cosine | 3,612 | **42.18%** | 41.04–43.32% | **100.0%** |
-| E007 | Parameter-free cosine | 3,610 | **42.15%** | 40.97–43.29% | **99.9%** |
-| E001 | Parameter-free cosine | 2,175 | **25.40%** | 24.41–26.41% | **60.2%** |
-| E004 | Parameter-free cosine | 2,140 | **24.99%** | 24.04–26.02% | **59.2%** |
-| E008 | Parameter-free cosine | 2,100 | **24.52%** | 23.53–25.49% | **58.1%** |
-| E003 | Parameter-free cosine | 2,085 | **24.35%** | 23.40–25.31% | **57.7%** |
-| E000 | Supervised interaction | 4,004 | **46.75%** | 45.65–47.83% | **100.0%** |
-| E006 | Supervised interaction | 3,988 | **46.57%** | 45.39–47.71% | **99.6%** |
-| E007 | Supervised interaction | 3,980 | **46.47%** | 45.27–47.67% | **99.4%** |
-| E005 | Supervised interaction | 3,924 | **45.82%** | 44.63–46.96% | **98.0%** |
-| E003 | Supervised interaction | 3,205 | **37.42%** | 36.29–38.50% | **80.0%** |
-| E009 | Supervised temporal attention | 3,144 | **36.71%** | 35.62–37.84% | **78.5%** |
-| E004 | Supervised interaction | 3,044 | **35.54%** | 34.40–36.65% | **76.0%** |
-| E001 | Supervised interaction | 3,036 | **35.45%** | 34.38–36.57% | **75.8%** |
-| E002 | Supervised fusion MLP | 2,936 | **34.28%** | 33.16–35.38% | **73.3%** |
-| E008 | Supervised fusion MLP | 2,905 | **33.92%** | 32.80–35.09% | **72.6%** |
+| Group | Experiment | Method | Correct | Accuracy | Video-clustered 95% interval | CLIP-relative performance |
+|---|---|---|---:|---:|---:|---:|
+| A | E000 | Parameter-free cosine | 3,612 | **42.18%** | 41.04–43.32% | **100.0%** |
+| A | E000 | Supervised interaction | 4,004 | **46.75%** | 45.65–47.83% | **100.0%** |
+| B | E005 | Parameter-free cosine | 3,650 | **42.62%** | 41.45–43.72% | **101.1%** |
+| B | E005 | Supervised interaction | 3,924 | **45.82%** | 44.63–46.96% | **98.0%** |
+| B | E006 | Parameter-free cosine | 3,635 | **42.45%** | 41.34–43.60% | **100.6%** |
+| B | E006 | Supervised interaction | 3,988 | **46.57%** | 45.39–47.71% | **99.6%** |
+| B | E007 | Parameter-free cosine | 3,610 | **42.15%** | 40.97–43.29% | **99.9%** |
+| B | E007 | Supervised interaction | 3,980 | **46.47%** | 45.27–47.67% | **99.4%** |
+| C | E001 | Parameter-free cosine | 2,175 | **25.40%** | 24.41–26.41% | **60.2%** |
+| C | E001 | Supervised interaction | 3,036 | **35.45%** | 34.38–36.57% | **75.8%** |
+| C | E002 | Supervised fusion MLP | 2,936 | **34.28%** | 33.16–35.38% | **73.3%** |
+| C | E003 | Parameter-free cosine | 2,085 | **24.35%** | 23.40–25.31% | **57.7%** |
+| C | E003 | Supervised interaction | 3,205 | **37.42%** | 36.29–38.50% | **80.0%** |
+| C | E004 | Parameter-free cosine | 2,140 | **24.99%** | 24.04–26.02% | **59.2%** |
+| C | E004 | Supervised interaction | 3,044 | **35.54%** | 34.40–36.65% | **76.0%** |
+| D | E008 | Parameter-free cosine | 2,100 | **24.52%** | 23.53–25.49% | **58.1%** |
+| D | E008 | Supervised fusion MLP | 2,905 | **33.92%** | 32.80–35.09% | **72.6%** |
+| D | E009 | Supervised temporal attention | 3,144 | **36.71%** | 35.62–37.84% | **78.5%** |
 
 ### Question-Type Diagnostics
 
@@ -251,17 +224,51 @@ E009's success criterion required a positive E009-minus-E003 difference and a vi
 
 Question-level McNemar tests count questions on which only one method is correct, but do not account for questions sharing a video. They are supplementary diagnostics; the video-clustered analysis governs the reported conclusions.
 
+## Group E — Semantic Representation Analysis (E010)
+
+E010 tested whether E003 student semantic vectors preserve a dog/cat distinction when compared with fixed frozen-CLIP text prompts. It verified and scored 78 validation videos selected from NExT-QA dog/cat mentions: 60 dog-only, 16 cat-only, and 2 overlaps. Mean paired E000/E003 cosine was `0.85318`, which measures representation agreement rather than semantic correctness.
+
+### Annotation-Derived Prompt Separation
+
+| Condition | Dog-only correct | Cat-only correct | Single-label correct | Macro accuracy |
+|---|---:|---:|---:|---:|
+| E000 CLIP | 59/60 (98.3%) | 14/16 (87.5%) | 73/76 (96.1%) | 92.9% |
+| E003 student | 60/60 (100%) | 0/16 (0%) | 60/76 (78.9%) | 50.0% |
+
+E003 selected the dog prompt for every dog-only and cat-only annotation candidate. E000 selected the annotation-matching prompt for most candidates in both classes. This class asymmetry is evidence of an E003 dog-prompt bias under the fixed prompt pair, but the targets come from question and correct-answer text rather than visual confirmation.
+
+<a href="images/graphs/e010_fiftyone_e000_e003_shared_pca_dot_map.png" target="_blank">
+  <img src="images/graphs/e010_fiftyone_e000_e003_shared_pca_dot_map.png" width="1000" alt="Shared PCA map of E000 and E003 representations for the 78 annotation-derived E010 dog and cat candidates">
+</a>
+
+*Shared PCA projection of the 78 E010 candidates, with one E000 circle and one E003 triangle per video. Colors represent annotation-derived targets. The projection is exploratory representation-space context, not evidence of visible-animal recognition.*
+
+### Completed Manual Review
+
+The completed review contains 78 unique labels whose video IDs exactly match the 78 scored validation candidates. The label inventory is 55 dog, 14 cat, 2 both, 4 neither, and 3 unclear.
+
+| Visual-review label | n | E000 matching prompt higher | E003 matching prompt higher | E000 mean signed margin | E003 mean signed margin |
+|---|---:|---:|---:|---:|---:|
+| Dog | 55 | 54/55 (98.2%) | 55/55 (100%) | +0.036637 | +0.015166 |
+| Cat | 14 | 13/14 (92.9%) | 0/14 (0%) | −0.027577 | +0.010461 |
+| Dog or cat combined | 69 | 67/69 (97.1%) | 55/69 (79.7%) | Not aggregated | Not aggregated |
+
+<a href="images/graphs/e010_fiftyone_signed_prompt_margin_comparison.png" target="_blank">
+  <img src="images/graphs/e010_fiftyone_signed_prompt_margin_comparison.png" width="900" alt="E000 and E003 signed dog-versus-cat CLIP prompt margins for all 78 manually reviewed E010 videos">
+</a>
+
+*Signed dog-versus-cat prompt margins for all 78 manually reviewed videos. Positive values favor the dog prompt, negative values favor the cat prompt, and the dotted diagonal marks equal E000 and E003 margins. Colors identify the manual visual-review labels.*
+
+E003 favors dog on all 69 reviewed dog-or-cat videos, including every reviewed cat. E000 favors the matching prompt on 67 of 69. This confirms a dog-prompt bias for E003 within the selected sample, but it is not a general recognition estimate: candidate selection is annotation-driven and only 14 reviewed videos are cats. E000’s source artifact also records its CLIP revision as unavailable, so exact revision equality with the pinned prompt encoder cannot be verified.
+
 ## Interpretation
 
-1. The tested students support above-chance VideoQA but remain below the frozen-CLIP reference.
-2. Checkpoint choice is interface-dependent: E001 has the higher cosine point estimate without an adjusted significant advantage, while E003 is significantly stronger under supervised interaction scoring.
-3. E002's internal-latent interface retains much of E001's supervised accuracy. Different retained answer scorers prevent attributing their difference solely to the semantic projection.
-4. Removing reconstruction loss in E004 does not establish an improvement over E001. This does not prove that reconstruction has no effect or establish the causal contribution of teacher guidance without a reconstruction-only control.
-5. The tested question-only selection and denser-segmentation conditions do not establish improvements over their references. E007 changes both segment duration and frame-sampling density under fixed whole-video averaging.
-6. E008 does not establish a parameter-free improvement over E003 and has lower supervised accuracy. Architecture and checkpoint selection differ in both comparisons; the supervised scorer differs as well.
-7. E009 does not establish an improvement over E003. It changes both aggregation and the answer scorer; its candidate-specific attention weights are model diagnostics, not verified temporal localization.
-8. Teacher cosine, reconstruction quality, validation separation, and supervised test utility measure different properties.
-9. CLIP-relative percentages improve readability but do not change paired statistical conclusions.
+1. **Group A — Reference Baseline:** E000 remains the strongest supervised condition and defines the matched reference separately for both evaluation families.
+2. **Group B — CLIP Temporal Optimization:** The E005–E007 question-only selection and denser-segmentation conditions do not establish improvements over their references. E007 changes both segment duration and frame-sampling density under fixed whole-video averaging.
+3. **Group C — Teacher–Student Representation Learning:** The tested students support above-chance VideoQA but remain below E000. Checkpoint choice is interface-dependent: E001 has the higher cosine point estimate without an adjusted significant advantage, while E003 is significantly stronger under supervised interaction scoring. E002 retains much of E001's supervised capability in its internal latent, and E004 does not establish an improvement from removing reconstruction; scorer differences and the missing reconstruction-only control limit causal attribution.
+4. **Group D — Alternative Student Methods:** E008 does not establish a parameter-free improvement over E003 and has lower supervised accuracy. E009 does not establish an improvement over E003. Architecture, checkpoint selection, aggregation, and scorer differences prevent attributing either complete-system result to one temporal mechanism; attention weights are not verified temporal localization.
+5. **Group E — Semantic Representation Analysis:** E010 shows an E003 dog-prompt bias under its fixed prompt pair and annotation-selected sample. It is not a held-out VideoQA result or a general recognition estimate.
+6. Across groups, teacher cosine, reconstruction quality, validation separation, and supervised test utility measure different properties. CLIP-relative percentages improve readability but do not change paired statistical conclusions.
 
 These temporal findings apply to the tested conditions and evaluation protocol. They do not establish that temporal order is irrelevant or exclude other objectives, sampling policies, architectures, or answer interfaces. The reported uncertainty also does not establish robustness across repeated training runs.
 
