@@ -69,6 +69,10 @@ No GPU is required. The notebook analyzes retained tabular predictions and does 
 
 ## 5. Processing Workflow
 
+<a href="images/workflows/28_Analyze_Results_workflow.png" target="_blank">
+  <img src="images/workflows/28_Analyze_Results_workflow.png" width="800" alt="Notebook 28 read-only analysis workflow using frozen Notebook 27 predictions">
+</a>
+
 1. Configure the fixed E000–E009 roster, optional filters, comparison tiers, and nonparametric uncertainty controls.
 2. Initialize the execution environment and stage only the selected Notebook 27 prediction CSVs.
 3. Load NExT-QA test metadata and align each prediction row with its held-out annotation.
