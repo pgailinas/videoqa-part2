@@ -183,4 +183,4 @@ The parameter-free baseline is available only when video and text dimensions mat
 | `experiment_manifest.json` | Canonical experiment lifecycle with the completed Notebook 27 stage. |
 | `experiment_registry.json` | Registry entry and refreshed manifest checksum. |
 
-Development artifacts remain local. Full artifacts are persisted only after every required gate passes. Notebook 28 consumes the verified reports and predictions in place and produces no canonical files.
+Development artifacts remain local. Full artifacts are persisted only after every required gate passes. Notebook 28 consumes the frozen `representation_videoqa_predictions.csv` for each selected E000–E009 experiment and produces no canonical experiment files.

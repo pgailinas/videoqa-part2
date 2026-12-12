@@ -49,7 +49,7 @@ E000 evaluates shared frozen-CLIP representations directly. Student autoencoder 
 
 **Evaluation integrity.** The evaluation contains exactly one prediction per test question, with no duplicate annotation identifiers and all predictions within the five valid answer choices. Training, validation, and test splits remain separate, and test answers do not influence model selection.
 
-See [Notebook 21](21_CLIP_Text_Representations.md), [Notebook 22](22_Prepare_Video_Segments.md), and [Notebook 23](23_CLIP_Video_Representations.md) for shared input generation; [Notebook 27](27_Representation_VideoQA.md) for evaluation; and [Notebook 28](28_Analyze_Results.md) for verification and comparative analysis.
+See [Notebook 21](21_CLIP_Text_Representations.md), [Notebook 22](22_Prepare_Video_Segments.md), and [Notebook 23](23_CLIP_Video_Representations.md) for shared input generation; [Notebook 27](27_Representation_VideoQA.md) for evaluation; and [Notebook 28](28_Analyze_Results.md) for comparative analysis.
 
 ## Code Changes
 

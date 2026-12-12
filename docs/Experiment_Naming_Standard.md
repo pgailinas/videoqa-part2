@@ -6,7 +6,7 @@ has_toc: true
 
 # Experiment Naming Standard
 
-An experiment is one uniquely identified scientific condition with its own canonical artifacts and lifecycle manifest. Newly trained student experiments normally begin with Notebook 24 and proceed through Notebook 27. A derived experiment may begin later when it records verified lineage to an immutable source artifact. Frozen-CLIP conditions such as `E000_CLIPBaseline` and `E005_QuestionOnlyMaxSegment` begin in Notebook 27 because they consume shared CLIP representations directly. Notebook 28 is a read-only examination of every eligible registered VideoQA experiment and is not an experiment stage.
+An experiment is one uniquely identified scientific condition with its own canonical artifacts and lifecycle manifest. Newly trained student experiments normally begin with Notebook 24 and proceed through Notebook 27. A derived experiment may begin later when it records verified lineage to an immutable source artifact. Frozen-CLIP conditions such as `E000_CLIPBaseline` and `E005_QuestionOnlyMaxSegment` begin in Notebook 27 because they consume shared CLIP representations directly. Notebook 28 is a read-only analysis of the fixed E000–E009 canonical VideoQA roster and is not an experiment stage.
 
 | Element | Format | Example |
 |---|---|---|
@@ -53,7 +53,7 @@ These groups are documentation and analysis categories, not identity namespaces 
 - Keep labels short, stable, readable, and independent of status or results.
 - Store parameters, seed, hardware, lineage, checksums, status, and results in `experiment_manifest.json`, not in names.
 - Never overwrite another experiment's artifacts.
-- Treat Notebook 28 as read-only analysis: it discovers eligible experiments but does not create experiment directories, artifacts, stages, or registry updates.
+- Treat Notebook 28 as read-only analysis: it selects from the fixed E000–E009 roster and does not create experiment directories, canonical artifacts, stages, or registry updates.
 
 ## Artifact File Names
 
@@ -102,7 +102,7 @@ experiments/
     └── notebook_27_videoqa/
 ```
 
-Each producing notebook writes only within its experiment-stage directory. Completed canonical artifacts are immutable. Notebook 28 reads the registries, manifests, and Notebook 26–27 reports in place and presents comparative results without writing an analysis directory.
+Each producing notebook writes only within its experiment-stage directory. Completed canonical artifacts are immutable. Notebook 28 reads one frozen Notebook 27 prediction CSV for each selected E000–E009 experiment and presents comparative results without writing an analysis directory.
 
 Historical `notebook_28_analysis` directories created by earlier notebook versions are not part of the current canonical layout. They were removed from the experiment folders and retained only as recoverable evidence under `archive/legacy_notebook_28_20261013T181310Z/`.
 
@@ -179,6 +179,6 @@ A derived experiment owns its downstream artifacts but references, rather than c
 }
 ```
 
-The retained manifest additionally records the current source experiment manifest SHA-256, source-stage configuration SHA-256, and source-artifact SHA-256. A producing-stage configuration retains the source-manifest hash observed at execution time as historical provenance. Notebook 28 requires the current source manifest to agree with its registry entry and compares the immutable producing-stage configuration with the current derived manifest through stable lineage fields. A metadata-only source-manifest hash change therefore does not require rewriting completed downstream artifacts.
+The retained manifest additionally records the current source experiment manifest SHA-256, source-stage configuration SHA-256, and source-artifact SHA-256. A producing-stage configuration retains the source-manifest hash observed at execution time as historical provenance. Producing stages verify current registry-manifest agreement and compare immutable source configuration with the derived manifest through stable lineage fields. A metadata-only source-manifest hash change therefore does not require rewriting completed downstream artifacts.
 
-Each producing stage records its configuration fingerprint, upstream fingerprints, artifact-manifest path, and completion summary. Notebook 28 uses the registry, lifecycle state, and artifact manifests to validate eligibility; it never modifies them.
+Each producing stage records its configuration fingerprint, upstream fingerprints, artifact-manifest path, and completion summary. Those records support independent provenance review. Notebook 28 does not recertify them; it trusts the frozen Notebook 27 prediction CSVs as its analysis interface and never modifies lifecycle evidence.
