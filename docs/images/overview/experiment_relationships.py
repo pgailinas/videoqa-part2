@@ -12,11 +12,15 @@ Usage:
 By default, writes two PNGs beside this script. Suggested repository location:
 docs/images/overview/experiment_relationships.py
 
-All experiments are complete. Arrows describe artifact reuse or scientific
-comparisons, not execution order, causal isolation, or performance improvements.
-E000 is the matched frozen-CLIP reference for student comparisons; it is not
-the source of the student model. Performance and significance belong in the
-experiment pages, rather than these relationship diagrams.
+All experiments are complete. The diagrams follow the scientific groups in
+Table III of the final paper: Group A contains E000, Group B contains
+E005-E007, Group C contains E001-E004, and Group D contains E008-E009. E010 is
+the separate Group E semantic diagnostic and is not part of either relationship
+diagram. Arrows describe artifact reuse or scientific comparisons, not execution
+order, causal isolation, or performance improvements. E000 is the matched
+frozen-CLIP reference for student comparisons; it is not the source of the
+student model. Performance and significance belong in the experiment pages,
+rather than these relationship diagrams.
 """
 
 import argparse
@@ -59,16 +63,34 @@ def compare(dot: Digraph, source: str, target: str, text: str) -> None:
     dot.edge(source, target, label=text, style="dashed")
 
 
+def group_style(cluster: Digraph, title: str, color: str,
+                label_location: str = "t") -> None:
+    """Visually identify a Table III scientific group without encoding results."""
+    cluster.attr(label=title, labelloc=label_location, labeljust="c",
+                 style="rounded", color=color, penwidth="1.4",
+                 fontname="Times-Bold", fontsize="13", margin="18")
+
+
 def build_clip_diagram() -> Digraph:
-    dot = graph("clip_experiments", "Frozen-CLIP Experiments",
-                "")
-    dot.node("E000", label("E000 - CLIP Baseline", "Whole-video mean pooling"))
-    dot.node("E005", label("E005 - Maximum Segment",
-                           "Question-only top-1 selection"))
-    dot.node("E006", label("E006 - Top-2 Segments",
-                           "Average two question-relevant segments"))
-    dot.node("E007", label("E007 - Three-Second Segments",
-                           "Finer segments; whole-video mean"))
+    dot = graph("clip_experiments", "Groups A-B: Frozen-CLIP Experiments",
+                "Scientific grouping follows Table III")
+    with dot.subgraph(name="cluster_group_a") as group_a:
+        group_style(group_a, "Group A - Reference Baseline", "#4E79A7")
+        group_a.node("E000", label("E000 - CLIP Baseline",
+                                    "Whole-video mean pooling"),
+                     fillcolor="#EAF2F8")
+    with dot.subgraph(name="cluster_group_b") as group_b:
+        group_style(group_b, "Group B - CLIP Temporal Optimization", "#59A14F",
+                    label_location="b")
+        group_b.node("E005", label("E005 - Maximum Segment",
+                                    "Question-only top-1 selection"),
+                     fillcolor="#EDF6EA")
+        group_b.node("E006", label("E006 - Top-2 Segments",
+                                    "Average two question-relevant segments"),
+                     fillcolor="#EDF6EA")
+        group_b.node("E007", label("E007 - Three-Second Segments",
+                                    "Finer segments; whole-video mean"),
+                     fillcolor="#EDF6EA")
     compare(dot, "E000", "E005", "Segment selection")
     compare(dot, "E005", "E006", "Second segment")
     compare(dot, "E000", "E007", "Segment duration")
@@ -76,22 +98,34 @@ def build_clip_diagram() -> Digraph:
 
 
 def build_student_diagram() -> Digraph:
-    dot = graph("student_experiments", "Student Experiments",
-                "")
-    dot.node("E001", label("E001 - Semantic Selection",
-                           "Reconstruction + teacher alignment",
-                           "Semantic-selected checkpoint"))
-    dot.node("E002", label("E002 - Student Latent",
-                           "Evaluate the internal 256-D latent"))
-    dot.node("E003", label("E003 - Total-Loss Selection",
-                           "Earlier checkpoint from E001 training"))
-    dot.node("E004", label("E004 - Semantic Only",
-                           "Train without reconstruction loss"))
-    dot.node("E008", label("E008 - Conv3D Autoencoder",
-                           "Train an order-sensitive clip encoder"))
-    dot.node("E009", label("E009 - Temporal Attention",
-                           "Frozen E003 ordered segments",
-                           "Candidate-conditioned answer scoring"))
+    dot = graph("student_experiments", "Groups C-D: Student Experiments",
+                "Scientific grouping follows Table III")
+    with dot.subgraph(name="cluster_group_c") as group_c:
+        group_style(group_c, "Group C - Teacher-Student Representation Learning",
+                    "#F28E2B")
+        group_c.node("E001", label("E001 - Semantic Selection",
+                                    "Reconstruction + teacher alignment",
+                                    "Semantic-selected checkpoint"),
+                     fillcolor="#FDF0E6")
+        group_c.node("E002", label("E002 - Student Latent",
+                                    "Evaluate the internal 256-D latent"),
+                     fillcolor="#FDF0E6")
+        group_c.node("E003", label("E003 - Total-Loss Selection",
+                                    "Earlier checkpoint from E001 training"),
+                     fillcolor="#FDF0E6")
+        group_c.node("E004", label("E004 - Semantic Only",
+                                    "Train without reconstruction loss"),
+                     fillcolor="#FDF0E6")
+    with dot.subgraph(name="cluster_group_d") as group_d:
+        group_style(group_d, "Group D - Alternative Student Methods", "#B07AA1",
+                    label_location="b")
+        group_d.node("E008", label("E008 - Conv3D Autoencoder",
+                                    "Train an order-sensitive clip encoder"),
+                     fillcolor="#F6EDF5")
+        group_d.node("E009", label("E009 - Temporal Attention",
+                                    "Frozen E003 ordered segments",
+                                    "Candidate-conditioned answer scoring"),
+                     fillcolor="#F6EDF5")
     reuse(dot, "E001", "E002", "Latent representations")
     reuse(dot, "E001", "E003", "Retained checkpoint")
     compare(dot, "E001", "E004", "Remove reconstruction")
