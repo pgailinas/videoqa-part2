@@ -24,7 +24,7 @@ Results follow the scientific groups established in Table III of the final paper
 
 ## Metric Conventions
 
-**Absolute accuracy** is the percentage of questions answered correctly. **Parameter-free cosine scoring** compares compatible video and candidate-text embeddings without training an answer model. **Supervised scoring** trains an answer model on training labels and selects it using validation performance. The two families assess different ways of using the representations.
+**Absolute accuracy** is the percentage of questions answered correctly. **Parameter-free cosine scoring** compares compatible 512-dimensional visual and candidate-text embeddings without training an answer model. **Supervised scoring** trains an answer model on training labels and selects it using validation performance. The two families assess different ways of using the representations.
 
 Differences between accuracies are expressed in **percentage points**. For example, 42.62% minus 42.18% is approximately +0.44 percentage points; it is not a 0.44% relative increase. Reported differences use unrounded values, so subtracting displayed accuracies can differ slightly from the displayed difference.
 
@@ -87,7 +87,7 @@ E004 removed reconstruction from the optimized objective; epoch 5 was selected. 
 
 **Reading the training measurements.** Candidate accuracy measures how often the correct answer ranks first. Mean reciprocal rank (MRR) gives more credit when the correct item appears nearer the top of a ranked list; higher is better. Reconstruction mean squared error (MSE) measures differences between reconstructed and input pixels; lower is better. Teacher cosine measures embedding alignment with CLIP; higher indicates closer imitation, not independently verified semantic correctness. Combined validation loss is the weighted training objective and is comparable only under matching loss definitions.
 
-Notebook 25 generated complete 41,231-segment and 5,440-video representation inventories for each applicable condition. E008 exposes no independent frame-latent artifact. Fixed-vector student conditions use an order-insensitive mean across segments to form video representations; E009 instead consumes the ordered segment sequence.
+Notebook 25 generated complete 41,231-segment and 5,440-video representation inventories for each applicable condition. E008 exposes no independent frame-latent artifact. Fixed-vector student conditions use an order-insensitive mean across segments to form one video vector (256-dimensional for E002; normalized 512-dimensional semantic vectors for E001, E003, E004, and E008). E009 instead consumes the ordered sequence of frozen E003 segment vectors.
 
 ## Groups C–D — Validation Semantic Diagnostics
 
@@ -110,30 +110,32 @@ E004 has higher validation candidate accuracy than E003, while E003 has higher s
 
 Every row evaluates the same 8,564 test questions. E002 and E009 do not define a parameter-free condition. Supervised rows report each condition's validation-selected answer model; these are complete-system comparisons when scorer families differ.
 
+The visual input column uses the final paper's convention: number of vectors × dimensions per vector. `N` is the number of segments in the video, not the eight sampled frames per segment. A per-question vector is shared by all five candidate answers; E009 retains the ordered sequence for candidate-conditioned aggregation. See [Experiments](Experiments.md) for the representation construction and scientific comparisons.
+
 **Why include a 95% interval?** Accuracy is measured on a finite collection of videos. The interval describes uncertainty in that estimate by repeatedly resampling whole videos with all their questions. Questions about one video can share difficulty, so treating them as independent would overlook that dependence. A 95% confidence procedure is intended to cover the underlying accuracy in about 95% of repeated applications under its assumptions. It does not measure variation from retraining the model with different seeds.
 
 Individual intervals describe uncertainty in each accuracy. Whether two methods differ is assessed using their paired predictions on the same questions, not by checking whether their separate intervals overlap.
 
-| Group | Experiment | Method | Correct | Accuracy | Video-clustered 95% interval | CLIP-relative performance |
-|---|---|---|---:|---:|---:|---:|
-| A | E000 | Parameter-free cosine | 3,612 | **42.18%** | 41.04–43.32% | **100.0%** |
-| A | E000 | Supervised interaction | 4,004 | **46.75%** | 45.65–47.83% | **100.0%** |
-| B | E005 | Parameter-free cosine | 3,650 | **42.62%** | 41.45–43.72% | **101.1%** |
-| B | E005 | Supervised interaction | 3,924 | **45.82%** | 44.63–46.96% | **98.0%** |
-| B | E006 | Parameter-free cosine | 3,635 | **42.45%** | 41.34–43.60% | **100.6%** |
-| B | E006 | Supervised interaction | 3,988 | **46.57%** | 45.39–47.71% | **99.6%** |
-| B | E007 | Parameter-free cosine | 3,610 | **42.15%** | 40.97–43.29% | **99.9%** |
-| B | E007 | Supervised interaction | 3,980 | **46.47%** | 45.27–47.67% | **99.4%** |
-| C | E001 | Parameter-free cosine | 2,175 | **25.40%** | 24.41–26.41% | **60.2%** |
-| C | E001 | Supervised interaction | 3,036 | **35.45%** | 34.38–36.57% | **75.8%** |
-| C | E002 | Supervised fusion MLP | 2,936 | **34.28%** | 33.16–35.38% | **73.3%** |
-| C | E003 | Parameter-free cosine | 2,085 | **24.35%** | 23.40–25.31% | **57.7%** |
-| C | E003 | Supervised interaction | 3,205 | **37.42%** | 36.29–38.50% | **80.0%** |
-| C | E004 | Parameter-free cosine | 2,140 | **24.99%** | 24.04–26.02% | **59.2%** |
-| C | E004 | Supervised interaction | 3,044 | **35.54%** | 34.40–36.65% | **76.0%** |
-| D | E008 | Parameter-free cosine | 2,100 | **24.52%** | 23.53–25.49% | **58.1%** |
-| D | E008 | Supervised fusion MLP | 2,905 | **33.92%** | 32.80–35.09% | **72.6%** |
-| D | E009 | Supervised temporal attention | 3,144 | **36.71%** | 35.62–37.84% | **78.5%** |
+| Group | Experiment | Method | Visual input | Correct | Accuracy | Video-clustered 95% interval | CLIP-relative performance |
+|---|---|---|---|---:|---:|---:|---:|
+| A | E000 | Parameter-free cosine | 1 × 512 per video | 3,612 | **42.18%** | 41.04–43.32% | **100.0%** |
+| A | E000 | Supervised interaction | 1 × 512 per video | 4,004 | **46.75%** | 45.65–47.83% | **100.0%** |
+| B | E005 | Parameter-free cosine | 1 × 512 per question | 3,650 | **42.62%** | 41.45–43.72% | **101.1%** |
+| B | E005 | Supervised interaction | 1 × 512 per question | 3,924 | **45.82%** | 44.63–46.96% | **98.0%** |
+| B | E006 | Parameter-free cosine | 1 × 512 per question | 3,635 | **42.45%** | 41.34–43.60% | **100.6%** |
+| B | E006 | Supervised interaction | 1 × 512 per question | 3,988 | **46.57%** | 45.39–47.71% | **99.6%** |
+| B | E007 | Parameter-free cosine | 1 × 512 per video | 3,610 | **42.15%** | 40.97–43.29% | **99.9%** |
+| B | E007 | Supervised interaction | 1 × 512 per video | 3,980 | **46.47%** | 45.27–47.67% | **99.4%** |
+| C | E001 | Parameter-free cosine | 1 × 512 per video | 2,175 | **25.40%** | 24.41–26.41% | **60.2%** |
+| C | E001 | Supervised interaction | 1 × 512 per video | 3,036 | **35.45%** | 34.38–36.57% | **75.8%** |
+| C | E002 | Supervised fusion MLP | 1 × 256 per video | 2,936 | **34.28%** | 33.16–35.38% | **73.3%** |
+| C | E003 | Parameter-free cosine | 1 × 512 per video | 2,085 | **24.35%** | 23.40–25.31% | **57.7%** |
+| C | E003 | Supervised interaction | 1 × 512 per video | 3,205 | **37.42%** | 36.29–38.50% | **80.0%** |
+| C | E004 | Parameter-free cosine | 1 × 512 per video | 2,140 | **24.99%** | 24.04–26.02% | **59.2%** |
+| C | E004 | Supervised interaction | 1 × 512 per video | 3,044 | **35.54%** | 34.40–36.65% | **76.0%** |
+| D | E008 | Parameter-free cosine | 1 × 512 per video | 2,100 | **24.52%** | 23.53–25.49% | **58.1%** |
+| D | E008 | Supervised fusion MLP | 1 × 512 per video | 2,905 | **33.92%** | 32.80–35.09% | **72.6%** |
+| D | E009 | Supervised temporal attention | N × 512 per video | 3,144 | **36.71%** | 35.62–37.84% | **78.5%** |
 
 ### Question-Type Diagnostics
 
@@ -226,7 +228,7 @@ Question-level McNemar tests count questions on which only one method is correct
 
 ## Group E — Semantic Representation Analysis (E010)
 
-E010 tested whether E003 student semantic vectors preserve a dog/cat distinction when compared with fixed frozen-CLIP text prompts. It verified and scored 78 validation videos selected from NExT-QA dog/cat mentions: 60 dog-only, 16 cat-only, and 2 overlaps. Mean paired E000/E003 cosine was `0.85318`, which measures representation agreement rather than semantic correctness.
+E010 tested whether E003 student semantic vectors preserve a dog/cat distinction. For each video, one 512-dimensional whole-video vector from E000 and one from E003 are independently compared with fixed 512-dimensional CLIP text prompts, without a supervised answer model. It verified and scored 78 validation videos selected from NExT-QA dog/cat mentions: 60 dog-only, 16 cat-only, and 2 overlaps. Mean paired E000/E003 cosine was `0.85318`, which measures representation agreement rather than semantic correctness.
 
 ### Annotation-Derived Prompt Separation
 
@@ -265,8 +267,8 @@ E003 favors dog on all 69 reviewed dog-or-cat videos, including every reviewed c
 
 1. **Group A — Reference Baseline:** E000 remains the strongest supervised condition and defines the matched reference separately for both evaluation families.
 2. **Group B — CLIP Temporal Optimization:** The E005–E007 question-only selection and denser-segmentation conditions do not establish improvements over their references. E007 changes both segment duration and frame-sampling density under fixed whole-video averaging.
-3. **Group C — Teacher–Student Representation Learning:** The tested students support above-chance VideoQA but remain below E000. Checkpoint choice is interface-dependent: E001 has the higher cosine point estimate without an adjusted significant advantage, while E003 is significantly stronger under supervised interaction scoring. E002 retains much of E001's supervised capability in its internal latent, and E004 does not establish an improvement from removing reconstruction; scorer differences and the missing reconstruction-only control limit causal attribution.
-4. **Group D — Alternative Student Methods:** E008 does not establish a parameter-free improvement over E003 and has lower supervised accuracy. E009 does not establish an improvement over E003. Architecture, checkpoint selection, aggregation, and scorer differences prevent attributing either complete-system result to one temporal mechanism; attention weights are not verified temporal localization.
+3. **Group C — Teacher–Student Representation Learning:** The tested students support above-chance VideoQA but remain below E000. Checkpoint choice is interface-dependent: E001 has the higher cosine point estimate without an adjusted significant advantage, while E003 is significantly stronger under supervised interaction scoring. E002 retains 73.3% of supervised E000 accuracy using one 256-dimensional vector per video (half the reference dimensionality), and E004 does not establish an improvement from removing reconstruction; scorer differences and the missing reconstruction-only control limit causal attribution.
+4. **Group D — Alternative Student Methods:** E008 does not establish a parameter-free improvement over E003 and has lower supervised accuracy. E009 retains the ordered sequence of `N` 512-dimensional vectors rather than E003's single vector but does not establish an improvement over E003. Architecture, checkpoint selection, aggregation, and scorer differences prevent attributing either complete-system result to one temporal mechanism; attention weights are not verified temporal localization.
 5. **Group E — Semantic Representation Analysis:** E010 shows an E003 dog-prompt bias under its fixed prompt pair and annotation-selected sample. It is not a held-out VideoQA result or a general recognition estimate.
 6. Across groups, teacher cosine, reconstruction quality, validation separation, and supervised test utility measure different properties. CLIP-relative percentages improve readability but do not change paired statistical conclusions.
 
@@ -284,7 +286,7 @@ These temporal findings apply to the tested conditions and evaluation protocol. 
 
 ## Answer to the Research Question
 
-The teacher-guided autoencoders produce CLIP-compatible semantic representations and retain information useful for VideoQA. The strongest supervised student condition, E003, reuses a frame-wise Conv2D autoencoder with temporal averaging; it is not the order-sensitive Conv3D condition. It reaches 37.42% accuracy: 80.0% of E000's raw supervised accuracy and 65.1% of its improvement above chance. A matched reconstruction-only control would be needed to isolate how much of that capability is caused by teacher guidance.
+The teacher-guided autoencoders produce CLIP-compatible semantic representations and retain information useful for VideoQA. The strongest supervised student condition, E003, reuses a frame-wise Conv2D autoencoder with temporal averaging; it is not the order-sensitive Conv3D condition. Its single 512-dimensional whole-video vector reaches 37.42% accuracy (80.0% of E000's supervised accuracy). E002 retains 73.3% at half the representation dimensionality. Reduced output dimensionality alone does not establish reduced encoder complexity or inference cost. A matched reconstruction-only control would be needed to isolate how much of that capability is caused by teacher guidance.
 
 The project does not demonstrate parity with frozen CLIP or an improvement from the tested temporal mechanisms. E000 reaches 46.75%. Removing reconstruction, changing fixed aggregation or segment duration, introducing Conv3D, and learning candidate-conditioned attention do not establish the intended gains under their respective comparisons. The design differences described above limit claims about individual causes.
 
