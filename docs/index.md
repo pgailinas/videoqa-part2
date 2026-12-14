@@ -11,11 +11,17 @@ The research combines a teacher–student investigation with complementary tests
 
 **IMPORTANT:** This documentation is part of the complete ECE 551 Part 2 VideoQA research and experimental framework available through the project's [public GitHub repository](https://github.com/pgailinas/videoqa-part2). The documentation and notebooks may be viewed on GitHub without an account. Running the notebooks in Google Colab requires a Google account; Notebooks 21–28 also support the configured CARC environment, while Notebook 29 uses Colab for FiftyOne-assisted review. Large datasets remain outside GitHub. The retained project artifacts are publicly readable from the [`VideoQA_Part2` Google Drive folder](https://drive.google.com/drive/folders/1sA0qPwQeIMXXqJrMMIKTWOBN0_obuMRJ); the checked-in Colab mode selectively stages each notebook's audited dependencies beneath `/content/VideoQA_Part2` without requiring GitHub or Drive credentials. The repository may also be cloned for inspection or execution in a compatible local Jupyter environment.
 
-## Research Paper
+## Research Paper and Presentation
 
-The complete IEEE-format paper, **Learning and Evaluating Representations for VideoQA**, presents the project motivation, experiment-centric methodology, notebook implementation, comparative results, limitations, and conclusions.
+The research paper and overview presentation document the project
+*Learning and Evaluating Representations for VideoQA*.
 
-[View the IEEE-format project paper](paper/ECE-551_Part2_VideoQA_Representation_Learning_and_Evaluation.pdf)
+- [IEEE-Formatted Research Paper (PDF)](paper/ECE-551_Part2_VideoQA_Representation_Learning_and_Evaluation.pdf) —
+  Comprehensive description of the research motivation, experimental methodology,
+  implementation, comparative results, limitations, and conclusions.
+- [Research Overview Presentation (PowerPoint)](paper/ECE-551_Part2_Overview_Slides.pptx) —
+  Concise visual overview of the research objectives, experimental design,
+  and principal findings.
 
 ## The Research Challenge
 
